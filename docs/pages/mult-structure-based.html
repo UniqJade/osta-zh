@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 35 章 基于结构的分析 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="crs-spatial-registration.html" rel="next"/>
+<link href="mult-diff-colocalization.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/mult-structure-based.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="mult-diff-spatial-patterns.html">多样本分析</a></li><li class="breadcrumb-item"><a href="mult-structure-based.html"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li>
+<a class="nav-link active" data-scroll-target="#preamble" href="#preamble" id="toc-preamble"><span class="header-section-number">35.1</span> 导言</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">35.1.1</span> 从组织结构出发比较样本</a></li>
+<li><a class="nav-link" data-scroll-target="#dependencies" href="#dependencies" id="toc-dependencies"><span class="header-section-number">35.1.2</span> 依赖包</a></li>
+<li><a class="nav-link" data-scroll-target="#load-data" href="#load-data" id="toc-load-data"><span class="header-section-number">35.1.3</span> 加载数据</a></li>
+</ul>
+</li>
+<li><a class="nav-link" data-scroll-target="#visualize-data" href="#visualize-data" id="toc-visualize-data"><span class="header-section-number">35.2</span> 先看几张图</a></li>
+<li><a class="nav-link" data-scroll-target="#islet-reconstrution" href="#islet-reconstrution" id="toc-islet-reconstrution"><span class="header-section-number">35.3</span> 重建胰岛</a></li>
+<li><a class="nav-link" data-scroll-target="#quantification-of-geometric-features" href="#quantification-of-geometric-features" id="toc-quantification-of-geometric-features"><span class="header-section-number">35.4</span> 量化胰岛的几何特征</a></li>
+<li><a class="nav-link" data-scroll-target="#between-sample-comparison" href="#between-sample-comparison" id="toc-between-sample-comparison"><span class="header-section-number">35.5</span> 比较不同样本</a></li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">35.6</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="mult-diff-spatial-patterns.html">多样本分析</a></li><li class="breadcrumb-item"><a href="mult-structure-based.html"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-mult-structure-based"><span class="chapter-number">35</span>  <span class="chapter-title">Structure-based analysis</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">35</span> 章　<span class="chapter-title">基于结构的分析</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="35.1" id="preamble"><h2 class="anchored parallel" data-anchor-id="preamble" data-number="35.1"><span class="english" lang="en">
+<span class="header-section-number">35.1</span> Preamble</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.1</span> 导言</span></h2>
+<section class="level3" data-number="35.1.1" id="introduction"><h3 class="anchored parallel" data-anchor-id="introduction" data-number="35.1.1"><span class="english" lang="en">
+<span class="header-section-number">35.1.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.1.1</span> 从组织结构出发比较样本</span></h3>
+<p class="parallel"><span class="english" lang="en">Spatial omics data allow us to quantify various features that are related to tissue architecture. This allows us to perform comparisons of anatomical structure-derived features. We will refer to this type of analysis as <strong>structure-based analysis</strong>.</span><span class="chinese" lang="zh-Hans">空间组学数据可以用来量化组织的形态。比如，先识别感兴趣的解剖结构，再量出它们的大小、形状等特征，用来比较不同样本。本章把这种做法称为<strong>基于结构的分析</strong>。</span></p>
+<p class="parallel"><span class="english" lang="en">We will use the <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> package <span class="citation" data-cites="Gunz2025-sosta">(<a href="#ref-Gunz2025-sosta" role="doc-biblioref">Gunz, Crowell, and Robinson 2025</a>)</span> to reconstruct and quantify pancreatic islets from human donors suffering different stages of diabetic type 1 (T1D) and healthy controls <span class="citation" data-cites="Damond2019-IMC-diabetes">(<a href="#ref-Damond2019-IMC-diabetes" role="doc-biblioref">Damond et al. 2019</a>)</span>. We will then compare some of the features between conditions.</span><span class="chinese" lang="zh-Hans">我们会用 <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> <span class="citation" data-cites="Gunz2025-sosta">(<a href="#ref-Gunz2025-sosta" role="doc-biblioref">Gunz, Crowell, and Robinson 2025</a>)</span> 重建并量化人体胰岛。数据来自处于 1 型糖尿病（T1D）不同阶段的供体和健康对照 <span class="citation" data-cites="Damond2019-IMC-diabetes">(<a href="#ref-Damond2019-IMC-diabetes" role="doc-biblioref">Damond et al. 2019</a>)</span>。知道每个胰岛的形态后，就可以比较各组的特征。</span></p>
+</section><section class="level3" data-number="35.1.2" id="dependencies"><h3 class="anchored parallel" data-anchor-id="dependencies" data-number="35.1.2"><span class="english" lang="en">
+<span class="header-section-number">35.1.2</span> Dependencies</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.1.2</span> 依赖包</span></h3>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/">sf</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://docs.ropensci.org/osfr/">osfr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lme4/lme4/">lme4</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org">tidyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/sgunz/sosta">sosta</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/runehaubo/lmerTestR">lmerTest</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/sinhrks/ggfortify">ggfortify</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Bioconductor/ExperimentHub">ExperimentHub</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drighelli/SpatialExperiment">SpatialExperiment</a></span><span class="op">)</span></span>
+<span><span class="co"># set seed for random number generation</span></span>
+<span><span class="co"># in order to make results reproducible</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">8048</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section><section class="level3" data-number="35.1.3" id="load-data"><h3 class="anchored parallel" data-anchor-id="load-data" data-number="35.1.3"><span class="english" lang="en">
+<span class="header-section-number">35.1.3</span> Load data</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.1.3</span> 加载数据</span></h3>
+<!--
+We will load the data directly from `ExperimentHub` and convert it into a `SpatialExperiment` object. To reduce runtime, we will subset the data to 15 images per patient.
+
+
+::: {.cell layout-align="center"}
+
+:::
+
+-->
+<p class="parallel"><span class="english" lang="en">An assay-free version of the dataset is available through our OSF repository (used here to reduce runtime as the following analyses do not require assay data):</span><span class="chinese" lang="zh-Hans">下面只用细胞位置和注释。为了缩短运行时间，这里从原书的 OSF 仓库读取已去掉测量矩阵的数据对象。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># load data from OSF repository (for smaller download)</span></span>
+<span><span class="va">osf_repo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.ropensci.org/osfr/reference/osf_retrieve.html">osf_retrieve_node</a></span><span class="op">(</span><span class="st">"https://osf.io/5n4q3/"</span><span class="op">)</span></span>
+<span><span class="va">osf_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.ropensci.org/osfr/reference/osf_ls_files.html">osf_ls_files</a></span><span class="op">(</span><span class="va">osf_repo</span>, </span>
+<span>    path<span class="op">=</span><span class="st">"zzz"</span>, n_max<span class="op">=</span><span class="cn">Inf</span>,</span>
+<span>    pattern<span class="op">=</span><span class="st">"Damond_noAssays.rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">foo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://docs.ropensci.org/osfr/reference/osf_download.html">osf_download</a></span><span class="op">(</span><span class="va">osf_files</span>, path<span class="op">=</span><span class="va">td</span><span class="op">)</span></span>
+<span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.files.html">list.files</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">".rds"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">patient_id</span>, <span class="va">spe</span><span class="op">$</span><span class="va">patient_stage</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##        
+##         Long-duration Non-diabetic  Onset
+##    6089         91634            0      0
+##    6126             0       158693      0
+##    6134             0       181609      0
+##    6180        141450            0      0
+##    6228             0            0 142106
+##    6264        146123            0      0
+##    6278             0       185399      0
+##    6362             0            0 202272
+##    6380             0            0 129456
+##    6386             0       127350      0
+##    6414             0            0 166052
+##    6418        104830            0      0</code></pre>
+</div>
+</div>
+</section></section><section class="level2" data-number="35.2" id="visualize-data"><h2 class="anchored parallel" data-anchor-id="visualize-data" data-number="35.2"><span class="english" lang="en">
+<span class="header-section-number">35.2</span> Visualize data</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.2</span> 先看几张图</span></h2>
+<p class="parallel"><span class="english" lang="en">First, we plot a few selected fields of view (FOVs).</span><span class="chinese" lang="zh-Hans">先挑几个视野（FOV）画出来，看看胰岛在组织里的位置。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># subset to 4 randomly selected FOVs</span></span>
+<span><span class="va">fov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/unique.html">unique</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">image_name</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">spe</span><span class="op">[</span>, <span class="va">spe</span><span class="op">$</span><span class="va">image_name</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="va">fov</span><span class="op">]</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="fu">colData</span><span class="op">(</span><span class="va">sub</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># visualize annotations</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">cell_x</span>, <span class="va">cell_y</span>, color<span class="op">=</span><span class="va">cell_category</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">image_name</span>, ncol<span class="op">=</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">okabe</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html">guides</a></span><span class="op">(</span>col<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html">guide_legend</a></span><span class="op">(</span>override.aes<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_classic</a></span><span class="op">(</span><span class="op">)</span> </span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-xy1-1.png" width="672"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section><section class="level2" data-number="35.3" id="islet-reconstrution"><h2 class="anchored parallel" data-anchor-id="islet-reconstrution" data-number="35.3"><span class="english" lang="en">
+<span class="header-section-number">35.3</span> Islet reconstrution</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.3</span> 重建胰岛</span></h2>
+<p class="parallel"><span class="english" lang="en">Next, we will reconstruct or segment the individual islets using a density-based approach implemented in <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em>.</span><span class="chinese" lang="zh-Hans">接下来用 <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> 的密度方法，把一个个胰岛的边界分割出来。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># use 'nImages' randomly samples </span></span>
+<span><span class="co"># images for parameter estimation</span></span>
+<span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://sgunz.github.io/sosta/reference/estimateReconstructionParametersSPE.html">estimateReconstructionParametersSPE</a></span><span class="op">(</span></span>
+<span>    <span class="va">spe</span>, </span>
+<span>    marks<span class="op">=</span><span class="st">"cell_category"</span>, </span>
+<span>    imageCol<span class="op">=</span><span class="st">"image_name"</span>, </span>
+<span>    markSelect<span class="op">=</span><span class="st">"islet"</span>, </span>
+<span>    nImages<span class="op">=</span><span class="fl">10</span>, </span>
+<span>    nCores<span class="op">=</span><span class="fl">4</span>, </span>
+<span>    plotHist<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co"># get parameter estimates for ...</span></span>
+<span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">est</span><span class="op">$</span><span class="va">thres</span><span class="op">)</span> <span class="co"># threshold</span></span>
+<span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">est</span><span class="op">$</span><span class="va">bndw</span><span class="op">)</span>  <span class="co"># bandwidth</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="根据细胞分布密度重建">
+<div aria-controls="callout-1" aria-expanded="false" aria-label="展开或收起提示" class="callout-header d-flex align-content-center" data-bs-target=".callout-1-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+Density-based reconstruction
+</span><span class="chinese" lang="zh-Hans">根据细胞分布密度重建</span></div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-1-contents callout-collapse collapse" id="callout-1">
+<div class="callout-body-container callout-body">
+<p class="parallel"><span class="english" lang="en">The <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> package uses a reconstruction method based on the point pattern <em>density</em> of the islet cells. This method needs two parameters:</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> 根据胰岛细胞点图样的<em>密度</em>重建胰岛。这个方法用到两个参数。</span></p>
+<ul>
+<li class="parallel"><span class="english" lang="en">a bandwidth that is used for intensity profile estimation, and</span><span class="chinese" lang="zh-Hans">带宽，决定估计空间强度时在多大范围内平滑。</span></li>
+<li class="parallel"><span class="english" lang="en">a threshold based on which the islets are reconstructed.</span><span class="chinese" lang="zh-Hans">阈值，决定哪些像素被纳入胰岛轮廓。</span></li>
+</ul>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://sgunz.github.io/sosta/reference/shapeIntensityImage.html">shapeIntensityImage</a></span><span class="op">(</span></span>
+<span>    <span class="va">spe</span>, </span>
+<span>    marks<span class="op">=</span><span class="st">"cell_category"</span>, </span>
+<span>    imageCol<span class="op">=</span><span class="st">"image_name"</span>, </span>
+<span>    imageId<span class="op">=</span><span class="va">fov</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span>, </span>
+<span>    markSelect<span class="op">=</span><span class="st">"islet"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-img-1.png" width="768"/></p>
+</figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">Shown on the left is a density (pixel-level) image, and on the right a histogram of the intensity values. The method selects every pixel above a certain threshold for reconstruction. The smoothing bandwidth that generates the image is estimated using cross-validation (see function <code>bw.diggle()</code> of the <em><a href="https://CRAN.R-project.org/package=spatstat.explore">spatstat.explore</a></em> package from CRAN).</span><span class="chinese" lang="zh-Hans">左图是像素级密度图，右图是像素强度的直方图。重建时，方法会选中所有高于阈值的像素。生成密度图所需的平滑带宽通过交叉验证估计，具体可查 CRAN 的 <em><a href="https://CRAN.R-project.org/package=spatstat.explore">spatstat.explore</a></em> 包中的 <code>bw.diggle()</code>。</span></p>
+<p class="parallel"><span class="english" lang="en">The threshold is estimated by taking the mean between the two modes of the (truncated) pixel intensity distribution. The function <code><a href="https://sgunz.github.io/sosta/reference/estimateReconstructionParametersSPE.html">estimateReconstructionParametersSPE()</a></code> repeats the estimation of these parameters for a selection of images in the dataset.</span><span class="chinese" lang="zh-Hans">阈值取截断后像素强度分布两个峰值位置的均值。用 <code><a href="https://sgunz.github.io/sosta/reference/estimateReconstructionParametersSPE.html">estimateReconstructionParametersSPE()</a></code> 可以对数据中选定的多张图像分别估计带宽和阈值。</span></p>
+<p class="parallel"><span class="english" lang="en">To make the reconstruction comparable between images we then use a fixed set of parameters for all images, in our case the mean of the individual parameters for a subset of the dataset.</span><span class="chinese" lang="zh-Hans">为了让不同图像的重建结果可以直接比较，我们对所有图像用同一组参数。这里先在部分图像上分别估计参数，再取各项参数的平均值。</span></p>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">allIslets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://sgunz.github.io/sosta/reference/reconstructShapeDensitySPE.html">reconstructShapeDensitySPE</a></span><span class="op">(</span></span>
+<span>    <span class="va">spe</span>, </span>
+<span>    marks<span class="op">=</span><span class="st">"cell_category"</span>, </span>
+<span>    imageCol<span class="op">=</span><span class="st">"image_name"</span>, </span>
+<span>    markSelect<span class="op">=</span><span class="st">"islet"</span>, </span>
+<span>    bndw<span class="op">=</span><span class="va">bw</span>, </span>
+<span>    thres<span class="op">=</span><span class="va">th</span>, </span>
+<span>    nCores<span class="op">=</span><span class="fl">4</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">Now we can inspect the reconstruction in the sample images.</span><span class="chinese" lang="zh-Hans">现在把重建出的轮廓画回样本图像，看看它们对应哪些组织区域。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># subset to selected FOVs</span></span>
+<span><span class="va">subIslets</span> <span class="op">&lt;-</span> <span class="va">allIslets</span><span class="op">[</span><span class="va">allIslets</span><span class="op">$</span><span class="va">image_name</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="va">fov</span>, <span class="op">]</span></span>
+<span><span class="co"># visualize annotations </span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">cell_x</span>, <span class="va">cell_y</span>, color<span class="op">=</span><span class="va">cell_category</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">image_name</span>, ncol<span class="op">=</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">okabe</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html">guides</a></span><span class="op">(</span>col<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html">guide_legend</a></span><span class="op">(</span>override.aes<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_classic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span> <span class="co"># geom for structure outlines</span></span>
+<span>        data<span class="op">=</span><span class="va">subIslets</span>, inherit.aes<span class="op">=</span><span class="cn">FALSE</span>, </span>
+<span>        color<span class="op">=</span><span class="st">"red"</span>, fill<span class="op">=</span><span class="cn">NA</span>, linewidth<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-xy2-1.png" width="672"/></p>
+</figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">The <code>allIslets</code> object is a <a href="https://r-spatial.github.io/sf/articles/sf1.html">simple feature collection</a> which contains polygons (<code>&lt;GEOMETRY&gt;</code> column), a structure identifier (<code>structID</code>), and the image identifier (<code>image_name</code>). We will add some patient metadata to the object.</span><span class="chinese" lang="zh-Hans"><code>allIslets</code> 是一个<a href="https://r-spatial.github.io/sf/articles/sf1.html">简单要素集合</a>，包含多边形（<code>&lt;GEOMETRY&gt;</code> 列）、结构标识符（<code>structID</code>）和图像标识符（<code>image_name</code>）。接下来还会把患者的元数据加进去。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># factor levels for 'patient_stage'</span></span>
+<span><span class="va">lv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Non-diabetic"</span>, <span class="st">"Onset"</span>, <span class="st">"Long-duration"</span><span class="op">)</span></span>
+<span><span class="co"># cell metadata columns to keep</span></span>
+<span><span class="va">colsKeep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"sample_id"</span>, <span class="st">"image_name"</span>,</span>
+<span>    <span class="st">"patient_disease_duration"</span>, </span>
+<span>    <span class="st">"patient_id"</span>, <span class="st">"patient_stage"</span>, </span>
+<span>    <span class="st">"patient_age"</span>, <span class="st">"patient_gender"</span>,</span>
+<span>    <span class="st">"tissue_slide"</span>, <span class="st">"tissue_region"</span><span class="op">)</span> </span>
+<span><span class="va">patientData</span> <span class="op">&lt;-</span> <span class="fu">colData</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="co"># keep selected columns</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">colsKeep</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="co"># refactor patient IDs &amp; stages</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">image_name</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate_all.html">mutate_at</a></span><span class="op">(</span><span class="st">"patient_id"</span>, <span class="va">factor</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate_all.html">mutate_at</a></span><span class="op">(</span><span class="st">"patient_stage"</span>, <span class="va">factor</span>, <span class="va">lv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="co"># keep only unique combinations</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/unique.html">unique</a></span><span class="op">(</span><span class="op">)</span> </span>
+<span><span class="co"># join with results from reconstruction</span></span>
+<span><span class="va">allIslets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">allIslets</span>, <span class="va">patientData</span>, by<span class="op">=</span><span class="st">"image_name"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section><section class="level2" data-number="35.4" id="quantification-of-geometric-features"><h2 class="anchored parallel" data-anchor-id="quantification-of-geometric-features" data-number="35.4"><span class="english" lang="en">
+<span class="header-section-number">35.4</span> Quantification of geometric features</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.4</span> 量化胰岛的几何特征</span></h2>
+<p class="parallel"><span class="english" lang="en">Now we can proceed with quantification of geometric aspects of the islets, and combine them with patient information.</span><span class="chinese" lang="zh-Hans">有了轮廓，就可以量化各胰岛的几何特征，并把量出来的值和患者信息对应起来。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">isletMetrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://sgunz.github.io/sosta/reference/totalShapeMetrics.html">totalShapeMetrics</a></span><span class="op">(</span><span class="va">allIslets</span><span class="op">)</span></span>
+<span><span class="va">allIslets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/cbind.html">cbind</a></span><span class="op">(</span><span class="va">allIslets</span>, <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/t.html">t</a></span><span class="op">(</span><span class="va">isletMetrics</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">PCA can give us an overview of the different features; here, each dot represents one structure.</span><span class="chinese" lang="zh-Hans">先用 PCA 看看多种几何特征合在一起时是什么样子。图里的每个点代表一个胰岛。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/prcomp.html">prcomp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/t.html">t</a></span><span class="op">(</span><span class="va">isletMetrics</span><span class="op">)</span>, scale.<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html">autoplot</a></span><span class="op">(</span><span class="va">pca</span>, </span>
+<span>    x<span class="op">=</span><span class="fl">1</span>, y<span class="op">=</span><span class="fl">2</span>, </span>
+<span>    data<span class="op">=</span><span class="va">allIslets</span>,</span>
+<span>    color<span class="op">=</span><span class="st">"patient_stage"</span>, </span>
+<span>    size<span class="op">=</span><span class="fl">2</span>, </span>
+<span>    loadings<span class="op">=</span><span class="cn">TRUE</span>, </span>
+<span>    loadings.colour<span class="op">=</span><span class="st">"steelblue3"</span>, </span>
+<span>    loadings.label<span class="op">=</span><span class="cn">TRUE</span>, </span>
+<span>    loadings.label.size<span class="op">=</span><span class="fl">3</span>, </span>
+<span>    loadings.label.repel<span class="op">=</span><span class="cn">TRUE</span>, </span>
+<span>    loadings.label.colour<span class="op">=</span><span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">tol</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-pca-1.png" width="672"/></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># wrangling</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="va">allIslets</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">patient_stage</span>, <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">isletMetrics</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">patient_stage</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Area"</span>, <span class="st">"Compactness"</span>, <span class="st">"Curl"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># visualization</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">patient_stage</span>, <span class="va">value</span>, fill<span class="op">=</span><span class="va">patient_stage</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_violin.html">geom_violin</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>fill<span class="op">=</span><span class="cn">NULL</span><span class="op">)</span>, width<span class="op">=</span><span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_fill_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">tol</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html">scale_x_discrete</a></span><span class="op">(</span>guide<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_axis.html">guide_axis</a></span><span class="op">(</span>n.dodge<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">name</span>, scales<span class="op">=</span><span class="st">"free"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html">guides</a></span><span class="op">(</span>fill<span class="op">=</span><span class="st">"none"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-mets1-1.png" width="576"/></p>
+</figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">Let’s focus on the area of the islets and facet by stage to look at patient variability. As the distribution is very skewed, we will use a 1/4-power transformation on the area of the islets. The transformation was chosen after inspection of the model diagnostics (see below).</span><span class="chinese" lang="zh-Hans">如果只看胰岛面积，可以按病程阶段分面，观察各组患者之间的差异。面积的分布明显偏斜，这里先做四次方根变换。选择这种变换的依据见下文的模型诊断。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># wrangling</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="va">allIslets</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">patient_stage</span>, <span class="va">patient_id</span>, <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">isletMetrics</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">patient_stage</span>, <span class="va">patient_id</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Area"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># visualization</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">patient_id</span>, <span class="va">value</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">4</span><span class="op">)</span>, fill<span class="op">=</span><span class="va">patient_stage</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_violin.html">geom_violin</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot</a></span><span class="op">(</span>fill<span class="op">=</span><span class="cn">NA</span>, width<span class="op">=</span><span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_fill_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">tol</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">patient_stage</span>, scales<span class="op">=</span><span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_jitter.html">geom_jitter</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ylab</a></span><span class="op">(</span><span class="st">"Area"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html">guides</a></span><span class="op">(</span>fill<span class="op">=</span><span class="st">"none"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-mets2-1.png" width="576"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section><section class="level2" data-number="35.5" id="between-sample-comparison"><h2 class="anchored parallel" data-anchor-id="between-sample-comparison" data-number="35.5"><span class="english" lang="en">
+<span class="header-section-number">35.5</span> Between-sample comparison</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.5</span> 比较不同样本</span></h2>
+<p class="parallel"><span class="english" lang="en">An important aspect to note is that the individual structure metrics are not independent measurements, since there are generally repeated measurments (i.e., multiple islets) per slide and per patient. Therefore, we need to account for this correlation between measurements.</span><span class="chinese" lang="zh-Hans">一位患者可以有多张玻片，每张玻片也能测到多个胰岛。同一张玻片或同一位患者的各个测量值可能相互关联，所以比较组间差异时要把这种相关性考虑进去。</span></p>
+<p class="parallel"><span class="english" lang="en">To account for this, we will use mixed linear models with random effects for the patient and the individual slides (image name). The <em><a href="https://CRAN.R-project.org/package=lme4">lme4</a></em> package will be use for fitting linear mixed effects models <span class="citation" data-cites="Bates2015-lme4">(<a href="#ref-Bates2015-lme4" role="doc-biblioref">Bates et al. 2015</a>)</span> and <em><a href="https://CRAN.R-project.org/package=lmerTest">lmerTest</a></em> for p-value calculations <span class="citation" data-cites="Kuznetsova2017-lmerTest">(<a href="#ref-Kuznetsova2017-lmerTest" role="doc-biblioref">Kuznetsova, Brockhoff, and Christensen 2017</a>)</span>.</span><span class="chinese" lang="zh-Hans">这里用线性混合模型，为患者和每张玻片（以图像名标识）分别设随机效应。用 <em><a href="https://CRAN.R-project.org/package=lme4">lme4</a></em> 拟合模型 <span class="citation" data-cites="Bates2015-lme4">(<a href="#ref-Bates2015-lme4" role="doc-biblioref">Bates et al. 2015</a>)</span>，再用 <em><a href="https://CRAN.R-project.org/package=lmerTest">lmerTest</a></em> 计算 p 值 <span class="citation" data-cites="Kuznetsova2017-lmerTest">(<a href="#ref-Kuznetsova2017-lmerTest" role="doc-biblioref">Kuznetsova, Brockhoff, and Christensen 2017</a>)</span>。</span></p>
+<div style="max-height:500px; overflow-y: auto;">
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="va">Area</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">4</span><span class="op">)</span> <span class="op">~</span> <span class="va">patient_stage</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span><span class="op">|</span><span class="va">patient_id</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span><span class="op">|</span><span class="va">image_name</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html">lmer</a></span><span class="op">(</span>formula<span class="op">=</span><span class="va">f</span>, data<span class="op">=</span><span class="va">allIslets</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  Linear mixed model fit by REML. t-tests use Satterthwaite's method [
+##  lmerModLmerTest]
+##  Formula: f
+##     Data: allIslets
+##  
+##  REML criterion at convergence: 9028
+##  
+##  Scaled residuals: 
+##      Min      1Q  Median      3Q     Max 
+##  -2.6027 -0.6199  0.0265  0.6129  3.0764 
+##  
+##  Random effects:
+##   Groups     Name        Variance Std.Dev.
+##   image_name (Intercept) 1.4628   1.2095  
+##   patient_id (Intercept) 0.5426   0.7366  
+##   Residual               7.3230   2.7061  
+##  Number of obs: 1806, groups:  image_name, 844; patient_id, 12
+##  
+##  Fixed effects:
+##                             Estimate Std. Error      df t value Pr(&gt;|t|)    
+##  (Intercept)                  9.5935     0.3924  8.8393  24.447 2.01e-09 ***
+##  patient_stageOnset          -0.5624     0.5557  8.8860  -1.012    0.338    
+##  patient_stageLong-duration  -1.5404     0.5563  8.9198  -2.769    0.022 *  
+##  ---
+##  Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##  
+##  Correlation of Fixed Effects:
+##              (Intr) ptnt_O
+##  ptnt_stgOns -0.706       
+##  ptnt_stgLn- -0.705  0.498</code></pre>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">From the fixed effects section in the model <code>summary</code> above, we note that there is a statistically significant difference in the transformed islet area of long-duration patients compared to non-diabetic patients, while the effect for onset patients is not significant at the 5% level. This result accounts for correlation at the patient and image level as modeled by random intercepts. The transformation (1/4-power) was chosen after inspection of the residual behavior in the model diagnostics for this dataset and feature of interest specifically.</span><span class="chinese" lang="zh-Hans">看上面模型 <code>summary</code> 输出的固定效应。相对于未患糖尿病组，长病程组的胰岛面积在变换后有显著差异，发病期组的差异没有达到 5% 显著性水平。模型用随机截距计入了患者和图像内的相关性。这里选四次方根，是根据这套数据中胰岛面积的残差诊断结果决定的。</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="模型诊断">
+<div aria-controls="callout-2" aria-expanded="false" aria-label="展开或收起提示" class="callout-header d-flex align-content-center" data-bs-target=".callout-2-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+Model diagnostics
+</span><span class="chinese" lang="zh-Hans">模型诊断</span></div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-2-contents callout-collapse collapse" id="callout-2">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist">
+<li class="nav-item parallel" role="presentation"><span class="english" lang="en"><a aria-controls="tabset-1-1" aria-current="page" aria-selected="true" class="nav-link active" data-bs-target="#tabset-1-1" data-bs-toggle="tab" id="tabset-1-1-tab" role="tab">Residuals vs. fitted</a></span><span class="chinese" lang="zh-Hans"><a aria-controls="tabset-1-1" aria-current="page" aria-selected="true" class="nav-link active" data-bs-target="#tabset-1-1" data-bs-toggle="tab" role="tab">残差与拟合值</a></span></li>
+<li class="nav-item parallel" role="presentation"><span class="english" lang="en"><a aria-controls="tabset-1-2" aria-selected="false" class="nav-link" data-bs-target="#tabset-1-2" data-bs-toggle="tab" id="tabset-1-2-tab" role="tab">Residuals vs. fitted per sample</a></span><span class="chinese" lang="zh-Hans"><a aria-controls="tabset-1-2" aria-selected="false" class="nav-link" data-bs-target="#tabset-1-2" data-bs-toggle="tab" role="tab">各样本的残差与拟合值</a></span></li>
+<li class="nav-item parallel" role="presentation"><span class="english" lang="en"><a aria-controls="tabset-1-3" aria-selected="false" class="nav-link" data-bs-target="#tabset-1-3" data-bs-toggle="tab" id="tabset-1-3-tab" role="tab">QQ plot</a></span><span class="chinese" lang="zh-Hans"><a aria-controls="tabset-1-3" aria-selected="false" class="nav-link" data-bs-target="#tabset-1-3" data-bs-toggle="tab" role="tab">Q–Q 图</a></span></li>
+</ul>
+<div class="tab-content">
+<div aria-labelledby="tabset-1-1-tab" class="tab-pane active" id="tabset-1-1" role="tabpanel">
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="va">.</span>, scaled<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html">fitted</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">res</span>, </span>
+<span>    pch<span class="op">=</span><span class="fl">12</span>, abline<span class="op">=</span><span class="fl">0</span>, </span>
+<span>    xlab<span class="op">=</span><span class="st">"Fitted values"</span>, </span>
+<span>    ylab<span class="op">=</span><span class="st">"Standardised residuals"</span>,</span>
+<span>    col<span class="op">=</span><span class="va">allIslets</span><span class="op">$</span><span class="va">patient_id</span><span class="op">)</span> </span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-resfit1-1.png" width="576"/></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div aria-labelledby="tabset-1-2-tab" class="tab-pane" id="tabset-1-2" role="tabpanel">
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="va">.</span>, scaled<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html">fitted</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">|</span> <span class="va">patient_id</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">res</span>, </span>
+<span>    pch<span class="op">=</span><span class="fl">12</span>, abline<span class="op">=</span><span class="fl">0</span>, </span>
+<span>    xlab<span class="op">=</span><span class="st">"Fitted values"</span>, </span>
+<span>    ylab<span class="op">=</span><span class="st">"Standardised residuals"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-resfit2-1.png" width="672"/></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div aria-labelledby="tabset-1-3-tab" class="tab-pane" id="tabset-1-3" role="tabpanel">
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/qqnorm.html">qqnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, pch<span class="op">=</span><span class="fl">16</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/qqnorm.html">qqline</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="mult-structure-based_files/figure-html/plot-qq-1.png" width="480"/></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section><section class="level2" data-number="35.6" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="35.6"><span class="english" lang="en">
+<span class="header-section-number">35.6</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">35.6</span> 附录</span></h2>
+<p class="parallel"><span class="english" lang="en">This chapter is based on the <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> vignette “2. Reconstruction and analysis of pancreatic islets from IMC data”.</span><span class="chinese" lang="zh-Hans">本章基于 <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> 的教程「2. 从 IMC 数据重建和分析胰岛」。</span></p>
+<p class="parallel"><span class="english" lang="en">Additional packages to calculate anatomical structure-derived features include:</span><span class="chinese" lang="zh-Hans">还可以用以下软件包量化解剖结构的特征。</span></p>
+<ul>
+<li><p class="parallel"><span class="english" lang="en">The Bioconductor packages <em><a href="https://bioconductor.org/packages/3.24/SPIAT">SPIAT</a></em> and <em><a href="https://bioconductor.org/packages/3.24/imcRtools">imcRtools</a></em> offer other functions to quantify features on the anatomical structure level. These could also be input for mixed effect modeling as illustrated above.</span><span class="chinese" lang="zh-Hans">Bioconductor 的 <em><a href="https://bioconductor.org/packages/3.24/SPIAT">SPIAT</a></em> 和 <em><a href="https://bioconductor.org/packages/3.24/imcRtools">imcRtools</a></em> 提供更多量化解剖结构的函数。得到的指标也可以像上面一样，放进混合效应模型来比较。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">The packages <em><a href="https://CRAN.R-project.org/package=vegan">vegan</a></em> and <em><a href="https://bioconductor.org/packages/3.24/poem">poem</a></em> are useful when calculating diversity metrics within structures and/or border regions. To identify border regions and how to overlap anatomical regions with sample coordinates, please have a look at the <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> vignette.</span><span class="chinese" lang="zh-Hans"><em><a href="https://CRAN.R-project.org/package=vegan">vegan</a></em> 和 <em><a href="https://bioconductor.org/packages/3.24/poem">poem</a></em> 可用于计算结构内部或边缘带的多样性指标。怎样划定边缘带、把解剖区域与样本坐标叠合，可以参看 <em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em> 的教程。</span></p></li>
+</ul>
+<section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Bates2015-lme4" role="listitem">
+Bates, Douglas, Martin Mächler, Ben Bolker, and Steve Walker. 2015. <span>“Fitting Linear Mixed-Effects Models Using Lme4.”</span> <em>Journal of Statistical Software</em> 67: 1–48. <a href="https://doi.org/10.18637/jss.v067.i01">https://doi.org/10.18637/jss.v067.i01</a>.
+</div>
+<div class="csl-entry" id="ref-Damond2019-IMC-diabetes" role="listitem">
+Damond, Nicolas, Stefanie Engler, Vito R. T. Zanotelli, Denis Schapiro, Clive H. Wasserfall, Irina Kusmartseva, Harry S. Nick, et al. 2019. <span>“A Map of Human Type 1 Diabetes Progression by Imaging Mass Cytometry.”</span> <em>Cell Metabolism</em> 29: 755–68. <a href="https://doi.org/10.1016/j.cmet.2018.11.014">https://doi.org/10.1016/j.cmet.2018.11.014</a>.
+</div>
+<div class="csl-entry" id="ref-Gunz2025-sosta" role="listitem">
+Gunz, Samuel, Helena L. Crowell, and Mark D. Robinson. 2025. <span>“Analysis of Anatomical Multi-Cellular Structures from Spatial Omics Data Using Sosta.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.10.13.682065">https://doi.org/10.1101/2025.10.13.682065</a>.
+</div>
+<div class="csl-entry" id="ref-Kuznetsova2017-lmerTest" role="listitem">
+Kuznetsova, Alexandra, Per B. Brockhoff, and Rune H. B. Christensen. 2017. <span>“lmerTest Package: Tests in Linear Mixed Effects Models.”</span> <em>Journal of Statistical Software</em> 82: 1–26. <a href="https://doi.org/10.18637/jss.v082.i13">https://doi.org/10.18637/jss.v082.i13</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="差异共定位" class="pagination-link" href="mult-diff-colocalization.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="空间配准" class="pagination-link" href="crs-spatial-registration.html">
+<span class="nav-page-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

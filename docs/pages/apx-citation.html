@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>附录 D 引用指南 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="apx-session-info.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/apx-citation.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked slimcontent quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="apx-acknowledgments.html">附录</a></li><li class="breadcrumb-item"><a href="apx-citation.html"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#guidelines" href="#guidelines" id="toc-guidelines">引用指南</a></li>
+<li><a class="nav-link" data-scroll-target="#collection" href="#collection" id="toc-collection">按章节查找引用资料</a></li>
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="apx-acknowledgments.html">附录</a></li><li class="breadcrumb-item"><a href="apx-citation.html"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-apx-citation">Appendix D — Citation</span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">附录 D　引用指南</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><!-- table styling --><style>
+  .tbl {
+    width: 100%;
+    display: block;
+    overflow: auto;
+    max-height: 40em;
+    line-height: 0.5em;
+    margin-bottom: 1em;
+    white-space: nowrap;
+    table-layout: fixed;
+  }
+</style>
+<section class="level2 unnumbered" id="guidelines"><h2 class="unnumbered anchored parallel" data-anchor-id="guidelines"><span class="english" lang="en">Guidelines</span><span class="chinese" lang="zh-Hans">引用指南</span></h2>
+<p class="parallel"><span class="english" lang="en">If OSTA has been useful to your research, please <strong>consider citing</strong>:</span><span class="chinese" lang="zh-Hans">如果 OSTA 对你的研究有帮助，欢迎<strong>引用下列文献</strong>。</span></p>
+<blockquote class="blockquote">
+<p>HL Crowell*°, Y Dong*, I Billato, P Cai, M Emons, S Gunz, B Guo, M Li, A Mahmoud, A Manukyan, H Pagès, P Panwar, S Rao, CJ Sargeant, L Shepherd Kern, M Ramos, J Sun, M Totty, VJ Carey, Y Chen, L Collado-Torres, S Ghazanfar, KD Hansen, K Martinowich, KR Maynard, E Patrick, D Righelli, D Risso, S Tiberi, L Waldron, R Gottardo†°, MD Robinson†°, SC Hicks†°, LM Weber†°. Orchestrating spatial transcriptomics analysis with Bioconductor. <em>bioRxiv</em> (2025). DOI: <a href="http://doi.org/10.1101/2025.11.20.688607">10.1101/2025.11.20.688607</a></p>
+</blockquote>
+<p class="parallel"><span class="english" lang="en">(* co-first. † co-senior. ° correspondence.)</span><span class="chinese" lang="zh-Hans">符号说明。* 共同第一作者，† 共同资深作者，° 通讯作者。</span></p>
+<p class="parallel"><span class="english" lang="en">Notably, OSTA pieces together work and information from numerous researchers. As such, <strong>we suggest readers cite the pieces of work they have either used or consulted to conduct their research</strong> – be it (R, Python, or other) software, benchmarks that informed their methodological decisions, review or perspective pieces, or other. To facilitate this, we provide a list in the section below.</span><span class="chinese" lang="zh-Hans">OSTA 汇集了许多研究者的成果。<strong>建议读者也引用研究中实际使用或参考过的工作</strong>，包括 R、Python 等软件工具、帮助选择分析方法的基准评测，以及参考过的综述或观点文章。便于查找，下面分章节列出相关资料。</span></p>
+</section><section class="level2 unnumbered page-columns page-full" id="collection"><h2 class="unnumbered anchored parallel" data-anchor-id="collection"><span class="english" lang="en">Collection</span><span class="chinese" lang="zh-Hans">按章节查找引用资料</span></h2>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en">We here make an attempt to collect all biotechnology, dataset, software, review, benchmark, or other, references and resources mentioned throughout the book. </span><span class="chinese" lang="zh-Hans">这里汇集书中提到的生物技术、数据集、软件、综述、基准评测等文献与资源。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">If you spot any obvious omissions or mistakes, please let us know!</span><span class="chinese" lang="zh-Hans">如果发现明显的遗漏或错误，欢迎反馈。</span></span></div></div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-introduction.html"><span>Chapter 1</span></a>, <a class="quarto-xref" href="seq-introduction.html"><span>Chapter 8</span></a> &amp; <a class="quarto-xref" href="img-introduction.html"><span>Chapter 17</span></a>: Introduction</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-introduction.html"><span>第 1 章</span></a>、<a class="quarto-xref" href="seq-introduction.html"><span>第 8 章</span></a>和<a class="quarto-xref" href="img-introduction.html"><span>第 17 章</span></a>　导论</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Bioconductor</td>
+<td>
+<span class="citation" data-cites="Gentleman2004-Bioconductor">Gentleman et al. (<a href="#ref-Gentleman2004-Bioconductor" role="doc-biblioref">2004</a>)</span>; <span class="citation" data-cites="Huber2015-Bioconductor">Huber et al. (<a href="#ref-Huber2015-Bioconductor" role="doc-biblioref">2015</a>)</span>; <span class="citation" data-cites="Carey2025-Bioconductor">Vincent J. Carey (<a href="#ref-Carey2025-Bioconductor" role="doc-biblioref">2025</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td><a href="https://bioconductor.org/books/OSCA">OSCA</a></td>
+<td><span class="citation" data-cites="Amezquita2020-OSCA">Amezquita et al. (<a href="#ref-Amezquita2020-OSCA" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">benchmark</span><span class="chinese" lang="zh-Hans">基准评测</span></td>
+<td><span class="citation" data-cites="Hartman2024-comparative">Hartman and Satija (<a href="#ref-Hartman2024-comparative" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td>CosMx</td>
+<td><span class="citation" data-cites="He2022-CosMx">S. He et al. (<a href="#ref-He2022-CosMx" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Curio Seeker</td>
+<td><a href="https://curiobioscience.com/product">Curio Bioscience</a></td>
+</tr>
+<tr class="even">
+<td>MERFISH</td>
+<td><span class="citation" data-cites="Chen2015-MERFISH">K. H. Chen et al. (<a href="#ref-Chen2015-MERFISH" role="doc-biblioref">2015</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>MERSCOPE</td>
+<td><a href="https://vizgen.com/products">Vizgen</a></td>
+</tr>
+<tr class="even">
+<td>Slide-seqV2</td>
+<td><span class="citation" data-cites="Stickels2021-Slide-seqV2">Stickels et al. (<a href="#ref-Stickels2021-Slide-seqV2" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>ST</td>
+<td><span class="citation" data-cites="Stahl2016-ST">Ståhl et al. (<a href="#ref-Stahl2016-ST" role="doc-biblioref">2016</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Stereo-seq</td>
+<td><a href="https://en.stomics.tech/why-stereo-seq/index.html">STOmics</a></td>
+</tr>
+<tr class="odd">
+<td>Visium</td>
+<td><a href="https://www.10xgenomics.com/products/spatial-gene-expression">10x Genomics</a></td>
+</tr>
+<tr class="even">
+<td>Visium HD</td>
+<td><a href="https://www.10xgenomics.com/products/visium-hd-spatial-gene-expression">10x Genomics</a></td>
+</tr>
+<tr class="odd">
+<td>Xenium</td>
+<td><a href="https://www.10xgenomics.com/platforms/xenium">10x Genomics</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-spatial-omics.html"><span>Chapter 2</span></a>: Spatial omics</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-spatial-omics.html"><span>第 2 章</span></a>　空间组学</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">3D ST</span><span class="chinese" lang="zh-Hans">三维空间转录组</span></td>
+<td><span class="citation" data-cites="Vickovic2022-three-dimensional">Vickovic et al. (<a href="#ref-Vickovic2022-three-dimensional" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Open-ST</td>
+<td>
+<span class="citation" data-cites="Schott2024-Open-ST">Schott et al. (<a href="#ref-Schott2024-Open-ST" role="doc-biblioref">2024</a>)</span>; <span class="citation" data-cites="Schott2025-protocol">Schott et al. (<a href="#ref-Schott2025-protocol" role="doc-biblioref">2025</a>)</span>
+</td>
+</tr>
+<tr class="odd">
+<td>scMAGS</td>
+<td><span class="citation" data-cites="Baran2023-marker">Baran and Doğan (<a href="#ref-Baran2023-marker" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td>CITE-seq</td>
+<td><span class="citation" data-cites="Liu2023-spatial-CITE-seq">Y. Liu et al. (<a href="#ref-Liu2023-spatial-CITE-seq" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">spatial omics</span><span class="chinese" lang="zh-Hans">空间组学</span></td>
+<td>
+<span class="citation" data-cites="Moffitt2022-emerging">Moffitt, Lundberg, and Heyn (<a href="#ref-Moffitt2022-emerging" role="doc-biblioref">2022</a>)</span>; <span class="citation" data-cites="Bressan2023-dawn">Bressan, Battistoni, and Hannon (<a href="#ref-Bressan2023-dawn" role="doc-biblioref">2023</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">spatial analyses</span><span class="chinese" lang="zh-Hans">空间分析</span></td>
+<td><span class="citation" data-cites="Palla2022-components">Palla, Fischer, et al. (<a href="#ref-Palla2022-components" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">spatial proteomics</span><span class="chinese" lang="zh-Hans">空间蛋白质组</span></td>
+<td>
+<span class="citation" data-cites="Semba2024-multiplexed">Semba and Ishimoto (<a href="#ref-Semba2024-multiplexed" role="doc-biblioref">2024</a>)</span>; <span class="citation" data-cites="Lundberg2019-proteomics">Lundberg and Borner (<a href="#ref-Lundberg2019-proteomics" role="doc-biblioref">2019</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">spatial epigenomics</span><span class="chinese" lang="zh-Hans">空间表观基因组</span></td>
+<td><span class="citation" data-cites="Zhang2023-spatial-epigenome">D. Zhang et al. (<a href="#ref-Zhang2023-spatial-epigenome" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">spatial transcriptomics</span><span class="chinese" lang="zh-Hans">空间转录组</span></td>
+<td>
+<span class="citation" data-cites="Rao2021-exploring">Rao et al. (<a href="#ref-Rao2021-exploring" role="doc-biblioref">2021</a>)</span>; <span class="citation" data-cites="Moses2022-museum">Moses and Pachter (<a href="#ref-Moses2022-museum" role="doc-biblioref">2022</a>)</span>; <span class="citation" data-cites="Cheng2023-comprehensive">Cheng et al. (<a href="#ref-Cheng2023-comprehensive" role="doc-biblioref">2023</a>)</span>; <span class="citation" data-cites="Tian2023-vistas">Tian, Chen, and Macosko (<a href="#ref-Tian2023-vistas" role="doc-biblioref">2023</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">single-cell spatial proteomics</span><span class="chinese" lang="zh-Hans">单细胞空间蛋白质组</span></td>
+<td>
+<span class="citation" data-cites="Paul2021-imaging">Paul et al. (<a href="#ref-Paul2021-imaging" role="doc-biblioref">2021</a>)</span>; <span class="citation" data-cites="Mund2022-unbiased">Mund, Brunner, and Mann (<a href="#ref-Mund2022-unbiased" role="doc-biblioref">2022</a>)</span>
+</td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">single-cell &amp; spatial transcriptomics</span><span class="chinese" lang="zh-Hans">单细胞与空间转录组</span></td>
+<td><span class="citation" data-cites="Gulati2024-profiling">Gulati et al. (<a href="#ref-Gulati2024-profiling" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">probe selection &amp; panel design</span><span class="chinese" lang="zh-Hans">探针选择和面板设计</span></td>
+<td>
+<span class="citation" data-cites="Kuemmerle2024-probe-set">Kuemmerle et al. (<a href="#ref-Kuemmerle2024-probe-set" role="doc-biblioref">2024</a>)</span>; <span class="citation" data-cites="Zhang2024-panel">Y. Zhang et al. (<a href="#ref-Zhang2024-panel" role="doc-biblioref">2024</a>)</span>
+</td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">mass spectrometry imaging</span><span class="chinese" lang="zh-Hans">质谱成像</span></td>
+<td>
+<span class="citation" data-cites="Zhang2024-MSI">H. Zhang et al. (<a href="#ref-Zhang2024-MSI" role="doc-biblioref">2024</a>)</span>; <span class="citation" data-cites="Palomino2024-mass">Palomino and Muddiman (<a href="#ref-Palomino2024-mass" role="doc-biblioref">2025</a>)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-infrastructure.html"><span>Chapter 3</span></a>: Infrastructure</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-infrastructure.html"><span>第 3 章</span></a>　基础架构</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://CRAN.R-project.org/package=sf">sf</a></em></td>
+<td><span class="citation" data-cites="Pebesma2018-sf">Pebesma (<a href="#ref-Pebesma2018-sf" role="doc-biblioref">2018</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://CRAN.R-project.org/package=sp">sp</a></em></td>
+<td><span class="citation" data-cites="Edzer2005-sp">Pebesma and Bivand (<a href="#ref-Edzer2005-sp" role="doc-biblioref">2005</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/Rarr">Rarr</a></em></td>
+<td><span class="citation" data-cites="Smith2023-Rarr">Smith and Gruson (<a href="#ref-Smith2023-Rarr" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/keller-mark/pizzarr">pizzarr</a></em></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/alabaster.base">alabaster.base</a></em></td>
+<td><span class="citation" data-cites="Lun2023-alabaster">A. Lun (<a href="#ref-Lun2023-alabaster" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/MoleculeExperiment">MoleculeExperiment</a></em></td>
+<td><span class="citation" data-cites="PetersCouto2023-MoleculeExperiment">Peters Couto et al. (<a href="#ref-PetersCouto2023-MoleculeExperiment" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/SingleCellExperiment">SingleCellExperiment</a></em></td>
+<td><span class="citation" data-cites="Amezquita2020-OSCA">Amezquita et al. (<a href="#ref-Amezquita2020-OSCA" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpatialExperiment">SpatialExperiment</a></em></td>
+<td><span class="citation" data-cites="Righelli2022-SpatialExperiment">Righelli et al. (<a href="#ref-Righelli2022-SpatialExperiment" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpatialFeatureExperiment">SpatialFeatureExperiment</a></em></td>
+<td><span class="citation" data-cites="Moses2023-Voyager">Moses et al. (<a href="#ref-Moses2023-Voyager" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="https://satijalab.org/seurat">Seurat</a></td>
+<td><span class="citation" data-cites="Hao2023-Seurat">Hao et al. (<a href="#ref-Hao2023-Seurat" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><a href="https://scanpy.readthedocs.io">Scanpy</a></td>
+<td><span class="citation" data-cites="Wolf2018-Scanpy">Wolf, Angerer, and Theis (<a href="#ref-Wolf2018-Scanpy" role="doc-biblioref">2018</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="http://squidpy.readthedocs.io">Squidpy</a></td>
+<td><span class="citation" data-cites="Palla2022-Squidpy">Palla, Spitzer, et al. (<a href="#ref-Palla2022-Squidpy" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><a href="https://giottosuite.com/">Giotto</a></td>
+<td>
+<span class="citation" data-cites="Chen2025-Giotto-Suite">J. G. Chen et al. (<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">2025</a>)</span>; <span class="citation" data-cites="Dries2021-Giotto">Dries et al. (<a href="#ref-Dries2021-Giotto" role="doc-biblioref">2021</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em></td>
+<td><span class="citation" data-cites="Manukyan2023-VoltRon">Manukyan et al. (<a href="#ref-Manukyan2023-VoltRon" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/FridleyLab/spatialGE">spatialGE</a></em></td>
+<td><span class="citation" data-cites="Ospina2022-spatialGE">Ospina et al. (<a href="#ref-Ospina2022-spatialGE" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="https://spatialdata.scverse.org">SpatialData</a></td>
+<td><span class="citation" data-cites="Marconato2025-SpatialData">Marconato et al. (<a href="#ref-Marconato2025-SpatialData" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">Bruker’s CosMx</span><span class="chinese" lang="zh-Hans">Bruker 的 CosMx</span></td>
+<td><a href="https://nanostring.com/products/atomx-spatial-informatics-platform">AtoMx</a></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">Vizgen’s MERSCOPE</span><span class="chinese" lang="zh-Hans">Vizgen 的 MERSCOPE</span></td>
+<td><a href="https://vizgen.com/vizualizer-software">Visualizer</a></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">10 Genomic’s Xenium</span><span class="chinese" lang="zh-Hans">10x Genomics 的 Xenium</span></td>
+<td><a href="https://www.10xgenomics.com/support/software/xenium-explorer">Xenium Explorer</a></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">10 Genomic’s Visium</span><span class="chinese" lang="zh-Hans">10x Genomics 的 Visium</span></td>
+<td><a href="https://www.10xgenomics.com/support/software/loupe-browser">Loupe Browser</a></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">
+<code>Seurat</code>-Loupe conversion</span><span class="chinese" lang="zh-Hans"><code>Seurat</code> 与 Loupe 之间的转换</span></td>
+<td><em><a href="https://github.com/10XGenomics/loupeR">loupeR</a></em></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/iSEE">iSEE</a></em></td>
+<td><span class="citation" data-cites="Albrecht2018-iSEE">Rue-Albrecht et al. (<a href="#ref-Albrecht2018-iSEE" role="doc-biblioref">2018</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><a href="https://napari.org"><em>napari</em></a></td>
+<td><span class="citation" data-cites="Sofroniew2025-napari">Sofroniew et al. (<a href="#ref-Sofroniew2025-napari" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-ecosystem.html"><span>Chapter 4</span></a>: Ecosystem</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-ecosystem.html"><span>第 4 章</span></a>　软件包生态</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/BiocPkgTools">BiocPkgTools</a></em></td>
+<td><span class="citation" data-cites="Su2018-BiocPkgTools">Su et al. (<a href="#ref-Su2018-BiocPkgTools" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/BiocViews">BiocViews</a></em></td>
+<td><span class="citation" data-cites="Carey2006-BiocViews">V. J. Carey et al. (<a href="#ref-Carey2006-BiocViews" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-importing-data.html"><span>Chapter 5</span></a>: Importing</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-importing-data.html"><span>第 5 章</span></a>　导入数据</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">10x Genomics’ Visium processing</span><span class="chinese" lang="zh-Hans">10x Genomics 的 Visium 数据处理</span></td>
+<td><a href="https://www.10xgenomics.com/support/software/space-ranger">Space Ranger</a></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">10x Genomics’ Xenium processing</span><span class="chinese" lang="zh-Hans">10x Genomics 的 Xenium 数据处理</span></td>
+<td><a href="https://www.10xgenomics.com/support/software/xenium-ranger">Xenium Ranger</a></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">Bruker’s CosMx processing</span><span class="chinese" lang="zh-Hans">Bruker 的 CosMx 数据处理</span></td>
+<td><a href="https://nanostring.com/products/atomx-spatial-informatics-platform">AtoMx</a></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">Bruker’s CosMx tutorials</span><span class="chinese" lang="zh-Hans">Bruker 的 CosMx 教程</span></td>
+<td class="parallel"><span class="english" lang="en"><a href="https://nanostring-biostats.github.io/CosMx-Analysis-Scratch-Space">scratch space</a></span><span class="chinese" lang="zh-Hans"><a href="https://nanostring-biostats.github.io/CosMx-Analysis-Scratch-Space">分析示例</a></span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpatialExperimentIO">SpatialExperimentIO</a></em></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpatialFeatureExperiment">SpatialFeatureExperiment</a></em></td>
+<td><span class="citation" data-cites="Moses2023-Voyager">Moses et al. (<a href="#ref-Moses2023-Voyager" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/VisiumIO">VisiumIO</a></em></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/XeniumIO">XeniumIO</a></em></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-example-datasets.html"><span>Chapter 6</span></a>: Datasets</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-example-datasets.html"><span>第 6 章</span></a>　示例数据集</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">human breast cancer (Visium, Xenium)</span><span class="chinese" lang="zh-Hans">人乳腺癌（Visium、Xenium）</span></td>
+<td><span class="citation" data-cites="Janesick2023-high-res">Janesick et al. (<a href="#ref-Janesick2023-high-res" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">colorectal carcinoma (Visium/HD, Xenium)</span><span class="chinese" lang="zh-Hans">结直肠癌（Visium、Visium HD、Xenium）</span></td>
+<td><span class="citation" data-cites="deOliveira2025-high-def">de Oliveira et al. (<a href="#ref-deOliveira2025-high-def" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">mouse brain (1k-plex CosMx)</span><span class="chinese" lang="zh-Hans">小鼠脑组织（1k 靶标 CosMx）</span></td>
+<td><a href="https://nanostring.com/products/cosmx-spatial-molecular-imager/ffpe-dataset/cosmx-smi-mouse-brain-ffpe-dataset">Bruker</a></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">human brain (6k-plex CosMx)</span><span class="chinese" lang="zh-Hans">人脑组织（6k 靶标 CosMx）</span></td>
+<td><a href="https://nanostring.com/products/cosmx-spatial-molecular-imager/ffpe-dataset/human-frontal-cortex-ffpe-dataset">Bruker</a></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">human brain (Visium)</span><span class="chinese" lang="zh-Hans">人脑组织（Visium）</span></td>
+<td><span class="citation" data-cites="Maynard2021-DLPFC">Maynard et al. (<a href="#ref-Maynard2021-DLPFC" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">type I diabetes (IMC)</span><span class="chinese" lang="zh-Hans">1 型糖尿病（IMC）</span></td>
+<td><span class="citation" data-cites="Damond2019-IMC-diabetes">Damond et al. (<a href="#ref-Damond2019-IMC-diabetes" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">axolotl brain (Stereo-seq)</span><span class="chinese" lang="zh-Hans">蝾螈脑组织（Stereo-seq）</span></td>
+<td><span class="citation" data-cites="Wei2022-Stereo-seq-axolotl">Wei et al. (<a href="#ref-Wei2022-Stereo-seq-axolotl" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/spatialLIBD">spatialLIBD</a></em></td>
+<td><span class="citation" data-cites="Pardo2022-spatialLIBD">Pardo et al. (<a href="#ref-Pardo2022-spatialLIBD" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/STexampleData">STexampleData</a></em></td>
+<td><span class="citation" data-cites="Righelli2022-SpatialExperiment">Righelli et al. (<a href="#ref-Righelli2022-SpatialExperiment" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="bkg-python-interoperability.html"><span>Chapter 7</span></a>: Interoperability</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="bkg-python-interoperability.html"><span>第 7 章</span></a>　与 Python 互通</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">
+<em><a href="https://github.com/scverse/anndata">anndata</a></em>`</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/scverse/anndata">anndata</a></em></span></td>
+<td><span class="citation" data-cites="Virshup2024-anndata">Virshup et al. (<a href="#ref-Virshup2024-anndata" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/scverse/anndataR">anndataR</a></em></td>
+<td><span class="citation" data-cites="Deconinck2025-anndataR">Deconinck et al. (<a href="#ref-Deconinck2025-anndataR" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em></td>
+<td><span class="citation" data-cites="Lun2022-basilisk">A. Lun (<a href="#ref-Lun2022-basilisk" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="https://rstudio.github.io/reticulate/">reticulate</a></td>
+<td><span class="citation" data-cites="Ushey2017-reticulate">Ushey, Allaire, and Tang (<a href="#ref-Ushey2017-reticulate" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/zellkonverter">zellkonverter</a></em></td>
+<td><span class="citation" data-cites="Zappia2020-zellkonverter">Zappia et al. (<a href="#ref-Zappia2020-zellkonverter" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">technical publishing systems</span><span class="chinese" lang="zh-Hans">技术文档发布工具</span></td>
+<td>
+<a href="https://rmarkdown.rstudio.com/">R Markdown</a>, <a href="https://quarto.org/">Quarto</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-reads-to-counts.html"><span>Chapter 9</span></a>: Reads to counts</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-reads-to-counts.html"><span>第 9 章</span></a>　从读段到计数矩阵</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/Rsubread">Rsubread</a></em></td>
+<td><span class="citation" data-cites="Liao2019-Rsubread">Liao, Smyth, and Shi (<a href="#ref-Liao2019-Rsubread" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/stPipe">stPipe</a></em></td>
+<td><span class="citation" data-cites="Xu2025-stPipe">Y. Xu et al. (<a href="#ref-Xu2025-stPipe" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">10x Genomics’ Visium</span><span class="chinese" lang="zh-Hans">10x Genomics 的 Visium</span></td>
+<td><a href="https://www.10xgenomics.com/support/software/space-ranger">SpaceRanger</a></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">STOmics’ Stereo-seq</span><span class="chinese" lang="zh-Hans">STOmics 的 Stereo-seq</span></td>
+<td>
+<a href="https://en.stomics.tech/products/stomics-software/stomics-offline-software/list.html">SAW</a>; <span class="citation" data-cites="Gong2024-SAW">Gong et al. (<a href="#ref-Gong2024-SAW" role="doc-biblioref">2024</a>)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-quality-control.html"><span>Chapter 10</span></a> &amp; <a class="quarto-xref" href="img-quality-control.html"><span>Chapter 19</span></a>: Quality control</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-quality-control.html"><span>第 10 章</span></a>和<a class="quarto-xref" href="img-quality-control.html"><span>第 19 章</span></a>　质量控制</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">theory</span><span class="chinese" lang="zh-Hans">理论背景</span></td>
+<td><span class="citation" data-cites="Bhuva2024-library-size">Bhuva et al. (<a href="#ref-Bhuva2024-library-size" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/scater">scater</a></em></td>
+<td><span class="citation" data-cites="McCarthy2017-scater">McCarthy et al. (<a href="#ref-McCarthy2017-scater" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpotSweeper">SpotSweeper</a></em></td>
+<td><span class="citation" data-cites="Totty2025-SpotSweeper">Totty, Hicks, and Guo (<a href="#ref-Totty2025-SpotSweeper" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpaceTrooper">SpaceTrooper</a></em></td>
+<td><span class="citation" data-cites="Banzi2025-SpaceTrooper">Banzi et al. (<a href="#ref-Banzi2025-SpaceTrooper" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-intermediate-processing.html"><span>Chapter 11</span></a> &amp; <a class="quarto-xref" href="img-intermediate-processing.html"><span>Chapter 20</span></a>: Intermediate processing</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-intermediate-processing.html"><span>第 11 章</span></a>和<a class="quarto-xref" href="img-intermediate-processing.html"><span>第 20 章</span></a>　中间处理</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-deconvolution.html"><span>Chapter 12</span></a>: Deconvolution</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-deconvolution.html"><span>第 12 章</span></a>　解卷积</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/CARDspa">CARDspa</a></em></td>
+<td><span class="citation" data-cites="Ma2022-CARD">Ma and Zhou (<a href="#ref-Ma2022-CARD" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/BayraktarLab/cell2location">cell2location</a></em></td>
+<td><span class="citation" data-cites="Kleshchevnikov2022-cell2location">Kleshchevnikov et al. (<a href="#ref-Kleshchevnikov2022-cell2location" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/Su-informatics-lab/DSTG">DSTG</a></em></td>
+<td><span class="citation" data-cites="Song2021-DSTG">Song and Su (<a href="#ref-Song2021-DSTG" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/tudaga/NMFreg_tutorial">NMFreg_tutorial</a></em></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/rajewsky-lab/novosparc">novosparc</a></em></td>
+<td><span class="citation" data-cites="Nitzan2019-novoSpaRc">Nitzan et al. (<a href="#ref-Nitzan2019-novoSpaRc" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+<tr class="even">
+<td>
+<em><a href="https://github.com/drieslab/Giotto">Giotto</a></em>’s <code>SpatialDWLS</code>
+</td>
+<td><span class="citation" data-cites="Chen2025-Giotto-Suite">J. G. Chen et al. (<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>
+<em><a href="https://github.com/scverse/scvi-tools">scvi-tools</a></em>’s <code>DestVI</code>
+</td>
+<td><span class="citation" data-cites="Lopez2022-DestVI">Lopez et al. (<a href="#ref-Lopez2022-DestVI" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/leihouyeung/SD2">SD2</a></em></td>
+<td><span class="citation" data-cites="Li2022-SD2">H. Li et al. (<a href="#ref-Li2022-SD2" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>
+<em><a href="https://bioconductor.org/packages/3.24/spacexr">spacexr</a></em>’s <code>RCTD</code>
+</td>
+<td><span class="citation" data-cites="Cable2022-RCTD">Cable, Murray, Zou, et al. (<a href="#ref-Cable2022-RCTD" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/zcang/SpaOTsc">SpaOTsc</a></em></td>
+<td><span class="citation" data-cites="Cang2020-SpaOTsc">Cang and Nie (<a href="#ref-Cang2020-SpaOTsc" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpatialDecon">SpatialDecon</a></em></td>
+<td><span class="citation" data-cites="Danaher2022-SpatialDecon">Danaher et al. (<a href="#ref-Danaher2022-SpatialDecon" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/ma-compbio/SpiceMIx">SpiceMIx</a></em></td>
+<td><span class="citation" data-cites="Chidester2023-SpiceMix">Chidester et al. (<a href="#ref-Chidester2023-SpiceMix" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/SPOTlight">SPOTlight</a></em></td>
+<td><span class="citation" data-cites="ElosuaBayes2021-SPOTlight">Elosua-Bayes et al. (<a href="#ref-ElosuaBayes2021-SPOTlight" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/SpatialTranscriptomicsResearch/std-poisson">std-poisson</a></em></td>
+<td><span class="citation" data-cites="Berglund2018-std-poisson">Berglund et al. (<a href="#ref-Berglund2018-std-poisson" role="doc-biblioref">2018</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/JEFworks-Lab/STdeconvolve">STdeconvolve</a></em></td>
+<td><span class="citation" data-cites="Miller2022-STdeconvolve">Miller et al. (<a href="#ref-Miller2022-STdeconvolve" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/almaan/stereoscope">stereoscope</a></em></td>
+<td><span class="citation" data-cites="Andersson2020-stereoscope">Andersson et al. (<a href="#ref-Andersson2020-stereoscope" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/DongqingSun96/STRIDE">STRIDE</a></em></td>
+<td><span class="citation" data-cites="Sun2022-STRIDE">D. Sun et al. (<a href="#ref-Sun2022-STRIDE" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/broadinstitute/Tangram">Tangram</a></em></td>
+<td><span class="citation" data-cites="Biancalani2021-Tangram">Biancalani et al. (<a href="#ref-Biancalani2021-Tangram" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">benchmarks</span><span class="chinese" lang="zh-Hans">基准评测</span></td>
+<td>
+<span class="citation" data-cites="Sang-aram2023-Spotless">Sang-aram et al. (<a href="#ref-Sang-aram2023-Spotless" role="doc-biblioref">2023</a>)</span>; <span class="citation" data-cites="Li2023-benchmark-deconvolution">H. Li et al. (<a href="#ref-Li2023-benchmark-deconvolution" role="doc-biblioref">2023</a>)</span>; <span class="citation" data-cites="Gaspard-Boulinc2025-deconvolution">Gaspard-Boulinc et al. (<a href="#ref-Gaspard-Boulinc2025-deconvolution" role="doc-biblioref">2025</a>)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-workflow-dlpfc.html"><span>Chapter 13</span></a>: Workflow: Visium DLPFC</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-workflow-dlpfc.html"><span>第 13 章</span></a>　Visium 背外侧前额叶皮层分析流程</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-workflow-visium-crc.html"><span>Chapter 14</span></a>: Workflow: Visium CRC</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-workflow-visium-crc.html"><span>第 14 章</span></a>　Visium 结直肠癌分析流程</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-workflow-visium-hd-bin.html"><span>Chapter 15</span></a>: Workflow: Visium HD</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-workflow-visium-hd-bin.html"><span>第 15 章</span></a>　Visium HD 空间分箱分析流程</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="seq-workflow-visium-hd-seg.html"><span>Chapter 16</span></a>: Workflow: Visium HD</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="seq-workflow-visium-hd-seg.html"><span>第 16 章</span></a>　Visium HD 细胞分割分析流程</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="img-segmentation.html"><span>Chapter 18</span></a>: Segmentation</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="img-segmentation.html"><span>第 18 章</span></a>　分割</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://github.com/kharchenkolab/Baysor">Baysor</a></em></td>
+<td><span class="citation" data-cites="Petukhov2022-Baysor">Petukhov et al. (<a href="#ref-Petukhov2022-Baysor" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/MouseLand/cellpose">cellpose</a></em></td>
+<td><span class="citation" data-cites="Stringer2021-Cellpose">Stringer et al. (<a href="#ref-Stringer2021-Cellpose" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/dcjones/proseg">proseg</a></em></td>
+<td><span class="citation" data-cites="Jones2025-Proseg">Jones et al. (<a href="#ref-Jones2025-Proseg" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/pnucolab/ssam">ssam</a></em></td>
+<td><span class="citation" data-cites="Park2021-SSAM">Park et al. (<a href="#ref-Park2021-SSAM" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/bdsc-tds/SPLIT">SPLIT</a></em></td>
+<td><span class="citation" data-cites="Bilous2025-SPLIT">Bilous et al. (<a href="#ref-Bilous2025-SPLIT" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/kharchenkolab/cellAdmix">cellAdmix</a></em></td>
+<td><span class="citation" data-cites="Mitchel2026-cellAdmix">Mitchel et al. (<a href="#ref-Mitchel2026-cellAdmix" role="doc-biblioref">2026</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/EliHei2/segger_dev">segger_dev</a></em></td>
+<td><span class="citation" data-cites="Heidari2025-segger">Heidari et al. (<a href="#ref-Heidari2025-segger" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/Nanostring-Biostats/FastReseg">FastReseg</a></em></td>
+<td><span class="citation" data-cites="Wu2024-FastReseg">Wu, Beechem, and Danaher (<a href="#ref-Wu2024-FastReseg" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="img-neighborhood-analysis.html"><span>Chapter 21</span></a>: Neighborhood analysis</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="img-neighborhood-analysis.html"><span>第 21 章</span></a>　邻域分析</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/hoodscanR">hoodscanR</a></em></td>
+<td><span class="citation" data-cites="Liu2025-hoodscanR">N. Liu et al. (<a href="#ref-Liu2025-hoodscanR" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/imcRtools">imcRtools</a></em></td>
+<td><span class="citation" data-cites="Windhager2023-imcRtools">Windhager et al. (<a href="#ref-Windhager2023-imcRtools" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/scider">scider</a></em></td>
+<td><span class="citation" data-cites="Li2025-scider">M. Li et al. (<a href="#ref-Li2025-scider" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/limma">limma</a></em></td>
+<td><span class="citation" data-cites="Baldoni2025-diffSplice">Baldoni et al. (<a href="#ref-Baldoni2025-diffSplice" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/edgeR">edgeR</a></em></td>
+<td><span class="citation" data-cites="Chen2025-edgeR-v4">Y. Chen et al. (<a href="#ref-Chen2025-edgeR-v4" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="img-cell-cell-communication.html"><span>Chapter 22</span></a>: Cell-cell communication</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="img-cell-cell-communication.html"><span>第 22 章</span></a>　细胞间通讯</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/CCPlotR">CCPlotR</a></em></td>
+<td><span class="citation" data-cites="Ennis2023-CCPlotR">Ennis, Ó Broin, and Szegezdi (<a href="#ref-Ennis2023-CCPlotR" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="http://www.cellchat.org/">CellChatDB</a></td>
+<td><span class="citation" data-cites="Jin2021-CellChat">Jin et al. (<a href="#ref-Jin2021-CellChat" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/ventolab/CellphoneDB">CellphoneDB</a></em></td>
+<td><span class="citation" data-cites="Efremova2020-CellPhoneDB">Efremova et al. (<a href="#ref-Efremova2020-CellPhoneDB" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/zcang/COMMOT">COMMOT</a></em></td>
+<td><span class="citation" data-cites="Cang2023-COMMOT">Cang et al. (<a href="#ref-Cang2023-COMMOT" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/drieslab/Giotto">Giotto</a></em></td>
+<td><span class="citation" data-cites="Chen2025-Giotto-Suite">J. G. Chen et al. (<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/mistyR">mistyR</a></em></td>
+<td><span class="citation" data-cites="Tanevski2022-MISTy">Tanevski et al. (<a href="#ref-Tanevski2022-MISTy" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/zcang/SpaOTsc">SpaOTsc</a></em></td>
+<td><span class="citation" data-cites="Cang2020-SpaOTsc">Cang and Nie (<a href="#ref-Cang2020-SpaOTsc" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/StatBiomed/SpatialDM">SpatialDM</a></em></td>
+<td><span class="citation" data-cites="Li2023-SpatialDM">Zhuoxuan Li et al. (<a href="#ref-Li2023-SpatialDM" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">theory</span><span class="chinese" lang="zh-Hans">理论背景</span></td>
+<td><span class="citation" data-cites="OylerYaniv2017">Oyler-Yaniv et al. (<a href="#ref-OylerYaniv2017" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">review</span><span class="chinese" lang="zh-Hans">综述</span></td>
+<td><span class="citation" data-cites="Armingol2020">Armingol et al. (<a href="#ref-Armingol2020" role="doc-biblioref">2020</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">benchmark</span><span class="chinese" lang="zh-Hans">基准评测</span></td>
+<td><span class="citation" data-cites="Liu2022">Z. Liu, Sun, and Wang (<a href="#ref-Liu2022" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="img-sub-cellular-analysis.html"><span>Chapter 23</span></a>: Sub-cellular analysis</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="img-sub-cellular-analysis.html"><span>第 23 章</span></a>　亚细胞分析</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">theory</span><span class="chinese" lang="zh-Hans">理论背景</span></td>
+<td><span class="citation" data-cites="Cassella2022-subcell-analysis">Cassella and Ephrussi (<a href="#ref-Cassella2022-subcell-analysis" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Visium HD</td>
+<td><span class="citation" data-cites="Novoselsky2025-subcell-visiumhd">Novoselsky et al. (<a href="#ref-Novoselsky2025-subcell-visiumhd" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/YeoLab/bento-tools">Bento</a></td>
+<td><span class="citation" data-cites="Mah2024-Bento">Mah et al. (<a href="#ref-Mah2024-Bento" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/MoleculeExperiment">MoleculeExperiment</a></em></td>
+<td><span class="citation" data-cites="PetersCouto2023-MoleculeExperiment">Peters Couto et al. (<a href="#ref-PetersCouto2023-MoleculeExperiment" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/bioFAM/FISHFactor">FISHFactor</a></em></td>
+<td><span class="citation" data-cites="Walter2023-FISHFactor">Walter, Stegle, and Velten (<a href="#ref-Walter2023-FISHFactor" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/wanglab-broad/ClusterMap">ClusterMap</a></em></td>
+<td><span class="citation" data-cites="He2021-ClusterMap">Y. He et al. (<a href="#ref-He2021-ClusterMap" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/bhavaygg/CellSP">CellSP</a></em></td>
+<td><span class="citation" data-cites="Aggarwal2025-CellSP">Aggarwal and Sinha (<a href="#ref-Aggarwal2025-CellSP" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/KrishnaswamyLab/MAGIC">MAGIC</a></em></td>
+<td><span class="citation" data-cites="vanDijk2018-MAGIC">Dijk et al. (<a href="#ref-vanDijk2018-MAGIC" role="doc-biblioref">2018</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/broadinstitute/Tangram">Tangram</a></em></td>
+<td><span class="citation" data-cites="Biancalani2021-Tangram">Biancalani et al. (<a href="#ref-Biancalani2021-Tangram" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/bhavaygg/InSTAnT">InSTAnT</a></em></td>
+<td><span class="citation" data-cites="Kumar2024-Instant">Kumar et al. (<a href="#ref-Kumar2024-Instant" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/salzman-lab/SPRAWL">SPRAWL</a></em></td>
+<td><span class="citation" data-cites="Bierman2024-SPRAWL">Bierman et al. (<a href="#ref-Bierman2024-SPRAWL" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/coskunlab/spaGNN">SpaGNN</a></td>
+<td><span class="citation" data-cites="Fang2023-SpaGNN">Fang et al. (<a href="#ref-Fang2023-SpaGNN" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="img-workflow-xenium.html"><span>Chapter 24</span></a>: Workflow: Xenium</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="img-workflow-xenium.html"><span>第 24 章</span></a>　Xenium 分析流程</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="img-workflow-cosmx.html"><span>Chapter 25</span></a>: Workflow: CosMx</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="img-workflow-cosmx.html"><span>第 25 章</span></a>　CosMx 分析流程</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-normalization.html"><span>Chapter 26</span></a>: Normalization</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-normalization.html"><span>第 26 章</span></a>　归一化</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/scater">scater</a></em></td>
+<td><span class="citation" data-cites="McCarthy2017-scater">McCarthy et al. (<a href="#ref-McCarthy2017-scater" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/SpaNorm">SpaNorm</a></em></td>
+<td><span class="citation" data-cites="Salim2025-SpaNorm">Salim et al. (<a href="#ref-Salim2025-SpaNorm" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">theory</span><span class="chinese" lang="zh-Hans">理论背景</span></td>
+<td>
+<span class="citation" data-cites="Bhuva2024-library-size">Bhuva et al. (<a href="#ref-Bhuva2024-library-size" role="doc-biblioref">2024</a>)</span>; <span class="citation" data-cites="Atta2024-gene-count">Atta et al. (<a href="#ref-Atta2024-gene-count" role="doc-biblioref">2024</a>)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-dimensionality-reduction.html"><span>Chapter 27</span></a>: Dim. reduction</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-dimensionality-reduction.html"><span>第 27 章</span></a>　降维</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-clustering.html"><span>Chapter 28</span></a>: Clustering</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-clustering.html"><span>第 28 章</span></a>　聚类</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/BANKSY">BANKSY</a></em></td>
+<td><span class="citation" data-cites="Singhal2024-BANKSY">Singhal et al. (<a href="#ref-Singhal2024-BANKSY" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/BayesSpace">BayesSpace</a></em></td>
+<td><span class="citation" data-cites="Zhao2021-BayesSpace">Zhao et al. (<a href="#ref-Zhao2021-BayesSpace" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/CellCharter">CellCharter</a></em></td>
+<td><span class="citation" data-cites="Varrone2024-CellCharter">Varrone et al. (<a href="#ref-Varrone2024-CellCharter" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Leiden</td>
+<td><span class="citation" data-cites="Traag2019-Louvain-to-Leiden">Traag, Waltman, and Eck (<a href="#ref-Traag2019-Louvain-to-Leiden" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://CRAN.R-project.org/package=PRECAST">PRECAST</a></em></td>
+<td><span class="citation" data-cites="Liu2023-PRECAST">W. Liu et al. (<a href="#ref-Liu2023-PRECAST" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/Tang-Lab-super/PROST">PROST</a></em></td>
+<td><span class="citation" data-cites="Liang2024-PROST">Liang et al. (<a href="#ref-Liang2024-PROST" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/SpaceFlow">SpaceFlow</a></em></td>
+<td><span class="citation" data-cites="Ren2022-SpaceFlow">Ren et al. (<a href="#ref-Ren2022-SpaceFlow" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/zhanglabtools/STAGATE">STAGATE</a></em></td>
+<td><span class="citation" data-cites="Dong2022-STAGATE">Dong and Zhang (<a href="#ref-Dong2022-STAGATE" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-feature-selection-testing.html"><span>Chapter 29</span></a>: Feature selection &amp; testing</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-feature-selection-testing.html"><span>第 29 章</span></a>　特征选择与检验</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/dmcable/spacexr"><em>C-SIDE</em></a></td>
+<td><span class="citation" data-cites="Cable2022-C-SIDE">Cable, Murray, Shanmugam, et al. (<a href="#ref-Cable2022-C-SIDE" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/CTSV">CTSV</a></em></td>
+<td><span class="citation" data-cites="Yu2022-CTSV">J. Yu and Luo (<a href="#ref-Yu2022-CTSV" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/DESpace">DESpace</a></em></td>
+<td><span class="citation" data-cites="Cai2024-DESpace">Cai, Robinson, and Tiberi (<a href="#ref-Cai2024-DESpace" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/nnSVG">nnSVG</a></em></td>
+<td><span class="citation" data-cites="Weber2023-nnSVG">Weber et al. (<a href="#ref-Weber2023-nnSVG" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/scran">scran</a></em></td>
+<td><span class="citation" data-cites="Lun2016-scran">A. T. L. Lun, McCarthy, and Marioni (<a href="#ref-Lun2016-scran" role="doc-biblioref">2016</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/xzhoulab/SPARK">SPARK</a></em></td>
+<td>
+<span class="citation" data-cites="Sun2020-SPARK">S. Sun, Zhu, and Zhou (<a href="#ref-Sun2020-SPARK" role="doc-biblioref">2020</a>)</span>; <span class="citation" data-cites="Zhu2021-SPARK-X">Zhu, Sun, and Zhou (<a href="#ref-Zhu2021-SPARK-X" role="doc-biblioref">2021</a>)</span>
+</td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/spatialDE">spatialDE</a></em></td>
+<td><span class="citation" data-cites="Svensson2018-SpatialDE">Svensson, Teichmann, and Stegle (<a href="#ref-Svensson2018-SpatialDE" role="doc-biblioref">2018</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://github.com/shanyu-stat/spVC">spVC</a></em></td>
+<td><span class="citation" data-cites="Yu2024-spVC">S. Yu and Li (<a href="#ref-Yu2024-spVC" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">reviews</span><span class="chinese" lang="zh-Hans">综述</span></td>
+<td>
+<span class="citation" data-cites="Adhikari2024-advances-SVGs">Adhikari et al. (<a href="#ref-Adhikari2024-advances-SVGs" role="doc-biblioref">2024</a>)</span>; <span class="citation" data-cites="Yan2024-categorization-SVGs">Yan, Hua, and Li (<a href="#ref-Yan2024-categorization-SVGs" role="doc-biblioref">2024</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">benchmarks</span><span class="chinese" lang="zh-Hans">基准评测</span></td>
+<td>
+<span class="citation" data-cites="Li2023-benchmarking-SVGs">Zhijian Li et al. (<a href="#ref-Li2023-benchmarking-SVGs" role="doc-biblioref">2023</a>)</span>; <span class="citation" data-cites="Chen2024-evaluating-SVGs">C. Chen, Kim, and Yang (<a href="#ref-Chen2024-evaluating-SVGs" role="doc-biblioref">2024</a>)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-feature-set-signatures.html"><span>Chapter 30</span></a>: Feature-set signatures</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-feature-set-signatures.html"><span>第 30 章</span></a>　特征集签名</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/msigdb">msigdb</a></em></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://CRAN.R-project.org/package=msigdbr">msigdbr</a></em></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/AUCell">AUCell</a></em></td>
+<td><span class="citation" data-cites="Aibar2017-SCENIC">Aibar et al. (<a href="#ref-Aibar2017-SCENIC" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en"><a href="https://www.gsea-msigdb.org/gsea/msigdb">Molecular Signatures Database (MSigDB)</a></span><span class="chinese" lang="zh-Hans"><a href="https://www.gsea-msigdb.org/gsea/msigdb">分子特征签名数据库（MSigDB）</a></span></td>
+<td><span class="citation" data-cites="Subramanian2005-MSigDB">Subramanian et al. (<a href="#ref-Subramanian2005-MSigDB" role="doc-biblioref">2005</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-spatial-statistics.html"><span>Chapter 31</span></a>: Spatial statistics</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-spatial-statistics.html"><span>第 31 章</span></a>　空间统计</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><a href="https://robinsonlabuzh.github.io/pasta/00-home.html"><em>pasta</em></a></td>
+<td><span class="citation" data-cites="Emons2025-pasta">Emons et al. (<a href="#ref-Emons2025-pasta" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://CRAN.R-project.org/package=spatstat">spatstat</a></em></td>
+<td><span class="citation" data-cites="Baddeley2005-spatstat">Baddeley and Turner (<a href="#ref-Baddeley2005-spatstat" role="doc-biblioref">2005</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">1st law of geography</span><span class="chinese" lang="zh-Hans">地理学第一定律</span></td>
+<td><span class="citation" data-cites="Tobler1970-urban-growth">Tobler (<a href="#ref-Tobler1970-urban-growth" role="doc-biblioref">1970</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">spatial analysis</span><span class="chinese" lang="zh-Hans">空间分析</span></td>
+<td><span class="citation" data-cites="Dale2014-book-spatial-analysis">Dale and Fortin (<a href="#ref-Dale2014-book-spatial-analysis" role="doc-biblioref">2014</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">spatial data science</span><span class="chinese" lang="zh-Hans">空间数据科学</span></td>
+<td><span class="citation" data-cites="Pebesma2023-book-spatial-data-science">Pebesma and Bivand (<a href="#ref-Pebesma2023-book-spatial-data-science" role="doc-biblioref">2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">point pattern analysis</span><span class="chinese" lang="zh-Hans">点格局分析</span></td>
+<td><span class="citation" data-cites="Baddeley2015-book-point-patterns">Baddeley, Rubak, and Turner (<a href="#ref-Baddeley2015-book-point-patterns" role="doc-biblioref">2015</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">Lee’s <em>L</em>
+</span><span class="chinese" lang="zh-Hans">Lee 的 <em>L</em> 统计量</span></td>
+<td><span class="citation" data-cites="Lee2001-bivariate">Lee (<a href="#ref-Lee2001-bivariate" role="doc-biblioref">2001</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">Ripley’s <em>K</em>
+</span><span class="chinese" lang="zh-Hans">Ripley 的 <em>K</em> 函数</span></td>
+<td><span class="citation" data-cites="Ripley1976-second-order">Ripley (<a href="#ref-Ripley1976-second-order" role="doc-biblioref">1976</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">LISA metric</span><span class="chinese" lang="zh-Hans">局部空间关联指标（LISA）</span></td>
+<td>
+<span class="citation" data-cites="Anselin1995-LISA">Anselin (<a href="#ref-Anselin1995-LISA" role="doc-biblioref">1995</a>)</span>; <span class="citation" data-cites="Anselin2019-extending">Anselin (<a href="#ref-Anselin2019-extending" role="doc-biblioref">2019</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">joint count statistics</span><span class="chinese" lang="zh-Hans">连接计数统计量</span></td>
+<td><span class="citation" data-cites="Getis2009-spatial-weights">Getis (<a href="#ref-Getis2009-spatial-weights" role="doc-biblioref">2009</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="ind-image-analysis.html"><span>Chapter 32</span></a>: Image analysis</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="ind-image-analysis.html"><span>第 32 章</span></a>　图像分析</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><a href="https://napari.org"><em>napari</em></a></td>
+<td><span class="citation" data-cites="Sofroniew2025-napari">Sofroniew et al. (<a href="#ref-Sofroniew2025-napari" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><a href="https://qupath.github.io"><em>QuPath</em></a></td>
+<td><span class="citation" data-cites="bankhead2017qupath">Bankhead et al. (<a href="#ref-bankhead2017qupath" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/prov-gigapath/prov-gigapath">Prov-GigaPath</a></td>
+<td><span class="citation" data-cites="xu2024gigapath">H. Xu et al. (<a href="#ref-xu2024gigapath" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en"><a href="https://cancer.gov/ccg/research/genome-sequencing/tcga">The Cancer Genome Atlas (TCGA)</a></span><span class="chinese" lang="zh-Hans"><a href="https://cancer.gov/ccg/research/genome-sequencing/tcga">癌症基因组图谱（TCGA）</a></span></td>
+<td><span class="citation" data-cites="tomczak2015review">Tomczak, Czerwińska, and Wiznerowicz (<a href="#ref-tomczak2015review" role="doc-biblioref">2015</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en"><a href="https://www.cancerimagingarchive.net">The Cancer Imaging Archive (TCIA)</a></span><span class="chinese" lang="zh-Hans"><a href="https://www.cancerimagingarchive.net">癌症影像档案库（TCIA）</a></span></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/imageTCGA">imageTCGA</a></em></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://github.com/billila/TCIAAPI">TCIAAPI</a></em></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="mult-diff-spatial-patterns.html"><span>Chapter 33</span></a>: Differential spatial patterns</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="mult-diff-spatial-patterns.html"><span>第 33 章</span></a>　差异空间模式</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="mult-diff-colocalization.html"><span>Chapter 34</span></a>: Differential colocalization</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="mult-diff-colocalization.html"><span>第 34 章</span></a>　差异共定位</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="mult-structure-based.html"><span>Chapter 35</span></a>: Structure-based analysis</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="mult-structure-based.html"><span>第 35 章</span></a>　基于结构的分析</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/dmcable/spacexr"><em>C-SIDE</em></a></td>
+<td><span class="citation" data-cites="Cable2022-C-SIDE">Cable, Murray, Shanmugam, et al. (<a href="#ref-Cable2022-C-SIDE" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/DESpace">DESpace</a></em></td>
+<td><span class="citation" data-cites="Cai2024-DESpace">Cai, Robinson, and Tiberi (<a href="#ref-Cai2024-DESpace" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://CRAN.R-project.org/package=lme4">lme4</a></em></td>
+<td><span class="citation" data-cites="Bates2015-lme4">Bates et al. (<a href="#ref-Bates2015-lme4" role="doc-biblioref">2015</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://CRAN.R-project.org/package=lmerTest">lmerTest</a></em></td>
+<td><span class="citation" data-cites="Kuznetsova2017-lmerTest">Kuznetsova, Brockhoff, and Christensen (<a href="#ref-Kuznetsova2017-lmerTest" role="doc-biblioref">2017</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/sosta">sosta</a></em></td>
+<td><span class="citation" data-cites="Gunz2025-sosta">Gunz, Crowell, and Robinson (<a href="#ref-Gunz2025-sosta" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/spatialFDA">spatialFDA</a></em></td>
+<td class="parallel"><span class="english" lang="en">n/a</span><span class="chinese" lang="zh-Hans">无对应引文</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/spicyR">spicyR</a></em></td>
+<td><span class="citation" data-cites="Canete2022-spicyR">Canete et al. (<a href="#ref-Canete2022-spicyR" role="doc-biblioref">2022</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="crs-spatial-registration.html"><span>Chapter 36</span></a>: Registration</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="crs-spatial-registration.html"><span>第 36 章</span></a>　空间配准</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="crs-imputation.html"><span>Chapter 37</span></a>: Imputation</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="crs-imputation.html"><span>第 37 章</span></a>　插补未测基因</span></li>
+<li class="parallel"><span class="english" lang="en">
+<a class="quarto-xref" href="crs-workflow-xenvis.html"><span>Chapter 38</span></a>: Workflow: Xenium + Visium</span><span class="chinese" lang="zh-Hans"><a class="quarto-xref" href="crs-workflow-xenvis.html"><span>第 38 章</span></a>　Xenium 与 Visium 联合分析流程</span></li>
+</ul>
+<div class="tbl">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 66%"/>
+</colgroup>
+<tbody>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">theory</span><span class="chinese" lang="zh-Hans">理论背景</span></td>
+<td><span class="citation" data-cites="Argelaguet2021">Argelaguet et al. (<a href="#ref-Argelaguet2021" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="even">
+<td class="parallel"><span class="english" lang="en">silhouette</span><span class="chinese" lang="zh-Hans">轮廓系数</span></td>
+<td><span class="citation" data-cites="Rautenstrauch2025">Rautenstrauch and Ohler (<a href="#ref-Rautenstrauch2025" role="doc-biblioref">2025</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">benchmarks</span><span class="chinese" lang="zh-Hans">基准评测</span></td>
+<td>
+<span class="citation" data-cites="Tran2020">Tran et al. (<a href="#ref-Tran2020" role="doc-biblioref">2020</a>)</span>; <span class="citation" data-cites="ChazarraGil2021">Chazarra-Gil et al. (<a href="#ref-ChazarraGil2021" role="doc-biblioref">2021</a>)</span>; <span class="citation" data-cites="Luecken2022">Luecken et al. (<a href="#ref-Luecken2022" role="doc-biblioref">2022</a>)</span>
+</td>
+</tr>
+<tr class="even">
+<td><em><a href="https://bioconductor.org/packages/3.24/harmony">harmony</a></em></td>
+<td><span class="citation" data-cites="Korsunsky2019-Harmony">Korsunsky et al. (<a href="#ref-Korsunsky2019-Harmony" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+<tr class="odd">
+<td><em><a href="https://bioconductor.org/packages/3.24/CellMixS">CellMixS</a></em></td>
+<td><span class="citation" data-cites="Lutge2021-CellMixS">Lütge et al. (<a href="#ref-Lutge2021-CellMixS" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+<tr class="even">
+<td><em><a href="https://CRAN.R-project.org/package=rliger">rliger</a></em></td>
+<td><span class="citation" data-cites="Welch2019-LIGER">Welch et al. (<a href="#ref-Welch2019-LIGER" role="doc-biblioref">2019</a>)</span></td>
+</tr>
+<tr class="odd">
+<td class="parallel"><span class="english" lang="en">
+<a href="https://scvi-tools.org/">scvi-tool</a>’s <em>Trangram</em>
+</span><span class="chinese" lang="zh-Hans"><a href="https://scvi-tools.org/">scvi-tools</a> 中的 <em>Tangram</em></span></td>
+<td><span class="citation" data-cites="Biancalani2021-Tangram">Biancalani et al. (<a href="#ref-Biancalani2021-Tangram" role="doc-biblioref">2021</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section><section class="level2 unnumbered" id="references"><h2 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h2>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Adhikari2024-advances-SVGs" role="listitem">
+Adhikari, Sikta Das, Jiaxin Yang, Jianrong Wang, and Yuehua Cui. 2024. <span>“Recent Advances in Spatially Variable Gene Detection in Spatial Transcriptomics.”</span> <em>Computational and Structural Biotechnology Journal</em> 23: 883–91. <a href="https://doi.org/10.1016/j.csbj.2024.01.016">https://doi.org/10.1016/j.csbj.2024.01.016</a>.
+</div>
+<div class="csl-entry" id="ref-Aggarwal2025-CellSP" role="listitem">
+Aggarwal, Bhavay, and Saurabh Sinha. 2025. <span>“CellSP: Module Discovery and Visualization for Subcellular Spatial Transcriptomics Data.”</span> <em>bioRxiv</em>, January. <a href="https://doi.org/10.1101/2025.01.12.632553">https://doi.org/10.1101/2025.01.12.632553</a>.
+</div>
+<div class="csl-entry" id="ref-Aibar2017-SCENIC" role="listitem">
+Aibar, Sara, Carmen Bravo González-Blas, Thomas Moerman, Vân Anh Huynh-Thu, Hana Imrichova, Gert Hulselmans, Florian Rambow, et al. 2017. <span>“SCENIC: Single-Cell Regulatory Network Inference and Clustering.”</span> <em>Nature Methods</em> 14: 1083–86. <a href="https://doi.org/10.1038/nmeth.4463">https://doi.org/10.1038/nmeth.4463</a>.
+</div>
+<div class="csl-entry" id="ref-Amezquita2020-OSCA" role="listitem">
+Amezquita, Robert A., Aaron T. L. Lun, Etienne Becht, Vince J. Carey, Lindsay N. Carpp, Ludwig Geistlinger, Federico Marini, et al. 2020. <span>“Orchestrating Single-Cell Analysis with Bioconductor.”</span> <em>Nature Methods</em> 17: 137–45. <a href="https://doi.org/10.1038/s41592-019-0654-x">https://doi.org/10.1038/s41592-019-0654-x</a>.
+</div>
+<div class="csl-entry" id="ref-Andersson2020-stereoscope" role="listitem">
+Andersson, Alma, Joseph Bergenstråhle, Michaela Asp, Ludvig Bergenstråhle, Aleksandra Jurek, José Fernández Navarro, and Joakim Lundeberg. 2020. <span>“Single-Cell and Spatial Transcriptomics Enables Probabilistic Inference of Cell Type Topography.”</span> <em>Communications Biology</em> 3 (1): 565. <a href="https://doi.org/10.1038/s42003-020-01247-y">https://doi.org/10.1038/s42003-020-01247-y</a>.
+</div>
+<div class="csl-entry" id="ref-Anselin1995-LISA" role="listitem">
+Anselin, Luc. 1995. <span>“Local Indicators of Spatial Association—LISA.”</span> <em>Geographical Analysis</em> 27: 93–115. <a href="https://doi.org/10.1111/j.1538-4632.1995.tb00338.x">https://doi.org/10.1111/j.1538-4632.1995.tb00338.x</a>.
+</div>
+<div class="csl-entry" id="ref-Anselin2019-extending" role="listitem">
+———. 2019. <span>“A Local Indicator of Multivariate Spatial Association: Extending Geary’s c.”</span> <em>Geographical Analysis</em> 51: 133–50. <a href="https://doi.org/10.1111/gean.12164">https://doi.org/10.1111/gean.12164</a>.
+</div>
+<div class="csl-entry" id="ref-Argelaguet2021" role="listitem">
+Argelaguet, Ricard, Anna S E Cuomo, Oliver Stegle, and John C Marioni. 2021. <span>“<span class="nocase">Computational principles and challenges in single-cell data integration</span>.”</span> <em>Nature Biotechnology</em> 39: 1202–15. <a href="https://doi.org/10.1038/s41587-021-00895-7">https://doi.org/10.1038/s41587-021-00895-7</a>.
+</div>
+<div class="csl-entry" id="ref-Armingol2020" role="listitem">
+Armingol, Erick, Adam Officer, Olivier Harismendy, and Nathan E Lewis. 2020. <span>“Deciphering Cell–Cell Interactions and Communication from Gene Expression.”</span> <em>Nature Reviews Genetics</em> 22 (2): 71–88. <a href="https://doi.org/10.1038/s41576-020-00292-x">https://doi.org/10.1038/s41576-020-00292-x</a>.
+</div>
+<div class="csl-entry" id="ref-Atta2024-gene-count" role="listitem">
+Atta, Lyla, Kalen Clifton, Manjari Anant, Gohta Aihara, and Jean Fan. 2024. <span>“Gene Count Normalization in Single-Cell Imaging-Based Spatially Resolved Transcriptomics.”</span> <em>Genome Biology</em> 25 (153). <a href="https://doi.org/10.1186/s13059-024-03303-w">https://doi.org/10.1186/s13059-024-03303-w</a>.
+</div>
+<div class="csl-entry" id="ref-Baddeley2015-book-point-patterns" role="listitem">
+Baddeley, Adrian, Ege Rubak, and Rolf Turner. 2015. <em>Spatial Point Patterns: Methodology and Applications with r</em>. 1st Edition. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/b19708">https://doi.org/10.1201/b19708</a>.
+</div>
+<div class="csl-entry" id="ref-Baddeley2005-spatstat" role="listitem">
+Baddeley, Adrian, and Rolf Turner. 2005. <span>“Spatstat: An r Package for Analyzing Spatial Point Patterns.”</span> <em>Journal of Statistical Software</em> 12: 1–42. <a href="https://doi.org/10.18637/jss.v012.i06">https://doi.org/10.18637/jss.v012.i06</a>.
+</div>
+<div class="csl-entry" id="ref-Baldoni2025-diffSplice" role="listitem">
+Baldoni, Pedro L., Lizhong Chen, Mengbo Li, Yunshun Chen, and Gordon K. Smyth. 2025. <span>“Dividing Out Quantification Uncertainty Enables Assessment of Differential Transcript Usage with Limma and edgeR.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.04.07.647659">https://doi.org/10.1101/2025.04.07.647659</a>.
+</div>
+<div class="csl-entry" id="ref-bankhead2017qupath" role="listitem">
+Bankhead, Peter, Maurice B Loughrey, José A Fernández, Yvonne Dombrowski, Darragh G McArt, Philip D Dunne, Stephen McQuaid, et al. 2017. <span>“QuPath: Open Source Software for Digital Pathology Image Analysis.”</span> <em>Scientific Reports</em> 7 (1): 1–7. <a href="https://doi.org/10.1038/s41598-017-17204-5">https://doi.org/10.1038/s41598-017-17204-5</a>.
+</div>
+<div class="csl-entry" id="ref-Banzi2025-SpaceTrooper" role="listitem">
+Banzi, Benedetta, Dario Righelli, Matteo Marchionni, Oriana Romano, Mattia Forcato, Davide Risso, and Silvio Bicciato. 2025. <span>“SpaceTrooper: A Quality Control Framework for Imaging-Based Spatial Omics Data.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.64898/2025.12.24.696336">https://doi.org/10.64898/2025.12.24.696336</a>.
+</div>
+<div class="csl-entry" id="ref-Baran2023-marker" role="listitem">
+Baran, Yusuf, and Berat Doğan. 2023. <span>“scMAGS: Marker Gene Selection from scRNA-Seq Data for Spatial Transcriptomics Studies.”</span> <em>Computers in Biology and Medicine</em> 155 (106634). <a href="https://doi.org/10.1016/j.compbiomed.2023.106634">https://doi.org/10.1016/j.compbiomed.2023.106634</a>.
+</div>
+<div class="csl-entry" id="ref-Bates2015-lme4" role="listitem">
+Bates, Douglas, Martin Mächler, Ben Bolker, and Steve Walker. 2015. <span>“Fitting Linear Mixed-Effects Models Using Lme4.”</span> <em>Journal of Statistical Software</em> 67: 1–48. <a href="https://doi.org/10.18637/jss.v067.i01">https://doi.org/10.18637/jss.v067.i01</a>.
+</div>
+<div class="csl-entry" id="ref-Berglund2018-std-poisson" role="listitem">
+Berglund, Emelie, Jonas Maaskola, Niklas Schultz, Stefanie Friedrich, Maja Marklund, Joseph Bergenstråhle, Firas Tarish, et al. 2018. <span>“Spatial Maps of Prostate Cancer Transcriptomes Reveal an Unexplored Landscape of Heterogeneity.”</span> <em>Nature Communications</em> 9 (1): 2419. <a href="https://doi.org/10.1038/s41467-018-04724-5">https://doi.org/10.1038/s41467-018-04724-5</a>.
+</div>
+<div class="csl-entry" id="ref-Bhuva2024-library-size" role="listitem">
+Bhuva, Dharmesh D., Chin Wee Tan, Agus Salim, Claire Marceaux, Marie A. Pickering, Jinjin Chen, Malvika Kharbanda, et al. 2024. <span>“Library Size Confounds Biology in Spatial Transcriptomics Data.”</span> <em>Genome Biology</em> 25 (99). <a href="https://doi.org/10.1186/s13059-024-03241-7">https://doi.org/10.1186/s13059-024-03241-7</a>.
+</div>
+<div class="csl-entry" id="ref-Biancalani2021-Tangram" role="listitem">
+Biancalani, Tommaso, Gabriele Scalia, Lorenzo Buffoni, Raghav Avasthi, Ziqing Lu, Aman Sanger, Neriman Tokcan, et al. 2021. <span>“Deep Learning and Alignment of Spatially Resolved Single-Cell Transcriptomes with Tangram.”</span> <em>Nature Methods</em> 18: 1352–62. <a href="https://doi.org/10.1038/s41592-021-01264-7">https://doi.org/10.1038/s41592-021-01264-7</a>.
+</div>
+<div class="csl-entry" id="ref-Bierman2024-SPRAWL" role="listitem">
+Bierman, Rob, Jui M Dave, Daniel M Greif, and Julia Salzman. 2024. <span>“Statistical Analysis Supports Pervasive RNA Subcellular Localization and Alternative 3’ UTR Regulation.”</span> <em>eLife</em> 12 (December). <a href="https://doi.org/10.7554/elife.87517">https://doi.org/10.7554/elife.87517</a>.
+</div>
+<div class="csl-entry" id="ref-Bilous2025-SPLIT" role="listitem">
+Bilous, Mariia, Daria Buszta, Jonathan Bac, Senbai Kang, Yixing Estella Dong, Stephanie Tissot, Sylvie Andre, et al. 2025. <span>“<span class="nocase">From transcripts to cells: Dissecting sensitivity, signal contamination, and specificity in Xenium spatial transcriptomics</span>.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.04.23.649965">https://doi.org/10.1101/2025.04.23.649965</a>.
+</div>
+<div class="csl-entry" id="ref-Bressan2023-dawn" role="listitem">
+Bressan, Dario, Giorgia Battistoni, and Gregory J. Hannon. 2023. <span>“The Dawn of Spatial Omics.”</span> <em>Science</em> 381. <a href="https://doi.org/10.1126/science.abq4964">https://doi.org/10.1126/science.abq4964</a>.
+</div>
+<div class="csl-entry" id="ref-Cable2022-C-SIDE" role="listitem">
+Cable, Dylan M., Evan Murray, Vignesh Shanmugam, Simon Zhang, Luli S. Zou, Michael Diao, Haiqi Chen, Evan Z. Macosko, Rafael A. Irizarry, and Fei Chen. 2022. <span>“Cell Type-Specific Inference of Differential Expression in Spatial Transcriptomics.”</span> <em>Nature Methods</em> 19: 1076–87. <a href="https://doi.org/10.1038/s41592-022-01575-3">https://doi.org/10.1038/s41592-022-01575-3</a>.
+</div>
+<div class="csl-entry" id="ref-Cable2022-RCTD" role="listitem">
+Cable, Dylan M., Evan Murray, Luli S. Zou, Aleksandrina Goeva, Evan Z. Macosko, Fei Chen, and Rafael A. Irizarry. 2022. <span>“Robust Decomposition of Cell Type Mixtures in Spatial Transcriptomics.”</span> <em>Nature Biotechnology</em> 40: 517–26. <a href="https://doi.org/10.1038/s41587-021-00830-w">https://doi.org/10.1038/s41587-021-00830-w</a>.
+</div>
+<div class="csl-entry" id="ref-Cai2024-DESpace" role="listitem">
+Cai, Peiying, Mark D Robinson, and Simone Tiberi. 2024. <span>“DESpace: Spatially Variable Gene Detection via Differential Expression Testing of Spatial Clusters.”</span> <em>Bioinformatics</em> 40 (btae027, 2). <a href="https://doi.org/10.1093/bioinformatics/btae027">https://doi.org/10.1093/bioinformatics/btae027</a>.
+</div>
+<div class="csl-entry" id="ref-Canete2022-spicyR" role="listitem">
+Canete, Nicolas P, Sourish S Iyengar, John T Ormerod, Heeva Baharlou, Andrew N Harman, and Ellis Patrick. 2022. <span>“spicyR: Spatial Analysis of in Situ Cytometry Data in r.”</span> <em>Bioinformatics</em> 38: 3099–3105. <a href="https://doi.org/10.1093/bioinformatics/btac268">https://doi.org/10.1093/bioinformatics/btac268</a>.
+</div>
+<div class="csl-entry" id="ref-Cang2020-SpaOTsc" role="listitem">
+Cang, Zixuan, and Qing Nie. 2020. <span>“Inferring Spatial and Signaling Relationships Between Cells from Single Cell Transcriptomic Data.”</span> <em>Nature Communications</em> 11 (2084). <a href="https://doi.org/10.1038/s41467-020-15968-5">https://doi.org/10.1038/s41467-020-15968-5</a>.
+</div>
+<div class="csl-entry" id="ref-Cang2023-COMMOT" role="listitem">
+Cang, Zixuan, Yanxiang Zhao, Axel A. Almet, Adam Stabell, Raul Ramos, Maksim V. Plikus, Scott X. Atwood, and Qing Nie. 2023. <span>“Screening Cell–Cell Communication in Spatial Transcriptomics via Collective Optimal Transport.”</span> <em>Nature Methods</em> 20: 218–28. <a href="https://doi.org/10.1038/s41592-022-01728-4">https://doi.org/10.1038/s41592-022-01728-4</a>.
+</div>
+<div class="csl-entry" id="ref-Carey2006-BiocViews" role="listitem">
+Carey, V. J., B. J. Harshfield, S. Falcon, S. Arora, and L. Shepherd. 2025. <span>“biocViews: Categorized Views of r Package Repositories.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.biocViews">https://doi.org/10.18129/B9.bioc.biocViews</a>.
+</div>
+<div class="csl-entry" id="ref-Carey2025-Bioconductor" role="listitem">
+Carey, Vincent J. 2025. <span>“Bioconductor: Planning a Third Decade of Comprehensive Support for Genomic Data Science.”</span> <em>Patterns</em> 6 (101319, 7). <a href="https://doi.org/10.1016/j.patter.2025.101319">https://doi.org/10.1016/j.patter.2025.101319</a>.
+</div>
+<div class="csl-entry" id="ref-Cassella2022-subcell-analysis" role="listitem">
+Cassella, Lucia, and Anne Ephrussi. 2022. <span>“Subcellular Spatial Transcriptomics Identifies Three Mechanistically Different Classes of Localizing RNAs.”</span> <em>Nature Communications</em> 13 (1). <a href="https://doi.org/10.1038/s41467-022-34004-2">https://doi.org/10.1038/s41467-022-34004-2</a>.
+</div>
+<div class="csl-entry" id="ref-ChazarraGil2021" role="listitem">
+Chazarra-Gil, Ruben, Stijn van Dongen, Vladimir Yu Kiselev, and Martin Hemberg. 2021. <span>“<span class="nocase">Flexible comparison of batch correction methods for single-cell RNA-seq using <span>BatchBench</span></span>.”</span> <em>Nucleic Acids Research</em> 49 (7): e42. <a href="https://doi.org/10.1093/nar/gkab004">https://doi.org/10.1093/nar/gkab004</a>.
+</div>
+<div class="csl-entry" id="ref-Chen2024-evaluating-SVGs" role="listitem">
+Chen, Carissa, Hani Jieun Kim, and Pengyi Yang. 2024. <span>“Evaluating Spatially Variable Gene Detection Methods for Spatial Transcriptomics Data.”</span> <em>Genome Biology</em> 25 (18). <a href="https://doi.org/10.1186/s13059-023-03145-y">https://doi.org/10.1186/s13059-023-03145-y</a>.
+</div>
+<div class="csl-entry" id="ref-Chen2025-Giotto-Suite" role="listitem">
+Chen, Jiaji G, Joselyn C Chávez-Fuentes, Matthew O’Brien, Junxiang Xu, Edward C Ruiz, Wen Wang, Iqra Amin, et al. 2025. <span>“Giotto Suite: A Multiscale and Technology-Agnostic Spatial Multiomics Analysis Ecosystem.”</span> <em>Nature Methods</em>, 1–13. <a href="https://doi.org/10.1038/s41592-025-02817-w">https://doi.org/10.1038/s41592-025-02817-w</a>.
+</div>
+<div class="csl-entry" id="ref-Chen2015-MERFISH" role="listitem">
+Chen, Kok Hao, Alistair N. Boettiger, Jeffrey R. Moffitt, Siyuan Wang, and Xiaowei Zhuang. 2015. <span>“Spatially Resolved, Highly Multiplexed RNA Profiling in Single Cells.”</span> <em>Science</em> 348. <a href="https://doi.org/10.1126/science.aaa6090">https://doi.org/10.1126/science.aaa6090</a>.
+</div>
+<div class="csl-entry" id="ref-Chen2025-edgeR-v4" role="listitem">
+Chen, Yunshun, Lizhong Chen, Aaron T L Lun, Pedro L Baldoni, and Gordon K Smyth. 2025. <span>“edgeR V4: Powerful Differential Analysis of Sequencing Data with Expanded Functionality and Improved Support for Small Counts and Larger Datasets.”</span> <em>Nucleic Acids Research</em> 53 (gkaf018, 2). <a href="https://doi.org/10.1093/nar/gkaf018">https://doi.org/10.1093/nar/gkaf018</a>.
+</div>
+<div class="csl-entry" id="ref-Cheng2023-comprehensive" role="listitem">
+Cheng, Mengnan, Yujia Jiang, Jiangshan Xu, Alexios-Fotios A. Mentis, Shuai Wang, Huiwen Zheng, Sunil Kumar Sahu, Longqi Liu, and Xun Xu. 2023. <span>“Spatially Resolved Transcriptomics: A Comprehensive Review of Their Technological Advances, Applications, and Challenges.”</span> <em>Journal of Genetics and Genomics</em> 50: 625–40. <a href="https://doi.org/10.1016/j.jgg.2023.03.011">https://doi.org/10.1016/j.jgg.2023.03.011</a>.
+</div>
+<div class="csl-entry" id="ref-Chidester2023-SpiceMix" role="listitem">
+Chidester, Benjamin, Tianming Zhou, Shahul Alam, and Jian Ma. 2023. <span>“<span>SpiceMix</span> Enables Integrative Single-Cell Spatial Modeling of Cell Identity.”</span> <em>Nat. Genet.</em> 55 (1): 78–88. <a href="https://doi.org/10.1038/s41588-022-01256-z">https://doi.org/10.1038/s41588-022-01256-z</a>.
+</div>
+<div class="csl-entry" id="ref-Dale2014-book-spatial-analysis" role="listitem">
+Dale, Mark R. T., and Marie-Josée Fortin. 2014. <em>Spatial Analysis: A Guide for Ecologists</em>. 2nd Edition. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511978913">https://doi.org/10.1017/CBO9780511978913</a>.
+</div>
+<div class="csl-entry" id="ref-Damond2019-IMC-diabetes" role="listitem">
+Damond, Nicolas, Stefanie Engler, Vito R. T. Zanotelli, Denis Schapiro, Clive H. Wasserfall, Irina Kusmartseva, Harry S. Nick, et al. 2019. <span>“A Map of Human Type 1 Diabetes Progression by Imaging Mass Cytometry.”</span> <em>Cell Metabolism</em> 29: 755–68. <a href="https://doi.org/10.1016/j.cmet.2018.11.014">https://doi.org/10.1016/j.cmet.2018.11.014</a>.
+</div>
+<div class="csl-entry" id="ref-Danaher2022-SpatialDecon" role="listitem">
+Danaher, Patrick, Youngmi Kim, Brenn Nelson, Maddy Griswold, Zhi Yang, Erin Piazza, and Joseph M Beechem. 2022. <span>“Advances in Mixed Cell Deconvolution Enable Quantification of Cell Types in Spatial Transcriptomic Data.”</span> <em>Nature Communications</em> 13 (1): 385. <a href="https://doi.org/10.1038/s41467-022-28020-5">https://doi.org/10.1038/s41467-022-28020-5</a>.
+</div>
+<div class="csl-entry" id="ref-deOliveira2025-high-def" role="listitem">
+de Oliveira, Michelli Faria, Juan Pablo Romero, Meii Chung, Stephen R. Williams, Andrew D. Gottscho, Anushka Gupta, Susan E. Pilipauskas, et al. 2025. <span>“High-Definition Spatial Transcriptomic Profiling of Immune Cell Populations in Colorectal Cancer.”</span> <em>Nature Genetics</em> 57: 1512–23. <a href="https://doi.org/10.1038/s41588-025-02193-3">https://doi.org/10.1038/s41588-025-02193-3</a>.
+</div>
+<div class="csl-entry" id="ref-Deconinck2025-anndataR" role="listitem">
+Deconinck, Louise, Luke Zappia, Robrecht Cannoodt, Martin Morgan, scverse core, Isaac Virshup, Chananchida Sang-Aram, et al. 2025. <span>“anndataR Improves Interoperability Between r and Python in Single-Cell Transcriptomics.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.08.18.669052">https://doi.org/10.1101/2025.08.18.669052</a>.
+</div>
+<div class="csl-entry" id="ref-vanDijk2018-MAGIC" role="listitem">
+Dijk, David van, Roshan Sharma, Juozas Nainys, Kristina Yim, Pooja Kathail, Ambrose J. Carr, Cassandra Burdziak, et al. 2018. <span>“Recovering Gene Interactions from Single-Cell Data Using Data Diffusion.”</span> <em>Cell</em> 174 (3): 716–729.e27. <a href="https://doi.org/10.1016/j.cell.2018.05.061">https://doi.org/10.1016/j.cell.2018.05.061</a>.
+</div>
+<div class="csl-entry" id="ref-Dong2022-STAGATE" role="listitem">
+Dong, Kangning, and Shihua Zhang. 2022. <span>“Deciphering Spatial Domains from Spatially Resolved Transcriptomics with an Adaptive Graph Attention Auto-Encoder.”</span> <em>Nature Communications</em> 13 (1739). <a href="https://doi.org/10.1038/s41467-022-29439-6">https://doi.org/10.1038/s41467-022-29439-6</a>.
+</div>
+<div class="csl-entry" id="ref-Dries2021-Giotto" role="listitem">
+Dries, Ruben, Qian Zhu, Rui Dong, Chee-Huat Linus Eng, Huipeng Li, Kan Liu, Yuntian Fu, et al. 2021. <span>“Giotto: A Toolbox for Integrative Analysis and Visualization of Spatial Expression Data.”</span> <em>Genome Biology</em> 22 (78). <a href="https://doi.org/10.1186/s13059-021-02286-2">https://doi.org/10.1186/s13059-021-02286-2</a>.
+</div>
+<div class="csl-entry" id="ref-Efremova2020-CellPhoneDB" role="listitem">
+Efremova, Mirjana, Miquel Vento-Tormo, Sarah A Teichmann, and Roser Vento-Tormo. 2020. <span>“<span>CellPhoneDB</span>: Inferring Cell-Cell Communication from Combined Expression of Multi-Subunit Ligand-Receptor Complexes.”</span> <em>Nature Protocols</em> 15 (4): 1484–1506. <a href="https://doi.org/10.1038/s41596-020-0292-x">https://doi.org/10.1038/s41596-020-0292-x</a>.
+</div>
+<div class="csl-entry" id="ref-ElosuaBayes2021-SPOTlight" role="listitem">
+Elosua-Bayes, Marc, Paula Nieto, Elisabetta Mereu, Ivo Gut, and Holger Heyn. 2021. <span>“<span>SPOTlight</span>: Seeded <span>NMF</span> Regression to Deconvolute Spatial Transcriptomics Spots with Single-Cell Transcriptomes.”</span> <em>Nucleic Acids Research</em> 49 (9): e50. <a href="https://doi.org/10.1093/nar/gkab043">https://doi.org/10.1093/nar/gkab043</a>.
+</div>
+<div class="csl-entry" id="ref-Emons2025-pasta" role="listitem">
+Emons, Martin, Samuel Gunz, Helena L. Crowell, Izaskun Mallona, Reinhard Furrer, and Mark D. Robinson. 2025. <span>“Harnessing the Potential of Spatial Statistics for Spatial Omics Data with Pasta.”</span> <em>Nucleic Acids Research</em> 53 (17): gkaf870. <a href="https://doi.org/10.1038/s41467-022-28020-5">https://doi.org/10.1038/s41467-022-28020-5</a>.
+</div>
+<div class="csl-entry" id="ref-Ennis2023-CCPlotR" role="listitem">
+Ennis, Sarah, Pilib Ó Broin, and Eva Szegezdi. 2023. <span>“<span>CCPlotR</span>: An <span>R</span> Package for the Visualization of Cell-Cell Interactions.”</span> <em>Bioinformatics Advances</em> 3 (1): vbad130. <a href="https://doi.org/10.1093/bioadv/vbad130">https://doi.org/10.1093/bioadv/vbad130</a>.
+</div>
+<div class="csl-entry" id="ref-Fang2023-SpaGNN" role="listitem">
+Fang, Zhou, Adam J. Ford, Thomas Hu, Nicholas Zhang, Athanasios Mantalaris, and Ahmet F. Coskun. 2023. <span>“Subcellular Spatially Resolved Gene Neighborhood Networks in Single Cells.”</span> <em>Cell Reports Methods</em> 3 (5): 100476. <a href="https://doi.org/10.1016/j.crmeth.2023.100476">https://doi.org/10.1016/j.crmeth.2023.100476</a>.
+</div>
+<div class="csl-entry" id="ref-Gaspard-Boulinc2025-deconvolution" role="listitem">
+Gaspard-Boulinc, Lucie C., Luca Gortana, Thomas Walter, Emmanuel Barillot, and Florence M. G. Cavalli. 2025. <span>“Cell-Type Deconvolution Methods for Spatial Transcriptomics.”</span> <em>Nature Reviews Genetics</em>. https://doi.org/<a href="https://doi.org/10.1038/s41576-025-00845-y">https://doi.org/10.1038/s41576-025-00845-y</a>.
+</div>
+<div class="csl-entry" id="ref-Gentleman2004-Bioconductor" role="listitem">
+Gentleman, Robert C., Vincent J. Carey, Ben Bolstad Douglas M Bates, Marcel Dettling, Sandrine Dudoit, Byron Ellis, Laurent Gautier, et al. 2004. <span>“Bioconductor: Open Software Development for Computational Biology and Bioinformatics.”</span> <em>Genome Biology</em> 5 (R80). <a href="https://doi.org/10.1186/gb-2004-5-10-r80">https://doi.org/10.1186/gb-2004-5-10-r80</a>.
+</div>
+<div class="csl-entry" id="ref-Getis2009-spatial-weights" role="listitem">
+Getis, Arthur. 2009. <span>“Spatial Weights Matrices.”</span> <em>Geographical Analysis</em> 41: 404–10. <a href="https://doi.org/10.1111/j.1538-4632.2009.00768.x">https://doi.org/10.1111/j.1538-4632.2009.00768.x</a>.
+</div>
+<div class="csl-entry" id="ref-Gong2024-SAW" role="listitem">
+Gong, Chun, Shengkang Li, Leying Wang, Fuxiang Zhao, Shuangsang Fang, Dong Yuan, Zijian Zhao, et al. 2024. <span>“SAW: An Efficient and Accurate Data Analysis Workflow for Stereo-Seq Spatial Transcriptomics.”</span> <em>Gigabyte</em>, 1–12. <a href="https://doi.org/10.46471/gigabyte.111">https://doi.org/10.46471/gigabyte.111</a>.
+</div>
+<div class="csl-entry" id="ref-Gulati2024-profiling" role="listitem">
+Gulati, Gunsagar S., Jeremy Philip D’Silva, Yunhe Liu, Linghua Wang, and Aaron M. Newman. 2025. <span>“Profiling Cell Identity and Tissue Architecture with Single-Cell and Spatial Transcriptomics.”</span> <em>Nature Reviews Molecular Cell Biology</em> 26: 11–31. <a href="https://doi.org/10.1038/s41580-024-00768-2">https://doi.org/10.1038/s41580-024-00768-2</a>.
+</div>
+<div class="csl-entry" id="ref-Gunz2025-sosta" role="listitem">
+Gunz, Samuel, Helena L. Crowell, and Mark D. Robinson. 2025. <span>“Analysis of Anatomical Multi-Cellular Structures from Spatial Omics Data Using Sosta.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.10.13.682065">https://doi.org/10.1101/2025.10.13.682065</a>.
+</div>
+<div class="csl-entry" id="ref-Hao2023-Seurat" role="listitem">
+Hao, Yuhan, Tim Stuart, Madeline H Kowalski, Saket Choudhary, Paul Hoffman, Austin Hartman, Avi Srivastava, et al. 2023. <span>“Dictionary Learning for Integrative, Multimodal and Scalable Single-Cell Analysis.”</span> <em>Nature Biotechnology</em>. <a href="https://doi.org/10.1038/s41587-023-01767-y">https://doi.org/10.1038/s41587-023-01767-y</a>.
+</div>
+<div class="csl-entry" id="ref-Hartman2024-comparative" role="listitem">
+Hartman, Austin, and Rahul Satija. 2024. <span>“Comparative Analysis of Multiplexed in Situ Gene Expression Profiling Technologies.”</span> <em>eLife</em>. <a href="https://doi.org/10.7554/eLife.96949.1">https://doi.org/10.7554/eLife.96949.1</a>.
+</div>
+<div class="csl-entry" id="ref-He2022-CosMx" role="listitem">
+He, Shanshan, Ruchir Bhatt, Carl Brown, Emily A. Brown, Derek L. Buhr, Kan Chantranuvatana, Patrick Danaher, et al. 2022. <span>“High-Plex Imaging of RNA and Proteins at Subcellular Resolution in Fixed Tissue by Spatial Molecular Imaging.”</span> <em>Nature Biotechnology</em> 40: 1794–1806. <a href="https://doi.org/10.1038/s41587-022-01483-z">https://doi.org/10.1038/s41587-022-01483-z</a>.
+</div>
+<div class="csl-entry" id="ref-He2021-ClusterMap" role="listitem">
+He, Yichun, Xin Tang, Jiahao Huang, Jingyi Ren, Haowen Zhou, Kevin Chen, Albert Liu, et al. 2021. <span>“ClusterMap for Multi-Scale Clustering Analysis of Spatial Gene Expression.”</span> <em>Nature Communications</em> 12 (1). <a href="https://doi.org/10.1038/s41467-021-26044-x">https://doi.org/10.1038/s41467-021-26044-x</a>.
+</div>
+<div class="csl-entry" id="ref-Heidari2025-segger" role="listitem">
+Heidari, Elyas, Andrew Moorman, Dániel Unyi, Nikhita Pasnuri, Gleb Rukhovich, Domenico Calafato, Anna Mathioudaki, et al. 2025. <span>“Segger: Fast and Accurate Cell Segmentation of Imaging-Based Spatial Transcriptomics Data.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.03.14.643160">https://doi.org/10.1101/2025.03.14.643160</a>.
+</div>
+<div class="csl-entry" id="ref-Huber2015-Bioconductor" role="listitem">
+Huber, Wolfgang, Vincent J. Carey, Robert Gentleman, Simon Anders, Marc Carlson, Benilton S. Carvalho, Hector Corrada Bravo, et al. 2015. <span>“Orchestrating High-Throughput Genomic Analysis with Bioconductor.”</span> <em>Nature Methods</em> 12: 115–21. <a href="https://doi.org/10.1038/nmeth.3252">https://doi.org/10.1038/nmeth.3252</a>.
+</div>
+<div class="csl-entry" id="ref-Janesick2023-high-res" role="listitem">
+Janesick, Amanda, Robert Shelansky, Andrew D. Gottscho, Florian Wagner, Stephen R. Williams, Morgane Rouault, Ghezal Beliakoff, et al. 2023. <span>“High Resolution Mapping of the Tumor Microenvironment Using Integrated Single-Cell, Spatial and in Situ Analysis.”</span> <em>Nature Communications</em> 14 (8353). <a href="https://doi.org/10.1038/s41467-023-43458-x">https://doi.org/10.1038/s41467-023-43458-x</a>.
+</div>
+<div class="csl-entry" id="ref-Jin2021-CellChat" role="listitem">
+Jin, Suoqin, Christian F Guerrero-Juarez, Lihua Zhang, Ivan Chang, Raul Ramos, Chen-Hsiang Kuan, Peggy Myung, Maksim V Plikus, and Qing Nie. 2021. <span>“Inference and Analysis of Cell-Cell Communication Using <span>CellChat</span>.”</span> <em>Nature Communications</em> 12 (1): 1088. <a href="https://doi.org/10.1038/s41467-021-21246-9">https://doi.org/10.1038/s41467-021-21246-9</a>.
+</div>
+<div class="csl-entry" id="ref-Jones2025-Proseg" role="listitem">
+Jones, Daniel C., Anna E. Elz, Azadeh Hadadianpour, Heeju Ryu, David R. Glass, and Evan W. Newell. 2025. <span>“Cell Simulation as Cell Segmentation.”</span> <em>Nature Methods</em> 22: 1331–42. <a href="https://doi.org/10.1038/s41592-025-02697-0">https://doi.org/10.1038/s41592-025-02697-0</a>.
+</div>
+<div class="csl-entry" id="ref-Kleshchevnikov2022-cell2location" role="listitem">
+Kleshchevnikov, Vitalii, Artem Shmatko, Emma Dann, Alexander Aivazidis, Hamish W King, Tong Li, Rasa Elmentaite, et al. 2022. <span>“<span>Cell2location</span> Maps Fine-Grained Cell Types in Spatial Transcriptomics.”</span> <em>Nature Biotechnology</em> 40: 661–71. <a href="https://doi.org/10.1038/s41587-021-01139-4">https://doi.org/10.1038/s41587-021-01139-4</a>.
+</div>
+<div class="csl-entry" id="ref-Korsunsky2019-Harmony" role="listitem">
+Korsunsky, Ilya, Nghia Millard, Jean Fan, Kamil Slowikowski, Fan Zhang, Kevin Wei, Yuriy Baglaenko, Michael Brenner, Po-Ru Loh, and Soumya Raychaudhuri. 2019. <span>“<span class="nocase">Fast, sensitive and accurate integration of single-cell data with Harmony</span>.”</span> <em>Nature Methods</em> 16 (12): 1289–96. <a href="https://doi.org/10.1038/s41592-019-0619-0">https://doi.org/10.1038/s41592-019-0619-0</a>.
+</div>
+<div class="csl-entry" id="ref-Kuemmerle2024-probe-set" role="listitem">
+Kuemmerle, Louis B., Malte D. Luecken, Alexandra B. Firsova, Lisa Barros de Andrade e Sousa, Lena Straßer, Ilhem Isra Mekki, Francesco Campi, et al. 2024. <span>“Probe Set Selection for Targeted Spatial Transcriptomics.”</span> <em>Nature Methods</em> 21: 2260–70. <a href="https://doi.org/10.1038/s41592-024-02496-z">https://doi.org/10.1038/s41592-024-02496-z</a>.
+</div>
+<div class="csl-entry" id="ref-Kumar2024-Instant" role="listitem">
+Kumar, Anurendra, Alex W. Schrader, Bhavay Aggarwal, Ali Ebrahimpour Boroojeny, Marisa Asadian, JuYeon Lee, You Jin Song, Sihai Dave Zhao, Hee-Sun Han, and Saurabh Sinha. 2024. <span>“Intracellular Spatial Transcriptomic Analysis Toolkit (InSTAnT).”</span> <em>Nature Communications</em> 15 (1). <a href="https://doi.org/10.1038/s41467-024-49457-w">https://doi.org/10.1038/s41467-024-49457-w</a>.
+</div>
+<div class="csl-entry" id="ref-Kuznetsova2017-lmerTest" role="listitem">
+Kuznetsova, Alexandra, Per B. Brockhoff, and Rune H. B. Christensen. 2017. <span>“lmerTest Package: Tests in Linear Mixed Effects Models.”</span> <em>Journal of Statistical Software</em> 82: 1–26. <a href="https://doi.org/10.18637/jss.v082.i13">https://doi.org/10.18637/jss.v082.i13</a>.
+</div>
+<div class="csl-entry" id="ref-Lee2001-bivariate" role="listitem">
+Lee, Sang-Il. 2001. <span>“Developing a Bivariate Spatial Association Measure: An Integration of Pearson’s r and Moran’s i.”</span> <em>Journal of Geographical Systems</em> 3: 369–85. <a href="https://doi.org/10.1007/s101090100064">https://doi.org/10.1007/s101090100064</a>.
+</div>
+<div class="csl-entry" id="ref-Li2022-SD2" role="listitem">
+Li, Haoyang, Hanmin Li, Juexiao Zhou, and Xin Gao. 2022. <span>“<span>SD2</span>: Spatially Resolved Transcriptomics Deconvolution Through Integration of Dropout and Spatial Information.”</span> <em>Bioinformatics</em> 38 (21): 4878–84. <a href="https://doi.org/10.1093/bioinformatics/btac605">https://doi.org/10.1093/bioinformatics/btac605</a>.
+</div>
+<div class="csl-entry" id="ref-Li2023-benchmark-deconvolution" role="listitem">
+Li, Haoyang, Juexiao Zhou, Zhongxiao Li, Siyuan Chen, Xingyu Liao, Bin Zhang, Ruochi Zhang, Yu Wang, Shiwei Sun, and Xin Gao. 2023. <span>“A Comprehensive Benchmarking with Practical Guidelines for Cellular Deconvolution of Spatial Transcriptomics.”</span> <em>Nature Communications</em> 14 (1548). <a href="https://doi.org/10.1038/s41467-023-37168-7">https://doi.org/10.1038/s41467-023-37168-7</a>.
+</div>
+<div class="csl-entry" id="ref-Li2025-scider" role="listitem">
+Li, Mengbo, Ning Liu, Quoc Hoang Nguyen, and Yunshun Chen. 2025. <span>“Preserving Tissue Structure Through Density-Based Spatial Analysis with Scider.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.09.11.675745">https://doi.org/10.1101/2025.09.11.675745</a>.
+</div>
+<div class="csl-entry" id="ref-Li2023-benchmarking-SVGs" role="listitem">
+Li, Zhijian, Zain M. Patel, Dongyuan Song, Guanao Yan, Jingyi Jessica Li, and Luca Pinello. 2023. <span>“Benchmarking Computational Methods to Identify Spatially Variable Genes and Peaks.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2023.12.02.569717">https://doi.org/10.1101/2023.12.02.569717</a>.
+</div>
+<div class="csl-entry" id="ref-Li2023-SpatialDM" role="listitem">
+Li, Zhuoxuan, Tianjie Wang, Pengtao Liu, and Yuanhua Huang. 2023. <span>“<span>SpatialDM</span>: Rapid Identification of Spatially Co-Expressed Ligand-Receptor Reveals Cell-Cell Communication Patterns.”</span> <em>bioRxiv</em>, 2022.08.19.504616. <a href="https://doi.org/10.1101/2022.08.19.504616">https://doi.org/10.1101/2022.08.19.504616</a>.
+</div>
+<div class="csl-entry" id="ref-Liang2024-PROST" role="listitem">
+Liang, Yuchen, Guowei Shi, Runlin Cai, Yuchen Yuan, Ziying Xie, Long Yu, Yingjian Huang, et al. 2024. <span>“PROST: Quantitative Identification of Spatially Variable Genes and Domain Detection in Spatial Transcriptomics.”</span> <em>Nature Communications</em> 15 (600). <a href="https://doi.org/10.1038/s41467-024-44835-w">https://doi.org/10.1038/s41467-024-44835-w</a>.
+</div>
+<div class="csl-entry" id="ref-Liao2019-Rsubread" role="listitem">
+Liao, Yang, Gordon K Smyth, and Wei Shi. 2019. <span>“The r Package Rsubread Is Easier, Faster, Cheaper and Better for Alignment and Quantification of RNA Sequencing Reads.”</span> <em>Nucleic Acids Research</em> 47: e47. <a href="https://doi.org/10.1093/nar/gkz114">https://doi.org/10.1093/nar/gkz114</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2025-hoodscanR" role="listitem">
+Liu, Ning, Jarryd Martin, Dharmesh D Bhuva, Jinjin Chen, Mengbo Li, Samuel C. Lee, Malvika Kharbanda, et al. 2025. <span>“hoodscanR: Profiling Single-Cell Neighborhoods in Spatial Transcriptomics Data.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2024.03.26.586902">https://doi.org/10.1101/2024.03.26.586902</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2023-PRECAST" role="listitem">
+Liu, Wei, Xu Liao, Ziye Luo, Yi Yang, Mai Chan Lau, Yuling Jiao, Xingjie Shi, et al. 2023. <span>“Probabilistic Embedding, Clustering, and Alignment for Integrating Spatial Transcriptomics Data with PRECAST.”</span> <em>Nature Communications</em> 14 (296). <a href="https://doi.org/10.1038/s41467-023-35947-w">https://doi.org/10.1038/s41467-023-35947-w</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2023-spatial-CITE-seq" role="listitem">
+Liu, Yang, Marcello DiStasio, Graham Su, Hiromitsu Asashima, Archibald Enninful, Xiaoyu Qin, Yanxiang Deng, et al. 2023. <span>“High-Plex Protein and Whole Transcriptome Co-Mapping at Cellular Resolution with Spatial CITE-Seq.”</span> <em>Nature Biotechnology</em> 41: 1405–9. <a href="https://doi.org/10.1038/s41587-023-01676-0">https://doi.org/10.1038/s41587-023-01676-0</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2022" role="listitem">
+Liu, Zhaoyang, Dongqing Sun, and Chenfei Wang. 2022. <span>“Evaluation of Cell-Cell Interaction Methods by Integrating Single-Cell <span>RNA</span> Sequencing Data with Spatial Information.”</span> <em>Genome Biology</em> 23 (1): 218. <a href="https://doi.org/10.1186/s13059-022-02783-y">https://doi.org/10.1186/s13059-022-02783-y</a>.
+</div>
+<div class="csl-entry" id="ref-Lopez2022-DestVI" role="listitem">
+Lopez, Romain, Baoguo Li, Hadas Keren-Shaul, Pierre Boyeau, Merav Kedmi, David Pilzer, Adam Jelinski, et al. 2022. <span>“<span>DestVI</span> Identifies Continuums of Cell Types in Spatial Transcriptomics Data.”</span> <em>Nature Biotechnology</em> 40: 1360–69. <a href="https://doi.org/10.1038/s41587-022-01272-8">https://doi.org/10.1038/s41587-022-01272-8</a>.
+</div>
+<div class="csl-entry" id="ref-Luecken2022" role="listitem">
+Luecken, Malte D, M Büttner, K Chaichoompu, A Danese, M Interlandi, M F Mueller, D C Strobl, et al. 2022. <span>“<span class="nocase">Benchmarking atlas-level data integration in single-cell genomics</span>.”</span> <em>Nature Methods</em> 19 (1): 41–50. <a href="https://doi.org/10.1038/s41592-021-01336-8">https://doi.org/10.1038/s41592-021-01336-8</a>.
+</div>
+<div class="csl-entry" id="ref-Lun2022-basilisk" role="listitem">
+Lun, Aaron. 2022. <span>“Basilisk: A Bioconductor Package for Managing Python Environments.”</span> <em>Journal of Open Source Software</em> 7. <a href="https://doi.org/10.21105/joss.04742">https://doi.org/10.21105/joss.04742</a>.
+</div>
+<div class="csl-entry" id="ref-Lun2023-alabaster" role="listitem">
+———. 2023. <span>“Alabaster.base: Save Bioconductor Objects to File.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.alabaster.base">https://doi.org/10.18129/B9.bioc.alabaster.base</a>.
+</div>
+<div class="csl-entry" id="ref-Lun2016-scran" role="listitem">
+Lun, Aaron T. L., Davis J. McCarthy, and John C. Marioni. 2016. <span>“A Step-by-Step Workflow for Low-Level Analysis of Single-Cell RNA-Seq Data with Bioconductor.”</span> <em>F1000Research</em> 5 (2122). <a href="https://doi.org/10.12688/f1000research.9501.2">https://doi.org/10.12688/f1000research.9501.2</a>.
+</div>
+<div class="csl-entry" id="ref-Lundberg2019-proteomics" role="listitem">
+Lundberg, Emma, and Georg H. H. Borner. 2019. <span>“Spatial Proteomics: A Powerful Discovery Tool for Cell Biology.”</span> <em>Nature Reviews Molecular Cell Biology</em> 20: 285–302. <a href="https://doi.org/10.1038/s41580-018-0094-y">https://doi.org/10.1038/s41580-018-0094-y</a>.
+</div>
+<div class="csl-entry" id="ref-Lutge2021-CellMixS" role="listitem">
+Lütge, Almut, Joanna Zyprych-Walczak, Urszula Brykczynska Kunzmann, Helena L Crowell, Daniela Calini, Dheeraj Malhotra, Charlotte Soneson, and Mark D Robinson. 2021. <span>“<span class="nocase">CellMixS: quantifying and visualizing batch effects in single-cell RNA-seq data</span>.”</span> <em>Life Science Alliance</em> 4 (6): e202001004. <a href="https://doi.org/10.26508/lsa.202001004">https://doi.org/10.26508/lsa.202001004</a>.
+</div>
+<div class="csl-entry" id="ref-Ma2022-CARD" role="listitem">
+Ma, Ying, and Xiang Zhou. 2022. <span>“Spatially Informed Cell-Type Deconvolution for Spatial Transcriptomics.”</span> <em>Nature Biotechnology</em> 40 (9): 1349–59. <a href="https://doi.org/10.1038/s41587-022-01273-7">https://doi.org/10.1038/s41587-022-01273-7</a>.
+</div>
+<div class="csl-entry" id="ref-Mah2024-Bento" role="listitem">
+Mah, Clarence K., Noorsher Ahmed, Nicole A. Lopez, Dylan C. Lam, Avery Pong, Alexander Monell, Colin Kern, et al. 2024. <span>“Bento: A Toolkit for Subcellular Analysis of Spatial Transcriptomics Data.”</span> <em>Genome Biology</em> 25 (1). <a href="https://doi.org/10.1186/s13059-024-03217-7">https://doi.org/10.1186/s13059-024-03217-7</a>.
+</div>
+<div class="csl-entry" id="ref-Manukyan2023-VoltRon" role="listitem">
+Manukyan, Artür, Ella Bahry, Emanuel Wyler, Erik Becher, Anna Pascual-Reguant, Izabela Plumbom, Hasan Onur Dikmen, et al. 2023. <span>“VoltRon: A Spatial Omics Analysis Platform for Multi-Resolution and Multi-Omics Integration Using Image Registration.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2023.12.15.571667">https://doi.org/10.1101/2023.12.15.571667</a>.
+</div>
+<div class="csl-entry" id="ref-Marconato2025-SpatialData" role="listitem">
+Marconato, Luca, Giovanni Palla, Kevin A. Yamauchi, Isaac Virshup, Elyas Heidari, Tim Treis, Wouter-Michiel Vierdag, et al. 2025. <span>“SpatialData: An Open and Universal Data Framework for Spatial Omics.”</span> <em>Nature Methods</em> 22: 58–62. <a href="https://doi.org/10.1038/s41592-024-02212-x">https://doi.org/10.1038/s41592-024-02212-x</a>.
+</div>
+<div class="csl-entry" id="ref-Maynard2021-DLPFC" role="listitem">
+Maynard, Kristen R., Leonardo Collado-Torres, Lukas M. Weber, Cedric Uytingco, Brianna K. Barry, Stephen R. Williams, Joseph L. Catallini II, et al. 2021. <span>“Transcriptome-Scale Spatial Gene Expression in the Human Dorsolateral Prefrontal Cortex.”</span> <em>Nature Neuroscience</em> 24: 425–36. <a href="https://doi.org/10.1038/s41593-020-00787-0">https://doi.org/10.1038/s41593-020-00787-0</a>.
+</div>
+<div class="csl-entry" id="ref-McCarthy2017-scater" role="listitem">
+McCarthy, Davis J, Kieran R Campbell, Aaron T L Lun, and Quin F Wills. 2017. <span>“Scater: Pre-Processing, Quality Control, Normalization and Visualization of Single-Cell RNA-Seq Data in r.”</span> <em>Bioinformatics</em> 33: 1179–86. <a href="https://doi.org/10.1093/bioinformatics/btw777">https://doi.org/10.1093/bioinformatics/btw777</a>.
+</div>
+<div class="csl-entry" id="ref-Miller2022-STdeconvolve" role="listitem">
+Miller, Brendan F, Feiyang Huang, Lyla Atta, Arpan Sahoo, and Jean Fan. 2022. <span>“Reference-Free Cell Type Deconvolution of Multi-Cellular Pixel-Resolution Spatially Resolved Transcriptomics Data.”</span> <em>Nature Communications</em> 13 (1): 2339. <a href="https://doi.org/10.1038/s41467-022-30033-z">https://doi.org/10.1038/s41467-022-30033-z</a>.
+</div>
+<div class="csl-entry" id="ref-Mitchel2026-cellAdmix" role="listitem">
+Mitchel, Jonathan, Teng Gao, Viktor Petukhov, Eli Cole, and Peter V Kharchenko. 2026. <span>“<span class="nocase">Impact and correction of segmentation errors in spatial transcriptomics</span>.”</span> <em>Nature Genetics</em> 58 (2): 434–44. <a href="https://doi.org/10.1038/s41588-025-02497-4">https://doi.org/10.1038/s41588-025-02497-4</a>.
+</div>
+<div class="csl-entry" id="ref-Moffitt2022-emerging" role="listitem">
+Moffitt, Jeffrey R., Emma Lundberg, and Holger Heyn. 2022. <span>“The Emerging Landscape of Spatial Profiling Technologies.”</span> <em>Nature Reviews Genetics</em> 23: 741–59. <a href="https://doi.org/10.1038/s41576-022-00515-3">https://doi.org/10.1038/s41576-022-00515-3</a>.
+</div>
+<div class="csl-entry" id="ref-Moses2023-Voyager" role="listitem">
+Moses, Lambda, Pétur Helgi Einarsson, Kayla Jackson, Laura Luebbert, A. Sina Booeshaghi, Sindri Antonsson, Nicolas Bray, Páll Melsted, and Lior Pachter. 2023. <span>“Voyager: Exploratory Single-Cell Genomics Data Analysis with Geospatial Statistics.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2023.07.20.549945">https://doi.org/10.1101/2023.07.20.549945</a>.
+</div>
+<div class="csl-entry" id="ref-Moses2022-museum" role="listitem">
+Moses, Lambda, and Lior Pachter. 2022. <span>“Museum of Spatial Transcriptomics.”</span> <em>Nature Methods</em> 19: 534–46. <a href="https://doi.org/10.1038/s41592-022-01409-2">https://doi.org/10.1038/s41592-022-01409-2</a>.
+</div>
+<div class="csl-entry" id="ref-Mund2022-unbiased" role="listitem">
+Mund, Andreas, Andreas-David Brunner, and Matthias Mann. 2022. <span>“Unbiased Spatial Proteomics with Single-Cell Resolution in Tissues.”</span> <em>Molecular Cell</em> 82: 2335–49. <a href="https://doi.org/10.1016/j.molcel.2022.05.022">https://doi.org/10.1016/j.molcel.2022.05.022</a>.
+</div>
+<div class="csl-entry" id="ref-Nitzan2019-novoSpaRc" role="listitem">
+Nitzan, Mor, Nikos Karaiskos, Nir Friedman, and Nikolaus Rajewsky. 2019. <span>“Gene Expression Cartography.”</span> <em>Nature</em> 576: 132–37. <a href="https://doi.org/10.1038/s41586-019-1773-3">https://doi.org/10.1038/s41586-019-1773-3</a>.
+</div>
+<div class="csl-entry" id="ref-Novoselsky2025-subcell-visiumhd" role="listitem">
+Novoselsky, Roy, Ofra Golani, Tal Barkai, Merav Kedmi, Inna Goliand, Michal Fine, Ilan Kent, Ido Nachmany, and Shalev Itzkovitz. 2025. <span>“Subcellular mRNA Localization Patterns Across Tissues Resolved with Spatial Transcriptomics.”</span> <em>bioRxiv</em>, September. <a href="https://doi.org/10.1101/2025.09.07.674688">https://doi.org/10.1101/2025.09.07.674688</a>.
+</div>
+<div class="csl-entry" id="ref-Ospina2022-spatialGE" role="listitem">
+Ospina, Oscar E, Christopher M Wilson, Alex C Soupir, Anders Berglund, Inna Smalley, Kenneth Y Tsai, and Brooke L Fridley. 2022. <span>“<span class="nocase">spatialGE</span>: Quantification and Visualization of the Tumor Microenvironment Heterogeneity Using Spatial Transcriptomics.”</span> <em>Bioinformatics</em> 38 (9): 2645–47. <a href="https://doi.org/10.1093/bioinformatics/btac145">https://doi.org/10.1093/bioinformatics/btac145</a>.
+</div>
+<div class="csl-entry" id="ref-OylerYaniv2017" role="listitem">
+Oyler-Yaniv, Alon, Jennifer Oyler-Yaniv, Benjamin M Whitlock, Zhiduo Liu, Ronald N Germain, Morgan Huse, Grégoire Altan-Bonnet, and Oleg Krichevsky. 2017. <span>“A Tunable Diffusion-Consumption Mechanism of Cytokine Propagation Enables Plasticity in Cell-to-Cell Communication in the Immune System.”</span> <em>Immunity</em> 46 (4): 609–20. <a href="https://doi.org/10.1016/j.immuni.2017.03.011">https://doi.org/10.1016/j.immuni.2017.03.011</a>.
+</div>
+<div class="csl-entry" id="ref-Palla2022-components" role="listitem">
+Palla, Giovanni, David S. Fischer, Aviv Regev, and Fabian J. Theis. 2022. <span>“Spatial Components of Molecular Tissue Biology.”</span> <em>Nature Biotechnology</em> 40: 308–18. <a href="https://doi.org/10.1038/s41587-021-01182-1">https://doi.org/10.1038/s41587-021-01182-1</a>.
+</div>
+<div class="csl-entry" id="ref-Palla2022-Squidpy" role="listitem">
+Palla, Giovanni, Hannah Spitzer, Michal Klein, David Fischer, Anna Christina Schaar, Louis Benedikt Kuemmerle, Sergei Rybakov, et al. 2022. <span>“Squidpy: A Scalable Framework for Spatial Omics Analysis.”</span> <em>Nature Methods</em> 19: 171–78. <a href="https://doi.org/10.1038/s41592-021-01358-2">https://doi.org/10.1038/s41592-021-01358-2</a>.
+</div>
+<div class="csl-entry" id="ref-Palomino2024-mass" role="listitem">
+Palomino, Tana V., and David C. Muddiman. 2025. <span>“Mass Spectrometry Imaging of n-Linked Glycans: Fundamentals and Recent Advances.”</span> <em>Mass Spectrometry Reviews</em>, 1–25. <a href="https://doi.org/10.1002/mas.21895">https://doi.org/10.1002/mas.21895</a>.
+</div>
+<div class="csl-entry" id="ref-Pardo2022-spatialLIBD" role="listitem">
+Pardo, Brenda, Abby Spangler, Lukas M. Weber, Stephanie C. Page, Stephanie C. Hicks, Andrew E. Jaffe, Keri Martinowich, Kristen R. Maynard, and Leonardo Collado-Torres. 2022. <span>“spatialLIBD: An r/Bioconductor Package to Visualize Spatially-Resolved Transcriptomics Data.”</span> <em>BMC Genomics</em> 23 (434). <a href="https://doi.org/10.1186/s12864-022-08601-w">https://doi.org/10.1186/s12864-022-08601-w</a>.
+</div>
+<div class="csl-entry" id="ref-Park2021-SSAM" role="listitem">
+Park, Jeongbin, Wonyl Choi, Sebastian Tiesmeyer, Brian Long, Lars E. Borm, Emma Garren, Thuc Nghi Nguyen, et al. 2021. <span>“Cell Segmentation-Free Inference of Cell Types from in Situ Transcriptomics Data.”</span> <em>Nature Communications</em> 12 (3545). <a href="https://doi.org/10.1038/s41467-021-23807-4">https://doi.org/10.1038/s41467-021-23807-4</a>.
+</div>
+<div class="csl-entry" id="ref-Paul2021-imaging" role="listitem">
+Paul, Indranil, Carl White, Isabella Turcinovic, and Andrew Emili. 2021. <span>“Imaging the Future: The Emerging Era of Single-Cell Spatial Proteomics.”</span> <em>The FEBS Journal</em> 288: 6990–7001. <a href="https://doi.org/10.1111/febs.15685">https://doi.org/10.1111/febs.15685</a>.
+</div>
+<div class="csl-entry" id="ref-Pebesma2018-sf" role="listitem">
+Pebesma, Edzer. 2018. <span>“Simple Features for <span>R</span>: Standardized Support for Spatial Vector Data.”</span> <em>The R Journal</em> 10 (1): 439–46. <a href="https://doi.org/10.32614/rj-2018-009">https://doi.org/10.32614/rj-2018-009</a>.
+</div>
+<div class="csl-entry" id="ref-Pebesma2023-book-spatial-data-science" role="listitem">
+Pebesma, Edzer, and Roger Bivand. 2023. <em>Spatial Data Science: With Applications in r</em>. 1st Edition. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9780429459016">https://doi.org/10.1201/9780429459016</a>.
+</div>
+<div class="csl-entry" id="ref-Edzer2005-sp" role="listitem">
+Pebesma, Edzer, and Roger S Bivand. 2005. <span>“Classes and Methods for Spatial Data: The Sp Package.”</span> <em>The Newsletter of the R Project</em> 5 (2).
+</div>
+<div class="csl-entry" id="ref-PetersCouto2023-MoleculeExperiment" role="listitem">
+Peters Couto, Bárbara Zita, Nicholas Robertson, Ellis Patrick, and Shila Ghazanfar. 2023. <span>“MoleculeExperiment Enables Consistent Infrastructure for Molecule-Resolved Spatial Omics Data in Bioconductor.”</span> <em>Bioinformatics</em> 39 (btad550, 9). <a href="https://doi.org/10.1093/bioinformatics/btad550">https://doi.org/10.1093/bioinformatics/btad550</a>.
+</div>
+<div class="csl-entry" id="ref-Petukhov2022-Baysor" role="listitem">
+Petukhov, Viktor, Rosalind J. Xu, Ruslan A. Soldatov, Paolo Cadinu, Konstantin Khodosevich, Jeffrey R. Moffitt, and Peter V. Kharchenko. 2022. <span>“Cell Segmentation in Imaging-Based Spatial Transcriptomics.”</span> <em>Nature Biotechnology</em> 40: 345–54. <a href="https://doi.org/10.1038/s41587-021-01044-w">https://doi.org/10.1038/s41587-021-01044-w</a>.
+</div>
+<div class="csl-entry" id="ref-Rao2021-exploring" role="listitem">
+Rao, Anjali, Dalia Barkley, Gustavo S. França, and Itai Yanai. 2021. <span>“Exploring Tissue Architecture Using Spatial Transcriptomics.”</span> <em>Nature</em> 596: 211–20. https://doi.org/<a href="https://doi.org/10.1038/s41586-021-03634-9">https://doi.org/10.1038/s41586-021-03634-9</a>.
+</div>
+<div class="csl-entry" id="ref-Rautenstrauch2025" role="listitem">
+Rautenstrauch, Pia, and Uwe Ohler. 2025. <span>“<span class="nocase">Shortcomings of silhouette in single-cell integration benchmarking</span>.”</span> <em>Nature Biotechnology</em>, 1–5. <a href="https://doi.org/10.1038/s41587-025-02743-4">https://doi.org/10.1038/s41587-025-02743-4</a>.
+</div>
+<div class="csl-entry" id="ref-Ren2022-SpaceFlow" role="listitem">
+Ren, Honglei, Benjamin L. Walker, Zixuan Cang, and Qing Nie. 2022. <span>“Identifying Multicellular Spatiotemporal Organization of Cells with SpaceFlow.”</span> <em>Nature Communications</em> 13 (4076). <a href="https://doi.org/10.1038/s41467-022-31739-w">https://doi.org/10.1038/s41467-022-31739-w</a>.
+</div>
+<div class="csl-entry" id="ref-Righelli2022-SpatialExperiment" role="listitem">
+Righelli, Dario, Lukas M Weber, Helena L Crowell, Brenda Pardo, Leonardo Collado-Torres, Shila Ghazanfar, Aaron T L Lun, Stephanie C Hicks, and Davide Risso. 2022. <span>“SpatialExperiment: Infrastructure for Spatially-Resolved Transcriptomics Data in r Using Bioconductor.”</span> <em>Bioinformatics</em> 38: 3128–31. <a href="https://doi.org/10.1093/bioinformatics/btac299">https://doi.org/10.1093/bioinformatics/btac299</a>.
+</div>
+<div class="csl-entry" id="ref-Ripley1976-second-order" role="listitem">
+Ripley, B. D. 1976. <span>“The Second-Order Analysis of Stationary Point Processes.”</span> <em>Journal of Applied Probability</em> 13: 255–66. <a href="https://doi.org/10.2307/3212829">https://doi.org/10.2307/3212829</a>.
+</div>
+<div class="csl-entry" id="ref-Albrecht2018-iSEE" role="listitem">
+Rue-Albrecht, Kevin, Federico Marini, Charlotte Soneson, and Aaron T. L. Lun. 2018. <span>“iSEE: Interactive SummarizedExperiment Explorer.”</span> <em>F1000Research</em> 7 (741). <a href="https://doi.org/10.12688/f1000research.14966.1">https://doi.org/10.12688/f1000research.14966.1</a>.
+</div>
+<div class="csl-entry" id="ref-Salim2025-SpaNorm" role="listitem">
+Salim, Agus, Dharmesh D. Bhuva, Carissa Chen, Chin Wee Tan, Pengyi Yang, Melissa J. Davis, and Jean Y. H. Yang. 2025. <span>“SpaNorm: Spatially-Aware Normalization for Spatial Transcriptomics Data.”</span> <em>Genome Biology</em> 26 (109). <a href="https://doi.org/10.1186/s13059-025-03565-y">https://doi.org/10.1186/s13059-025-03565-y</a>.
+</div>
+<div class="csl-entry" id="ref-Sang-aram2023-Spotless" role="listitem">
+Sang-aram, Chananchida, Robin Browaeys, Ruth Seurinck, and Yvan Saeys. 2023. <span>“Spotless, a Reproducible Pipeline for Benchmarking Cell Type Deconvolution in Spatial Transcriptomics.”</span> <em>eLife</em> 12 (RP88431). <a href="https://doi.org/10.7554/eLife.88431">https://doi.org/10.7554/eLife.88431</a>.
+</div>
+<div class="csl-entry" id="ref-Schott2025-protocol" role="listitem">
+Schott, Marie, Daniel León-Periñán, Elena Splendiani, Elisabetta Ferretti, Giuseppe Macino, Nikos Karaiskos, and Nikolaus Rajewsky. 2025. <span>“Protocol for High-Resolution 3D Spatial Transcriptomics Using Open-ST.”</span> <em>STAR Protocols</em> 6 (103521, 1). <a href="https://doi.org/10.1016/j.xpro.2024.103521">https://doi.org/10.1016/j.xpro.2024.103521</a>.
+</div>
+<div class="csl-entry" id="ref-Schott2024-Open-ST" role="listitem">
+Schott, Marie, Daniel León-Periñán, Elena Splendiani, Leon Strenger, Jan Robin Licha, Tancredi Massimo Pentimalli, Simon Schallenberg, et al. 2024. <span>“Open-ST: High-Resolution Spatial Transcriptomics in 3D.”</span> <em>Cell</em> 187: 3953–72. <a href="https://doi.org/10.1016/j.cell.2024.05.055">https://doi.org/10.1016/j.cell.2024.05.055</a>.
+</div>
+<div class="csl-entry" id="ref-Semba2024-multiplexed" role="listitem">
+Semba, Takashi, and Takatsugu Ishimoto. 2024. <span>“Spatial Analysis by Current Multiplexed Imaging Technologies for the Molecular Characterisation of Cancer Tissues.”</span> <em>British Journal of Cancer</em> 131: 1737–47. <a href="https://doi.org/10.1038/s41416-024-02882-6">https://doi.org/10.1038/s41416-024-02882-6</a>.
+</div>
+<div class="csl-entry" id="ref-Singhal2024-BANKSY" role="listitem">
+Singhal, Vipul, Nigel Chou, Joseph Lee, Yifei Yue, Jinyue Liu, Wan Kee Chock, Li Lin, et al. 2024. <span>“BANKSY Unifies Cell Typing and Tissue Domain Segmentation for Scalable Spatial Omics Data Analysis.”</span> <em>Nature Genetics</em> 56: 431–41. <a href="https://doi.org/10.1038/s41588-024-01664-3">https://doi.org/10.1038/s41588-024-01664-3</a>.
+</div>
+<div class="csl-entry" id="ref-Smith2023-Rarr" role="listitem">
+Smith, Mike, and Hugo Gruson. 2023. <span>“Rarr: Read Zarr Files in r.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.Rarr">https://doi.org/10.18129/B9.bioc.Rarr</a>.
+</div>
+<div class="csl-entry" id="ref-Sofroniew2025-napari" role="listitem">
+Sofroniew, Nicholas, Talley Lambert, Grzegorz Bokota, Juan Nunez-Iglesias, Peter Sobolewski, Andrew Sweet, Lorenzo Gaifas, et al. 2025. <span>“Napari: A Multi-Dimensional Image Viewer for Python.”</span> <em>Zenodo</em>. <a href="https://doi.org/10.5281/zenodo.16883660">https://doi.org/10.5281/zenodo.16883660</a>.
+</div>
+<div class="csl-entry" id="ref-Song2021-DSTG" role="listitem">
+Song, Qianqian, and Jing Su. 2021. <span>“<span>DSTG</span>: Deconvoluting Spatial Transcriptomics Data Through Graph-Based Artificial Intelligence.”</span> <em>Briefings in Bioinformatics</em> 22 (5): bbaa414. <a href="https://doi.org/10.1093/bib/bbaa414">https://doi.org/10.1093/bib/bbaa414</a>.
+</div>
+<div class="csl-entry" id="ref-Stahl2016-ST" role="listitem">
+Ståhl, Patrik L., Fredrik Salmén, Sanja Vickovic, Anna Lundmark, José Fernández Navarro, Jens Magnusson, Stefania Giacomello, et al. 2016. <span>“Visualization and Analysis of Gene Expression in Tissue Sections by Spatial Transcriptomics.”</span> <em>Science</em> 353: 78–82. <a href="https://doi.org/10.1126/science.aaf2403">https://doi.org/10.1126/science.aaf2403</a>.
+</div>
+<div class="csl-entry" id="ref-Stickels2021-Slide-seqV2" role="listitem">
+Stickels, Robert R., Evan Murray, Pawan Kumar, Jilong Li, Jamie L. Marshall, Daniela J. Di Bella, Paola Arlotta, Evan Z. Macosko, and Fei Chen. 2021. <span>“Highly Sensitive Spatial Transcriptomics at Near-Cellular Resolution with Slide-seqV2.”</span> <em>Nature Biotechnology</em> 39: 313–19. <a href="https://doi.org/10.1038/s41587-020-0739-1">https://doi.org/10.1038/s41587-020-0739-1</a>.
+</div>
+<div class="csl-entry" id="ref-Stringer2021-Cellpose" role="listitem">
+Stringer, Carsen, Tim Wang, Michalis Michaelos, and Marius Pachitariu. 2021. <span>“Cellpose: A Generalist Algorithm for Cellular Segmentation.”</span> <em>Nature Methods</em> 18: 100–106. <a href="https://doi.org/10.1038/s41592-020-01018-x">https://doi.org/10.1038/s41592-020-01018-x</a>.
+</div>
+<div class="csl-entry" id="ref-Su2018-BiocPkgTools" role="listitem">
+Su, Shian, Lori Shepherd, Marcel Ramos, Felix G. M. Ernst, Jennifer Wokaty, Charlotte Soneson, Martin Morgan, Vince Carey, and Sean Davis. 2025. <span>“BiocPkgTools: Collection of Simple Tools for Learning about Bioconductor Packages.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.BiocPkgTools">https://doi.org/10.18129/B9.bioc.BiocPkgTools</a>.
+</div>
+<div class="csl-entry" id="ref-Subramanian2005-MSigDB" role="listitem">
+Subramanian, Aravind, Pablo Tamayo, Vamsi K Mootha, Sayan Mukherjee, Benjamin L Ebert, Michael A Gillette, Amanda Paulovich, et al. 2005. <span>“Gene Set Enrichment Analysis: A Knowledge-Based Approach for Interpreting Genome-Wide Expression Profiles.”</span> <em>Proceedings of the National Academy of Sciences of the USA</em> 102 (43): 15545–50. <a href="https://doi.org/10.1073/pnas.0506580102">https://doi.org/10.1073/pnas.0506580102</a>.
+</div>
+<div class="csl-entry" id="ref-Sun2022-STRIDE" role="listitem">
+Sun, Dongqing, Zhaoyang Liu, Taiwen Li, Qiu Wu, and Chenfei Wang. 2022. <span>“<span>STRIDE</span>: Accurately Decomposing and Integrating Spatial Transcriptomics Using Single-Cell <span>RNA</span> Sequencing.”</span> <em>Nucleic Acids Research</em> 50 (7): e42. <a href="https://doi.org/10.1093/nar/gkac150">https://doi.org/10.1093/nar/gkac150</a>.
+</div>
+<div class="csl-entry" id="ref-Sun2020-SPARK" role="listitem">
+Sun, Shiquan, Jiaqiang Zhu, and Xiang Zhou. 2020. <span>“Statistical Analysis of Spatial Expression Patterns for Spatially Resolved Transcriptomic Studies.”</span> <em>Nature Methods</em> 17: 193–200. <a href="https://doi.org/10.1038/s41592-019-0701-7">https://doi.org/10.1038/s41592-019-0701-7</a>.
+</div>
+<div class="csl-entry" id="ref-Svensson2018-SpatialDE" role="listitem">
+Svensson, Valentine, Sarah A Teichmann, and Oliver Stegle. 2018. <span>“SpatialDE: Identification of Spatially Variable Genes.”</span> <em>Nature Methods</em> 15: 343–46. <a href="https://doi.org/10.1038/nmeth.4636">https://doi.org/10.1038/nmeth.4636</a>.
+</div>
+<div class="csl-entry" id="ref-Tanevski2022-MISTy" role="listitem">
+Tanevski, Jovan, Ricardo Omar Ramirez Flores, Attila Gabor, Denis Schapiro, and Julio Saez-Rodriguez. 2022. <span>“Explainable Multiview Framework for Dissecting Spatial Relationships from Highly Multiplexed Data.”</span> <em>Genome Biology</em> 23 (1): 97. <a href="https://doi.org/10.1186/s13059-022-02663-5">https://doi.org/10.1186/s13059-022-02663-5</a>.
+</div>
+<div class="csl-entry" id="ref-Tian2023-vistas" role="listitem">
+Tian, Luyi, Fei Chen, and Evan Z. Macosko. 2023. <span>“The Expanding Vistas of Spatial Transcriptomics.”</span> <em>Nature Biotechnology</em> 41: 773–82. <a href="https://doi.org/10.1038/s41587-022-01448-2">https://doi.org/10.1038/s41587-022-01448-2</a>.
+</div>
+<div class="csl-entry" id="ref-Tobler1970-urban-growth" role="listitem">
+Tobler, W. R. 1970. <span>“A Computer Movie Simulating Urban Growth in the Detroit Region.”</span> <em>Economic Geography</em> 46: 234–40. <a href="https://doi.org/10.2307/143141">https://doi.org/10.2307/143141</a>.
+</div>
+<div class="csl-entry" id="ref-tomczak2015review" role="listitem">
+Tomczak, Katarzyna, Patrycja Czerwińska, and Maciej Wiznerowicz. 2015. <span>“The Cancer Genome Atlas (TCGA): An Immeasurable Source of Knowledge.”</span> <em>Contemporary Oncology/Współczesna Onkologia</em> 19: A68–77. <a href="https://doi.org/10.5114/wo.2014.47136">https://doi.org/10.5114/wo.2014.47136</a>.
+</div>
+<div class="csl-entry" id="ref-Totty2025-SpotSweeper" role="listitem">
+Totty, Michael, Stephanie C. Hicks, and Boyi Guo. 2025. <span>“SpotSweeper: Spatially Aware Quality Control for Spatial Transcriptomics.”</span> <em>Nature Methods</em> 22: 1520–30. <a href="https://doi.org/10.1038/s41592-025-02713-3">https://doi.org/10.1038/s41592-025-02713-3</a>.
+</div>
+<div class="csl-entry" id="ref-Traag2019-Louvain-to-Leiden" role="listitem">
+Traag, V. A., L. Waltman, and N. J. van Eck. 2019. <span>“From Louvain to Leiden: Guaranteeing Well-Connected Communities.”</span> <em>Scientific Reports</em> 9 (5233). <a href="https://doi.org/10.1038/s41598-019-41695-z">https://doi.org/10.1038/s41598-019-41695-z</a>.
+</div>
+<div class="csl-entry" id="ref-Tran2020" role="listitem">
+Tran, Hoa Thi Nhu, Kok Siong Ang, Marion Chevrier, Xiaomeng Zhang, Nicole Yee Shin Lee, Michelle Goh, and Jinmiao Chen. 2020. <span>“<span class="nocase">A benchmark of batch-effect correction methods for single-cell RNA sequencing data</span>.”</span> <em>Genome Biology</em> 21 (1): 12. <a href="https://doi.org/10.1186/s13059-019-1850-9">https://doi.org/10.1186/s13059-019-1850-9</a>.
+</div>
+<div class="csl-entry" id="ref-Ushey2017-reticulate" role="listitem">
+Ushey, Kevin, Joseph J. Allaire, and Yuan Tang. 2017. <span>“Reticulate: Interface to ’Python’.”</span> <em>R Package</em>. <a href="https://doi.org/10.32614/CRAN.package.reticulate">https://doi.org/10.32614/CRAN.package.reticulate</a>.
+</div>
+<div class="csl-entry" id="ref-Varrone2024-CellCharter" role="listitem">
+Varrone, Marco, Daniele Tavernari, Albert Santamaria-Martínez, Logan A. Walsh, and Giovanni Ciriello. 2024. <span>“CellCharter Reveals Spatial Cell Niches Associated with Tissue Remodeling and Cell Plasticity.”</span> <em>Nature Genetics</em> 56: 74–84. <a href="https://doi.org/10.1038/s41588-023-01588-4">https://doi.org/10.1038/s41588-023-01588-4</a>.
+</div>
+<div class="csl-entry" id="ref-Vickovic2022-three-dimensional" role="listitem">
+Vickovic, Sanja, Denis Schapiro, Konstantin Carlberg, Britta Lötstedt, Ludvig Larsson, Franziska Hildebrandt, Marina Korotkova, et al. 2022. <span>“Three-Dimensional Spatial Transcriptomics Uncovers Cell Type Localizations in the Human Rheumatoid Arthritis Synovium.”</span> <em>Communications Biology</em> 5 (129). <a href="https://doi.org/10.1038/s42003-022-03050-3">https://doi.org/10.1038/s42003-022-03050-3</a>.
+</div>
+<div class="csl-entry" id="ref-Virshup2024-anndata" role="listitem">
+Virshup, Isaac, Sergei Rybakov, Fabian J Theis, Philipp Angerer, and F Alexander Wolf. 2024. <span>“Anndata: Access and Store Annotated Data Matrices.”</span> <em>Journal of Open Source Software</em> 9 (101): 4371. <a href="https://doi.org/10.21105/joss.04371">https://doi.org/10.21105/joss.04371</a>.
+</div>
+<div class="csl-entry" id="ref-Walter2023-FISHFactor" role="listitem">
+Walter, Florin C, Oliver Stegle, and Britta Velten. 2023. <span>“FISHFactor: A Probabilistic Factor Model for Spatial Transcriptomics Data with Subcellular Resolution.”</span> Edited by Christina Kendziorski. <em>Bioinformatics</em> 39 (5). <a href="https://doi.org/10.1093/bioinformatics/btad183">https://doi.org/10.1093/bioinformatics/btad183</a>.
+</div>
+<div class="csl-entry" id="ref-Weber2023-nnSVG" role="listitem">
+Weber, Lukas M., Arkajyoti Saha, Abhirup Datta, Kasper D. Hansen, and Stephanie C. Hicks. 2023. <span>“nnSVG for the Scalable Identification of Spatially Variable Genes Using Nearest-Neighbor Gaussian Processes.”</span> <em>Nature Communications</em> 14 (4059). <a href="https://doi.org/10.1038/s41467-023-39748-z">https://doi.org/10.1038/s41467-023-39748-z</a>.
+</div>
+<div class="csl-entry" id="ref-Wei2022-Stereo-seq-axolotl" role="listitem">
+Wei, Xiaoyu, Sulei Fu, Hanbo Li, Yang Liu, Shuai Wang, Weimin Feng, Yunzhi Yang, et al. 2022. <span>“Single-Cell Stereo-Seq Reveals Induced Progenitor Cells Involved in Axolotl Brain Regeneration.”</span> <em>Science</em> 377. <a href="https://doi.org/10.1126/science.abp9444">https://doi.org/10.1126/science.abp9444</a>.
+</div>
+<div class="csl-entry" id="ref-Welch2019-LIGER" role="listitem">
+Welch, Joshua D., Velina Kozareva, Ashley Ferreira, Charles Vanderburg, Carly Martin, and Evan Z. Macosko. 2019. <span>“Single-Cell Multi-Omic Integration Compares and Contrasts Features of Brain Cell Identity.”</span> <em>Cell</em> 177: 1873–87. <a href="https://doi.org/10.1016/j.cell.2019.05.006">https://doi.org/10.1016/j.cell.2019.05.006</a>.
+</div>
+<div class="csl-entry" id="ref-Windhager2023-imcRtools" role="listitem">
+Windhager, Jonas, Vito Riccardo Tomaso Zanotelli, Daniel Schulz, Lasse Meyer, Michelle Daniel, Bernd Bodenmiller, and Nils Eling. 2023. <span>“An End-to-End Workflow for Multiplexed Image Processing and Analysis.”</span> <em>Nature Protocols</em> 18: 3565–3613. <a href="https://doi.org/10.1038/s41596-023-00881-0">https://doi.org/10.1038/s41596-023-00881-0</a>.
+</div>
+<div class="csl-entry" id="ref-Wolf2018-Scanpy" role="listitem">
+Wolf, F. Alexander, Philipp Angerer, and Fabian J. Theis. 2018. <span>“SCANPY: Large-Scale Single-Cell Gene Expression Data Analysis.”</span> <em>Genome Biology</em> 19 (15). <a href="https://doi.org/10.1186/s13059-017-1382-0">https://doi.org/10.1186/s13059-017-1382-0</a>.
+</div>
+<div class="csl-entry" id="ref-Wu2024-FastReseg" role="listitem">
+Wu, Lidan, Joseph M. Beechem, and Patrick Danaher. 2024. <span>“FastReseg: Using Transcript Locations to Refine Image-Based Cell Segmentation Results in Spatial Transcriptomics.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2024.12.05.627051">https://doi.org/10.1101/2024.12.05.627051</a>.
+</div>
+<div class="csl-entry" id="ref-xu2024gigapath" role="listitem">
+Xu, Hanwen, Naoto Usuyama, Jaspreet Bagga, Sheng Zhang, Rajesh Rao, Tristan Naumann, Cliff Wong, et al. 2024. <span>“A Whole-Slide Foundation Model for Digital Pathology from Real-World Data.”</span> <em>Nature</em> 630 (8015): 181–88. <a href="https://doi.org/10.1038/s41586-024-07441-w">https://doi.org/10.1038/s41586-024-07441-w</a>.
+</div>
+<div class="csl-entry" id="ref-Xu2025-stPipe" role="listitem">
+Xu, Yang, Callum J. Sargeant, Yue You, Yupei You, Shian Su, Changqing Wang, Luyi Tian, Yunshun Chen, and Matthew E. Ritchie. 2025. <span>“stPipe: A Flexible and Streamlined r/Bioconductor Pipeline for Preprocessing Sequencing-Based Spatial Transcriptomics Data.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.04.16.649254">https://doi.org/10.1101/2025.04.16.649254</a>.
+</div>
+<div class="csl-entry" id="ref-Yan2024-categorization-SVGs" role="listitem">
+Yan, Guanao, Shuo Harper Hua, and Jingyi Jessica Li. 2024. <span>“Categorization of 33 Computational Methods to Detect Spatially Variable Genes from Spatially Resolved Transcriptomics Data.”</span> <em>arXiv</em>. <a href="https://doi.org/10.48550/arXiv.2405.18779">https://doi.org/10.48550/arXiv.2405.18779</a>.
+</div>
+<div class="csl-entry" id="ref-Yu2022-CTSV" role="listitem">
+Yu, Jinge, and Xiangyu Luo. 2022. <span>“Identification of Cell-Type-Specific Spatially Variable Genes Accounting for Excess Zeros.”</span> <em>Bioinformatics</em> 38: 4135–44. <a href="https://doi.org/10.1093/bioinformatics/btac457">https://doi.org/10.1093/bioinformatics/btac457</a>.
+</div>
+<div class="csl-entry" id="ref-Yu2024-spVC" role="listitem">
+Yu, Shan, and Wei Vivian Li. 2024. <span>“spVC for the Detection and Interpretation of Spatial Gene Expression Variation.”</span> <em>Genome Biology</em> 25 (103). <a href="https://doi.org/10.1186/s13059-024-03245-3">https://doi.org/10.1186/s13059-024-03245-3</a>.
+</div>
+<div class="csl-entry" id="ref-Zappia2020-zellkonverter" role="listitem">
+Zappia, Luke, Aaron Lun, Jack Kamm, Robrecht Cannoodt, Gabriel Hoffman, and Marek Cmero. 2020. <span>“anndataR Improves Interoperability Between r and Python in Single-Cell Transcriptomics.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.zellkonverter">https://doi.org/10.18129/B9.bioc.zellkonverter</a>.
+</div>
+<div class="csl-entry" id="ref-Zhang2023-spatial-epigenome" role="listitem">
+Zhang, Di, Yanxiang Deng, Petra Kukanja, Eneritz Agirre, Marek Bartosovic, Mingze Dong, Cong Ma, et al. 2023. <span>“Spatial Epigenome–Transcriptome Co-Profiling of Mammalian Tissues.”</span> <em>Nature</em> 616: 113–22. <a href="https://doi.org/10.1038/s41586-023-05795-1">https://doi.org/10.1038/s41586-023-05795-1</a>.
+</div>
+<div class="csl-entry" id="ref-Zhang2024-MSI" role="listitem">
+Zhang, Hua, Kelly H. Lu, Malik Ebbini, Penghsuan Huang, Haiyan Lu, and Lingjun Li. 2024. <span>“Mass Spectrometry Imaging for Spatially Resolved Multi-Omics Molecular Mapping.”</span> <em>Npj Imaging</em> 2 (20). <a href="https://doi.org/10.1038/s44303-024-00025-3">https://doi.org/10.1038/s44303-024-00025-3</a>.
+</div>
+<div class="csl-entry" id="ref-Zhang2024-panel" role="listitem">
+Zhang, Yida, Viktor Petukhov, Evan Biederstedt, Richard Que, Kun Zhang, and Peter V. Kharchenko. 2024. <span>“Gene Panel Selection for Targeted Spatial Transcriptomics.”</span> <em>Genome Biology</em> 25 (35). <a href="https://doi.org/10.1186/s13059-024-03174-1">https://doi.org/10.1186/s13059-024-03174-1</a>.
+</div>
+<div class="csl-entry" id="ref-Zhao2021-BayesSpace" role="listitem">
+Zhao, Edward, Matthew R. Stone, Xing Ren, Jamie Guenthoer, Kimberly S. Smythe, Thomas Pulliam, Stephen R. Williams, et al. 2021. <span>“Spatial Transcriptomics at Subspot Resolution with BayesSpace.”</span> <em>Nature Biotechnology</em> 39: 1375–84. <a href="https://doi.org/10.1038/s41587-021-00935-2">https://doi.org/10.1038/s41587-021-00935-2</a>.
+</div>
+<div class="csl-entry" id="ref-Zhu2021-SPARK-X" role="listitem">
+Zhu, Jiaqiang, Shiquan Sun, and Xiang Zhou. 2021. <span>“SPARK-x: Non-Parametric Modeling Enables Scalable and Robust Detection of Spatial Expression Patterns for Large Spatial Transcriptomic Studies.”</span> <em>Genome Biology</em> 22 (184). <a href="https://doi.org/10.1186/s13059-021-02404-0">https://doi.org/10.1186/s13059-021-02404-0</a>.
+</div>
+</div>
+</section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="会话信息" class="pagination-link" href="apx-session-info.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

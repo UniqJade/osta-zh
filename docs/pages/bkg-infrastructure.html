@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 3 章 基础架构 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="bkg-ecosystem.html" rel="next"/>
+<link href="bkg-spatial-omics.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/bkg-infrastructure.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked slimcontent quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="bkg-introduction.html">背景</a></li><li class="breadcrumb-item"><a href="bkg-infrastructure.html"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">3.1</span> 简介</a></li>
+<li>
+<a class="nav-link" data-scroll-target="#file-formats" href="#file-formats" id="toc-file-formats"><span class="header-section-number">3.2</span> 文件格式</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#count-data" href="#count-data" id="toc-count-data"><span class="header-section-number">3.2.1</span> 计数数据</a></li>
+<li><a class="nav-link" data-scroll-target="#parquet" href="#parquet" id="toc-parquet"><span class="header-section-number">3.2.2</span> <em>.parquet</em></a></li>
+<li><a class="nav-link" data-scroll-target="#zarr" href="#zarr" id="toc-zarr"><span class="header-section-number">3.2.3</span> <em>.zarr</em></a></li>
+<li><a class="nav-link" data-scroll-target="#alabaster" href="#alabaster" id="toc-alabaster"><span class="header-section-number">3.2.4</span> <code>alabaster</code></a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#data-classes" href="#data-classes" id="toc-data-classes"><span class="header-section-number">3.3</span> 数据类</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#bioconductor-based" href="#bioconductor-based" id="toc-bioconductor-based"><span class="header-section-number">3.3.1</span> 基于 Bioconductor 的数据类</a></li>
+<li><a class="nav-link" data-scroll-target="#non-bioconductor-based" href="#non-bioconductor-based" id="toc-non-bioconductor-based"><span class="header-section-number">3.3.2</span> 其他数据类与框架</a></li>
+</ul>
+</li>
+<li><a class="nav-link" data-scroll-target="#commercial-solutions" href="#commercial-solutions" id="toc-commercial-solutions"><span class="header-section-number">3.4</span> 商业解决方案</a></li>
+<li><a class="nav-link" data-scroll-target="#interactive-visualization" href="#interactive-visualization" id="toc-interactive-visualization"><span class="header-section-number">3.5</span> 交互式可视化</a></li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">3.6</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="bkg-introduction.html">背景</a></li><li class="breadcrumb-item"><a href="bkg-infrastructure.html"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-bkg-infrastructure"><span class="chapter-number">3</span>  <span class="chapter-title">Infrastructure</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">3</span> 章　<span class="chapter-title">基础架构</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="3.1" id="introduction"><h2 class="anchored parallel" data-anchor-id="introduction" data-number="3.1"><span class="english" lang="en">
+<span class="header-section-number">3.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.1</span> 简介</span></h2>
+<p class="parallel"><span class="english" lang="en">Bioconductor provides several data classes for storing and manipulating spatial (transcript)omics datasets. By relying on these consistent data structures, we can easily connect methods and packages developed by different research groups to build comprehensive analysis workflows.</span><span class="chinese" lang="zh-Hans">在 Bioconductor 里，空间（转录）组学数据可以用几种专门的数据类来存储和处理。各个研究团队的软件包只要采用同一套数据结构，分析结果就能接着交给下一个工具，用不同团队的方法串起一套完整的流程。</span></p>
+<p class="parallel"><span class="english" lang="en">Below, we describe the Bioconductor data classes used in this book.</span><span class="chinese" lang="zh-Hans">我们先来认识本书会用到的这些数据类。</span></p>
+</section><section class="level2" data-number="3.2" id="file-formats"><h2 class="anchored parallel" data-anchor-id="file-formats" data-number="3.2"><span class="english" lang="en">
+<span class="header-section-number">3.2</span> File formats</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.2</span> 文件格式</span></h2>
+<p class="parallel"><span class="english" lang="en">Spatial (transcript)omics assays and the data acquired through them are diverse. In addition, different vendors provide different file formats upon data distribution. Here, we give an overview of frequently encountered file formats and their handling in R.</span><span class="chinese" lang="zh-Hans">空间组学实验有多种做法，测得的数据各不相同。即便是同一类数据，不同厂商也可能用不同的文件格式交付。这里先看看常遇到哪些文件，以及拿到文件后怎样在 R 里处理。</span></p>
+<section class="level3" data-number="3.2.1" id="count-data"><h3 class="anchored parallel" data-anchor-id="count-data" data-number="3.2.1"><span class="english" lang="en">
+<span class="header-section-number">3.2.1</span> Count data</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.2.1</span> 计数数据</span></h3>
+<p class="parallel"><span class="english" lang="en">Data from sequencing-based assays typically include cell or spot barcodes and metadata, and a matrix where rows/columns correspond to features/observations. These are typically provided as a set of <em>.csv</em> and <em>.mtx</em> files, or compressed versions of these (e.g. <em>.gz</em>). For data from 10x Genomics, count data can be read into R using the <em><a href="https://bioconductor.org/packages/3.24/DropletUtils">DropletUtils</a></em> <code>read10xCounts()</code> function. Data from other providers can also be imported using provided R readers.</span><span class="chinese" lang="zh-Hans">拿到测序型实验的数据时，通常会看到两部分。一部分是细胞或捕获点的条形码和元数据，另一部分是计数矩阵。矩阵一行对应一个特征，一列对应一次观测。文件通常成组提供，常见的是 <em>.csv</em> 和 <em>.mtx</em>，也可能压缩成 <em>.gz</em>。如果数据来自 10x Genomics，可用 <em><a href="https://bioconductor.org/packages/3.24/DropletUtils">DropletUtils</a></em> 的 <code>read10xCounts()</code> 把计数读进 R，其他厂商的数据也可用各自提供的 R 读取工具。</span></p>
+<p class="parallel"><span class="english" lang="en">For large-scale datasets (say, 100,000s of cells or spots), <em>.h5</em> files allow for out-of-memory representation of count matrices, represented as <em><a href="https://bioconductor.org/packages/3.24/DelayedArray">DelayedArray</a></em> objects in R (see <em><a href="https://bioconductor.org/packages/3.24/HDF5Array">HDF5Array</a></em>).</span><span class="chinese" lang="zh-Hans">数据一旦达到几十万个细胞或捕获点，把整个计数矩阵读进内存就不太方便了。可以让矩阵留在 <em>.h5</em> 文件中，在 R 里用 <em><a href="https://bioconductor.org/packages/3.24/DelayedArray">DelayedArray</a></em> 对象访问它（参见 <em><a href="https://bioconductor.org/packages/3.24/HDF5Array">HDF5Array</a></em>）。</span></p>
+</section><section class="level3" data-number="3.2.2" id="parquet"><h3 class="anchored parallel" data-anchor-id="parquet" data-number="3.2.2"><span class="english" lang="en">
+<span class="header-section-number">3.2.2</span> <em>.parquet</em>
+</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.2.2</span> <em>.parquet</em></span></h3>
+<p class="parallel"><span class="english" lang="en">Tabular data (e.g. segmentation boundaries, molecule locations) may arrive in the form of <em>.parquet</em> files. These may be interfaced with using <em><a href="https://bioconductor.org/packages/3.24/arrow">arrow</a></em>. Notably, <code>arrow</code>’s <code>read_parquet()</code> functions allows for delayed <em><a href="https://CRAN.R-project.org/package=dplyr">dplyr</a></em> style operations, such as <code><a href="https://rdrr.io/r/stats/filter.html">filter()</a></code> and <code>select()</code>, allowing to query the data in a delayed fashion in order to, e.g., import only relevant parts into memory.</span><span class="chinese" lang="zh-Hans">有些数据生来就是表格，例如分割得到的边界和每个分子的位置。这类数据可能以 <em>.parquet</em> 文件交付，可用 <em><a href="https://bioconductor.org/packages/3.24/arrow">arrow</a></em> 处理。<code>arrow</code> 的 <code>read_parquet()</code> 可以读取文件。要做延迟查询，可以先用 <em><a href="https://CRAN.R-project.org/package=dplyr">dplyr</a></em> 风格的 <code><a href="https://rdrr.io/r/stats/filter.html">filter()</a></code> 和 <code>select()</code> 写好筛选条件，等需要结果时再把相关数据读进内存。</span></p>
+</section><section class="level3" data-number="3.2.3" id="zarr"><h3 class="anchored parallel" data-anchor-id="zarr" data-number="3.2.3"><span class="english" lang="en">
+<span class="header-section-number">3.2.3</span> <em>.zarr</em>
+</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.2.3</span> <em>.zarr</em></span></h3>
+<p class="parallel"><span class="english" lang="en"><em>.zarr</em> stores can be used to store N-dimensional arrays as a grid of “chunks”, enabling parallelizable accession. For (bio)imaging data, different image scales (or resolutions) can be stored as different layers of a “pyramid”, where the base/tip represents the full/lowest resolution. R interfaces to <em>.zarr</em> are provided through Bioconductor’s <em><a href="https://bioconductor.org/packages/3.24/Rarr">Rarr</a></em> package <span class="citation" data-cites="Smith2023-Rarr">(<a href="#ref-Smith2023-Rarr" role="doc-biblioref">Smith and Gruson 2023</a>)</span>, and <em><a href="https://github.com/keller-mark/pizzarr">pizzarr</a></em>.</span><span class="chinese" lang="zh-Hans"><em>.zarr</em> 把 N 维数组切成规则排列的小块，各块可并行读取。对生物成像来说，一张图还可以存成一座图像金字塔。底层保留完整分辨率，往上各层逐步降低分辨率，到顶层最低。在 R 里，Bioconductor 的 <em><a href="https://bioconductor.org/packages/3.24/Rarr">Rarr</a></em> 包 <span class="citation" data-cites="Smith2023-Rarr">(<a href="#ref-Smith2023-Rarr" role="doc-biblioref">Smith and Gruson 2023</a>)</span> 和 <em><a href="https://github.com/keller-mark/pizzarr">pizzarr</a></em> 都能访问 <em>.zarr</em>。</span></p>
+</section><section class="level3" data-number="3.2.4" id="alabaster"><h3 class="anchored parallel" data-anchor-id="alabaster" data-number="3.2.4"><span class="english" lang="en">
+<span class="header-section-number">3.2.4</span> <code>alabaster</code>
+</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.2.4</span> <code>alabaster</code></span></h3>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/alabaster.base">alabaster.base</a></em> <span class="citation" data-cites="Lun2023-alabaster">(<a href="#ref-Lun2023-alabaster" role="doc-biblioref">Lun 2023</a>)</span> aims to save Bioconductor data structures into <strong>programming language agnostic</strong> file artifacts, and load them back into memory. This is a more robust and portable alternative to serialization of such objects into <code>.rds</code> files. Each artifact is associated with metadata for further interpretation, which may be enriched with context-specific properties by downstream applications. Notable derivatives of the package include the following. (See next section for more details on these classes.)</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/alabaster.base">alabaster.base</a></em> <span class="citation" data-cites="Lun2023-alabaster">(<a href="#ref-Lun2023-alabaster" role="doc-biblioref">Lun 2023</a>)</span> 把 Bioconductor 数据对象存成<strong>与编程语言无关</strong>的文件，需要时再读回内存。相比直接把 R 对象序列化成 <code>.rds</code>，这套做法更稳健，也更便于把数据移到别的环境。每份文件都附有元数据，说明文件里存的是什么，后续应用还可按需要补充信息。下面是这个包的几个扩展，涉及的数据类会在下一节介绍。</span></p>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<em><a href="https://bioconductor.org/packages/3.24/alabaster.se">alabaster.se</a></em> for <code>SummarizedExperiment</code>s</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/alabaster.se">alabaster.se</a></em> 用于 <code>SummarizedExperiment</code> 对象</span></li>
+<li class="parallel"><span class="english" lang="en">
+<em><a href="https://bioconductor.org/packages/3.24/alabaster.sce">alabaster.sce</a></em> for <code>SingleCellExperiment</code>s</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/alabaster.sce">alabaster.sce</a></em> 用于 <code>SingleCellExperiment</code> 对象</span></li>
+<li class="parallel"><span class="english" lang="en">
+<em><a href="https://bioconductor.org/packages/3.24/alabaster.spatial">alabaster.spatial</a></em> for <code>SpatialExperiments</code>s</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/alabaster.spatial">alabaster.spatial</a></em> 用于 <code>SpatialExperiments</code> 对象</span></li>
+</ul></section></section><section class="level2" data-number="3.3" id="data-classes"><h2 class="anchored parallel" data-anchor-id="data-classes" data-number="3.3"><span class="english" lang="en">
+<span class="header-section-number">3.3</span> Data classes</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3</span> 数据类</span></h2>
+<p class="parallel"><span class="english" lang="en">In sequencing-based spatial transcriptomics data, measurements come in the form of a transcripts-by-spots count matrix, where each spot is additionally associated with spatial coordinates.</span><span class="chinese" lang="zh-Hans">先看测序型空间转录组数据。它通常是一张计数矩阵，行是转录本，列是捕获点。要把某一列的计数放回组织切片上，还需要该捕获点的空间坐标。</span></p>
+<p class="parallel"><span class="english" lang="en">By contrast, imaging-based technologies yield molecule-level data that are typically provided as long-format tables where each row corresponds to an observation, and columns contain information about transcript identity, spatial location, and experimental metadata (e.g. sample of origin). Upon segmentation of cell boundaries and subsequent transcript-to-cell mapping, these data can be reshaped into a transcripts-by-cells count matrix that is analogous to data from single-cell technologies.</span><span class="chinese" lang="zh-Hans">成像型平台记录的是一个个分子，交付的通常是一张长表。每行是一条分子观测记录，列里写着它是哪种转录本、位于何处，还可能注明来自哪个样本。分割出细胞边界后，把转录本分配给相应的细胞，数据就能整理成一张以转录本为行、细胞为列的计数矩阵，和单细胞实验得到的矩阵类似。</span></p>
+<p class="parallel"><span class="english" lang="en">For both types of data, observations are associated with additional metadata such as area size of spots or of segmented cells and, for the latter, centroid locations and polygonal boundaries from segmentation.</span><span class="chinese" lang="zh-Hans">两类数据还会记录观测单位的其他信息，例如捕获点或细胞的面积。如果观测单位是分割出来的细胞，还能记录细胞质心的位置，以及勾画细胞轮廓的多边形。</span></p>
+<section class="level3" data-number="3.3.1" id="bioconductor-based"><h3 class="anchored parallel" data-anchor-id="bioconductor-based" data-number="3.3.1"><span class="english" lang="en">
+<span class="header-section-number">3.3.1</span> Bioconductor-based</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.1</span> 基于 Bioconductor 的数据类</span></h3>
+<section class="level4" data-number="3.3.1.1" id="singlecellexperiment"><h4 class="anchored parallel" data-anchor-id="singlecellexperiment" data-number="3.3.1.1"><span class="english" lang="en">
+<span class="header-section-number">3.3.1.1</span> SingleCellExperiment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.1.1</span> SingleCellExperiment</span></h4>
+<p class="parallel"><span class="english" lang="en">Single-cell RNA-seq and analogous technologies quantify transcripts at single-cell resolution, yielding a transcripts-by-cells count matrix. In Bioconductor, the primary class for data from single-cell experiments is <em><a href="https://bioconductor.org/packages/3.24/SingleCellExperiment">SingleCellExperiment</a></em> <span class="citation" data-cites="Amezquita2020-OSCA">(<a href="#ref-Amezquita2020-OSCA" role="doc-biblioref">Amezquita et al. 2020</a>)</span> (SCE).</span><span class="chinese" lang="zh-Hans">单细胞 RNA 测序及类似技术逐个细胞定量转录本，得到一张转录本为行、细胞为列的计数矩阵。在 Bioconductor 里，这类数据通常放在 <em><a href="https://bioconductor.org/packages/3.24/SingleCellExperiment">SingleCellExperiment</a></em> <span class="citation" data-cites="Amezquita2020-OSCA">(<a href="#ref-Amezquita2020-OSCA" role="doc-biblioref">Amezquita et al. 2020</a>)</span> 对象中，下文简称 SCE。</span></p>
+<p class="parallel"><span class="english" lang="en">SCE extends the <em><a href="https://bioconductor.org/packages/3.24/SummarizedExperiment">SummarizedExperiment</a></em> (SE) class by a series of characteristics specific to single-cell data. For instance, <code>reducedDims</code> for low-dimensional embeddings of observations such as PCA, t-SNE, and UMAP; <code>row</code>- and <code>colPairs</code> for relationships between genes (e.g. gene-to-gene correlations) and cells (e.g. cell-to-cell distances), respectively; and, data on alternative features from the same cells, such as those obtained via multi-modal assays, are stored as <code>altExps</code> (for “alternative experiments”).</span><span class="chinese" lang="zh-Hans">SCE 继承自 <em><a href="https://bioconductor.org/packages/3.24/SummarizedExperiment">SummarizedExperiment</a></em>（SE），多出来的几部分各有用途。PCA、t-SNE 和 UMAP 等低维坐标放在 <code>reducedDims</code>。<code>row</code>- 和 <code>colPairs</code> 分别保存基因之间的关系（如基因间相关性）和细胞之间的关系（如细胞间距离）。如果对同一批细胞还测到了另一组特征，例如多模态实验中的蛋白质丰度，则可另存为 <code>altExps</code>，也就是「替代实验」。</span></p>
+</section><section class="level4" data-number="3.3.1.2" id="spatialexperiment"><h4 class="anchored parallel" data-anchor-id="spatialexperiment" data-number="3.3.1.2"><span class="english" lang="en">
+<span class="header-section-number">3.3.1.2</span> SpatialExperiment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.1.2</span> SpatialExperiment</span></h4>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/SpatialExperiment">SpatialExperiment</a></em> (SPE) <span class="citation" data-cites="Righelli2022-SpatialExperiment">(<a href="#ref-Righelli2022-SpatialExperiment" role="doc-biblioref">Righelli et al. 2022</a>)</span> is the core data class used in this book. This class allows us to store datasets at the spot or cell level, i.e. data from sequencing-based platforms at the spot level, or data from imaging-based platforms aggregated to the cell level.</span><span class="chinese" lang="zh-Hans">本书最常用的数据类是 <em><a href="https://bioconductor.org/packages/3.24/SpatialExperiment">SpatialExperiment</a></em>（SPE）<span class="citation" data-cites="Righelli2022-SpatialExperiment">(<a href="#ref-Righelli2022-SpatialExperiment" role="doc-biblioref">Righelli et al. 2022</a>)</span>。SPE 的一列可以对应一个捕获点，也可以对应一个细胞。比如，测序型平台的数据可以直接按捕获点存放，成像型平台的数据则可先汇总到细胞，再存入对象。</span></p>
+<p class="parallel"><span class="english" lang="en">SPE extends SCE with additional customizations to store spatial information, such as spatial coordinates and image files. A schematic of the <code>SpatialExperiment</code> object structure is shown in <a class="quarto-xref" href="#fig-spatialexperiment">Figure <span>3.1</span></a>. Briefly, a SPE object consists of (i) <code>assays</code> containing expression counts, (ii) <code>rowData</code> containing information on features, i.e. genes, (iii) <code>colData</code> containing information on spots or cells, including non-spatial and spatial metadata, (iv) <code>spatialCoords</code> containing spatial coordinates, and (v) <code>imgData</code> containing image data. For spot-based data, a single <code>assay</code> named <code>counts</code> is used.</span><span class="chinese" lang="zh-Hans">如果你已经熟悉 SCE，可以顺着<a class="quarto-xref" href="#fig-spatialexperiment">图 <span>3.1</span></a>来看 <code>SpatialExperiment</code> 多出了什么。<code>assays</code> 仍用来保存表达计数，<code>rowData</code> 记录基因等特征的信息，<code>colData</code> 记录每个捕获点或细胞的空间和非空间元数据。空间坐标和图像文件则各有放置的位置，分别是 <code>spatialCoords</code> 和 <code>imgData</code>。对捕获点层级的数据，通常只需一个 <code>assay</code>，名为 <code>counts</code>。</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-spatialexperiment">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-spatialexperiment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/SpatialExperiment.png" style="width:80.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-spatialexperiment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 3.1: Overview of the <code>SpatialExperiment</code> data class for storing and manipulating spatial transcriptomics datasets within the Bioconductor framework.
+</span><span class="chinese" lang="zh-Hans">图 3.1　<code>SpatialExperiment</code> 如何在 Bioconductor 中组织空间转录组数据。</span></figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="level4" data-number="3.3.1.3" id="spatialfeatureexperiment"><h4 class="anchored parallel" data-anchor-id="spatialfeatureexperiment" data-number="3.3.1.3"><span class="english" lang="en">
+<span class="header-section-number">3.3.1.3</span> SpatialFeatureExperiment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.1.3</span> SpatialFeatureExperiment</span></h4>
+<p class="parallel"><span class="english" lang="en">SPE has been extended through <em><a href="https://bioconductor.org/packages/3.24/SpatialFeatureExperiment">SpatialFeatureExperiment</a></em> (SFE) <span class="citation" data-cites="Moses2023-Voyager">(<a href="#ref-Moses2023-Voyager" role="doc-biblioref">Moses et al. 2023</a>)</span>, which can additionally accommodate observation- and feature-level graphs (e.g. of cell/spot neighborhoods) and geometries (e.g. segmentation and tissue boundaries, or histological regions annotated by a pathologist). Because these are represented as <em><a href="https://CRAN.R-project.org/package=sf">sf</a></em> (geometries) and <em><a href="https://CRAN.R-project.org/package=spdep">spdep</a></em> (graphs) objects <span class="citation" data-cites="Pebesma2018-sf Edzer2005-sp">(<a href="#ref-Pebesma2018-sf" role="doc-biblioref">Pebesma 2018</a>; <a href="#ref-Edzer2005-sp" role="doc-biblioref">Pebesma and Bivand 2005</a>)</span>, SFE directly gives access to a range of geometry operations (e.g. intersecting and buffering) and spatial dependency calculations (e.g. Moran’s I and Geary’s C).</span><span class="chinese" lang="zh-Hans">如果还想描述哪些细胞或捕获点相邻，或者想保存组织的轮廓，可以在 SPE 的基础上用 <em><a href="https://bioconductor.org/packages/3.24/SpatialFeatureExperiment">SpatialFeatureExperiment</a></em>（SFE）<span class="citation" data-cites="Moses2023-Voyager">(<a href="#ref-Moses2023-Voyager" role="doc-biblioref">Moses et al. 2023</a>)</span>。它能保存观测或特征之间的关系图，也能保存细胞分割边界、组织边界或病理医师标出的组织学区域。几何对象和关系图分别用 <em><a href="https://CRAN.R-project.org/package=sf">sf</a></em> 和 <em><a href="https://CRAN.R-project.org/package=spdep">spdep</a></em> 表示 <span class="citation" data-cites="Pebesma2018-sf Edzer2005-sp">(<a href="#ref-Pebesma2018-sf" role="doc-biblioref">Pebesma 2018</a>; <a href="#ref-Edzer2005-sp" role="doc-biblioref">Pebesma and Bivand 2005</a>)</span>，所以可以直接求几何交集、计算缓冲区，也能计算 Moran’s I、Geary’s C 等空间统计量。</span></p>
+</section><section class="level4" data-number="3.3.1.4" id="moleculeexperiment"><h4 class="anchored parallel" data-anchor-id="moleculeexperiment" data-number="3.3.1.4"><span class="english" lang="en">
+<span class="header-section-number">3.3.1.4</span> MoleculeExperiment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.1.4</span> MoleculeExperiment</span></h4>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/MoleculeExperiment">MoleculeExperiment</a></em> (ME) <span class="citation" data-cites="PetersCouto2023-MoleculeExperiment">(<a href="#ref-PetersCouto2023-MoleculeExperiment" role="doc-biblioref">Peters Couto et al. 2023</a>)</span> is an extension to SPE designed for imaging-based spatial transcriptomics data. For each sample, ME stores a list of <code>molecules</code> (e.g. transcript identities and coordinates), and <code>boundaries</code> (e.g. cell identities and polygon coordinates). The latter can, in principle, contain alternative segmentations that may stem from, e.g., cell membrane, body, or nucleus stainings. In this way, different count matrices may be obtained by allocating molecules to a given set of boundaries. Analyses at the aggregated cell level may, in turn, be carried out using an ME-derived SPE (the ME package provides a wrapper for this).</span><span class="chinese" lang="zh-Hans">对成像型空间转录组来说，有时还想回到原始的分子记录。这时可用在 SPE 基础上扩展的 <em><a href="https://bioconductor.org/packages/3.24/MoleculeExperiment">MoleculeExperiment</a></em>（ME）<span class="citation" data-cites="PetersCouto2023-MoleculeExperiment">(<a href="#ref-PetersCouto2023-MoleculeExperiment" role="doc-biblioref">Peters Couto et al. 2023</a>)</span>。它把每个样本的两类信息留在对象里，一类是 <code>molecules</code>，例如转录本标识和坐标，另一类是 <code>boundaries</code>，例如细胞标识和多边形坐标。一个样本可以有多套边界，例如分别根据细胞膜、胞体或细胞核染色做出的分割。选定一套边界，再把分子分配进去，就能得到对应的计数矩阵。要转到细胞层级做分析，ME 包也提供了把 ME 转成 SPE 的函数。</span></p>
+</section></section><section class="level3" data-number="3.3.2" id="non-bioconductor-based"><h3 class="anchored parallel" data-anchor-id="non-bioconductor-based" data-number="3.3.2"><span class="english" lang="en">
+<span class="header-section-number">3.3.2</span> Non-Bioconductor-based</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.2</span> 其他数据类与框架</span></h3>
+<p class="parallel"><span class="english" lang="en">There are several other frameworks outside Bioconductor that support spatially-aware analysis for both sequencing- and imaging-based platforms.</span><span class="chinese" lang="zh-Hans">如果你平时使用其他工具，也有不少框架能同时处理测序型和成像型数据，并在分析中利用空间关系。</span></p>
+<p class="parallel"><span class="english" lang="en">In particular, <a href="https://satijalab.org/seurat/">Seurat</a> <span class="citation" data-cites="Hao2023-Seurat">(<a href="#ref-Hao2023-Seurat" role="doc-biblioref">Hao et al. 2023</a>)</span> and <a href="https://scanpy.readthedocs.io/">Scanpy</a> <span class="citation" data-cites="Wolf2018-Scanpy">(<a href="#ref-Wolf2018-Scanpy" role="doc-biblioref">Wolf, Angerer, and Theis 2018</a>)</span> provide comprehensive single-cell analysis pipelines in R and Python, respectively, and incorporate features to visualize and analyze spatial omics datasets. Packages including <a href="https://giottosuite.com/">Giotto</a> <span class="citation" data-cites="Chen2025-Giotto-Suite Dries2021-Giotto">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>; <a href="#ref-Dries2021-Giotto" role="doc-biblioref">Dries et al. 2021</a>)</span> and <em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em> <span class="citation" data-cites="Manukyan2023-VoltRon">(<a href="#ref-Manukyan2023-VoltRon" role="doc-biblioref">Manukyan et al. 2023</a>)</span> (R), as well as <a href="http://squidpy.readthedocs.io/">Squidpy</a> <span class="citation" data-cites="Palla2022-Squidpy">(<a href="#ref-Palla2022-Squidpy" role="doc-biblioref">Palla et al. 2022</a>)</span> (Python) support all-in-one frameworks for analyzing spatial omics data and contain extensive sets of spatially-aware algorithms.</span><span class="chinese" lang="zh-Hans">常用的 <a href="https://satijalab.org/seurat/">Seurat</a> <span class="citation" data-cites="Hao2023-Seurat">(<a href="#ref-Hao2023-Seurat" role="doc-biblioref">Hao et al. 2023</a>)</span> 和 <a href="https://scanpy.readthedocs.io/">Scanpy</a> <span class="citation" data-cites="Wolf2018-Scanpy">(<a href="#ref-Wolf2018-Scanpy" role="doc-biblioref">Wolf, Angerer, and Theis 2018</a>)</span> 分别在 R 和 Python 中提供完整的单细胞分析流程，也能画图和分析空间组学数据。希望在一个框架内完成空间分析，还可使用 R 中的 <a href="https://giottosuite.com/">Giotto</a> <span class="citation" data-cites="Chen2025-Giotto-Suite Dries2021-Giotto">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>; <a href="#ref-Dries2021-Giotto" role="doc-biblioref">Dries et al. 2021</a>)</span>、<em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em> <span class="citation" data-cites="Manukyan2023-VoltRon">(<a href="#ref-Manukyan2023-VoltRon" role="doc-biblioref">Manukyan et al. 2023</a>)</span>，或 Python 中的 <a href="http://squidpy.readthedocs.io/">Squidpy</a> <span class="citation" data-cites="Palla2022-Squidpy">(<a href="#ref-Palla2022-Squidpy" role="doc-biblioref">Palla et al. 2022</a>)</span>。这些框架都提供了多种利用空间关系的算法。</span></p>
+<section class="level4" data-number="3.3.2.1" id="giotto"><h4 class="anchored parallel" data-anchor-id="giotto" data-number="3.3.2.1"><span class="english" lang="en">
+<span class="header-section-number">3.3.2.1</span> Giotto</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.2.1</span> Giotto</span></h4>
+<p class="parallel"><span class="english" lang="en"><a href="https://giottosuite.com/">Giotto</a> (or Giotto Suite) <span class="citation" data-cites="Chen2025-Giotto-Suite Dries2021-Giotto">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>; <a href="#ref-Dries2021-Giotto" role="doc-biblioref">Dries et al. 2021</a>)</span> provides tools to process, analyze and visualize spatial multi-omics data at multiple scales and resolutions. The package supports the analysis of an extensive set of sequencing- and imaging-based platforms with either transcriptomics and proteomics modalities such as Xenium, Visium HD, and CODEX (Akoya). <code>Giotto</code> provides utilities to manipulate spatial objects and images, detect spatial patterns and spatially-aware clusters, and support database-based backend data using <em><a href="https://github.com/drieslab/dbverse">dbverse</a></em> for scalability.</span><span class="chinese" lang="zh-Hans">如果同一项研究涉及不同平台、分辨率或空间尺度，可以用 <a href="https://giottosuite.com/">Giotto</a>（又称 Giotto Suite）<span class="citation" data-cites="Chen2025-Giotto-Suite Dries2021-Giotto">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>; <a href="#ref-Dries2021-Giotto" role="doc-biblioref">Dries et al. 2021</a>)</span> 做预处理、分析和可视化。它既支持测序型和成像型的转录组数据，也支持蛋白质组数据，适用的平台包括 Xenium、Visium HD 和 CODEX（Akoya）。<code>Giotto</code> 的工具可操作空间对象和图像，寻找空间模式，并把空间关系纳入聚类。数据规模更大时，还可通过 <em><a href="https://github.com/drieslab/dbverse">dbverse</a></em> 接入数据库后端。</span></p>
+</section><section class="level4" data-number="3.3.2.2" id="voltron"><h4 class="anchored parallel" data-anchor-id="voltron" data-number="3.3.2.2"><span class="english" lang="en">
+<span class="header-section-number">3.3.2.2</span> VoltRon</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.2.2</span> VoltRon</span></h4>
+<p class="parallel"><span class="english" lang="en">The <em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em> <span class="citation" data-cites="Manukyan2023-VoltRon">(<a href="#ref-Manukyan2023-VoltRon" role="doc-biblioref">Manukyan et al. 2023</a>)</span> package incorporates a framework that allows spatially-aware alignment between datasets with observations that span across regions of interest (ROIs) and image tiles in addition to cells, spots, and molecules. <code>Shiny</code> applications are provided to conduct both automated and manual spatial alignment across adjacent tissue sections where users can interactively manage images and choose landmark points for co-registration. <code>VoltRon</code> is also an end-to-end spatial omics analysis package, and support on-disk representations of spatially-resolved datasets using <em>.zarr</em> and <em>.h5</em> backed <em><a href="https://bioconductor.org/packages/3.24/DelayedArray">DelayedArray</a></em> objects.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em> <span class="citation" data-cites="Manukyan2023-VoltRon">(<a href="#ref-Manukyan2023-VoltRon" role="doc-biblioref">Manukyan et al. 2023</a>)</span> 可以按空间位置对齐多套数据。除了细胞、捕获点和分子，也能对齐感兴趣区域（ROI）和一块块图像瓦片。借助配套的 <code>Shiny</code> 应用，可以自动或手动配准相邻切片，也可以在界面中整理图像、为共配准选取地标点。<code>VoltRon</code> 还提供完整的空间组学分析流程，支持通过由 <em>.zarr</em> 或 <em>.h5</em> 文件支持的 <em><a href="https://bioconductor.org/packages/3.24/DelayedArray">DelayedArray</a></em> 对象来访问留在磁盘上的空间数据。</span></p>
+</section><section class="level4" data-number="3.3.2.3" id="spatialge"><h4 class="anchored parallel" data-anchor-id="spatialge" data-number="3.3.2.3"><span class="english" lang="en">
+<span class="header-section-number">3.3.2.3</span> spatialGE</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.2.3</span> spatialGE</span></h4>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/FridleyLab/spatialGE">spatialGE</a></em> <span class="citation" data-cites="Ospina2022-spatialGE">(<a href="#ref-Ospina2022-spatialGE" role="doc-biblioref">Ospina et al. 2022</a>)</span> relies on a custom class (<code>STlist</code>) to store data and results from multiple tissue sections. The framework includes methods for visualization, spatial autocorrelation, tissue domain/niche detection, spatial gene set enrichment, spatial gene expression gradients, spatially-aware differential gene expression, etc. <code>spatialGE</code> also provides a point-and-click <a href="https://spatialge.moffitt.org">web application</a> that allows for use without coding/scripting.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/FridleyLab/spatialGE">spatialGE</a></em> <span class="citation" data-cites="Ospina2022-spatialGE">(<a href="#ref-Ospina2022-spatialGE" role="doc-biblioref">Ospina et al. 2022</a>)</span> 用自定义的 <code>STlist</code> 对象集中保存多张组织切片的数据和分析结果。可以用它画图、计算空间自相关、识别组织域或生态位，也可以做空间基因集富集、估计表达梯度，或分析考虑空间位置的差异基因表达。想用图形界面操作，<code>spatialGE</code> 也有可直接点击使用的<a href="https://spatialge.moffitt.org">网页应用</a>。</span></p>
+</section><section class="level4" data-number="3.3.2.4" id="spatialdata"><h4 class="anchored parallel" data-anchor-id="spatialdata" data-number="3.3.2.4"><span class="english" lang="en">
+<span class="header-section-number">3.3.2.4</span> SpatialData</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.3.2.4</span> SpatialData</span></h4>
+<p class="parallel"><span class="english" lang="en">The <a href="https://spatialdata.scverse.org/">SpatialData</a> <span class="citation" data-cites="Marconato2025-SpatialData">(<a href="#ref-Marconato2025-SpatialData" role="doc-biblioref">Marconato et al. 2025</a>)</span> framework (<a class="quarto-xref" href="#fig-spatialdata">Figure <span>3.2</span></a>) offers a suite of modules for loading, handling, as well as (static and interactive) visualization of diverse spatial omics data (spanning imaging- and sequencing-based data and different modalities).</span><span class="chinese" lang="zh-Hans"><a href="https://spatialdata.scverse.org/">SpatialData</a> <span class="citation" data-cites="Marconato2025-SpatialData">(<a href="#ref-Marconato2025-SpatialData" role="doc-biblioref">Marconato et al. 2025</a>)</span> 是一套用来读入、整理和查看多种空间组学数据的工具（见<a class="quarto-xref" href="#fig-spatialdata">图 <span>3.2</span></a>）。测序、成像或多模态数据都能放进这一框架，既可以画静态图，也可以交互浏览。</span></p>
+<p class="parallel"><span class="english" lang="en">The container relies on 5 types of elements (images, labels, shapes, points, and tables), which are represented on-disk using standardized, OME-NGFF compliant file formats (<em>.zarr</em> for images, labels, and tables; <em>.parquet</em> for shapes and polygons), enabling unified and memory-efficient data representation and handling.</span><span class="chinese" lang="zh-Hans">SpatialData 把数据分为五类元素。图像、标签、形状、点和表格在磁盘上采用符合 OME-NGFF 的文件格式，其中图像、标签和表格使用 <em>.zarr</em>，形状和多边形使用 <em>.parquet</em>。这样，不同来源的数据可以按同一套规则读写，也能节省内存。</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-spatialdata">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-spatialdata-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/SpatialData.png" style="width:70.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-spatialdata-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 3.2: Overview of the scverse/Python <code>SpatialData</code> framework.
+</span><span class="chinese" lang="zh-Hans">图 3.2　scverse/Python <code>SpatialData</code> 框架概览。</span></figcaption></figure>
+</div>
+</div>
+</div>
+</section></section></section><section class="level2" data-number="3.4" id="commercial-solutions"><h2 class="anchored parallel" data-anchor-id="commercial-solutions" data-number="3.4"><span class="english" lang="en">
+<span class="header-section-number">3.4</span> Commercial solutions</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.4</span> 商业解决方案</span></h2>
+<ul>
+<li><p class="parallel"><span class="english" lang="en">Bruker’s <a href="https://nanostring.com/products/atomx-spatial-informatics-platform/atomx-sip-overview/">AtoMx</a> is a cloud-based platform for both interactive visualization and GUI-based analysis. AtoMx can execute pipelines built from both custom and pre-configured modules, and incorporates Bruker’s multi-modal segmentation algorithm. The platform is integrated with CosMx SMI instruments, so data is available through AtoMx upon acquisition.</span><span class="chinese" lang="zh-Hans">Bruker 的 <a href="https://nanostring.com/products/atomx-spatial-informatics-platform/atomx-sip-overview/">AtoMx</a> 是云平台，可以在图形界面中交互查看和分析数据。分析流程既可用预设模块搭建，也可接入自定义模块，其中包括 Bruker 的多模态分割算法。仪器生成 CosMx SMI 数据后，就可以在 AtoMx 中访问。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">10x Genomics’s <a href="https://www.10xgenomics.com/support/software/loupe-browser/latest">Loupe Browser</a> is a visualization software application for Visium, Visium HD, and other single-cell and multiome data by 10x Genomics. The complementary <em><a href="https://github.com/10XGenomics/loupeR">loupeR</a></em> package allows for coercion of <code>Seurat</code> objects (and, in turn, Bioconductor’s <em><a href="https://bioconductor.org/packages/3.24/SummarizedExperiment">SummarizedExperiment</a></em> derived classes) into Loupe Browser-compliant files. Histopathological annotation of CytAssist images is also supported.</span><span class="chinese" lang="zh-Hans">10x Genomics 的 <a href="https://www.10xgenomics.com/support/software/loupe-browser/latest">Loupe Browser</a> 可用来查看 Visium、Visium HD 及该公司的其他单细胞和多组学数据。若数据已经整理成 <code>Seurat</code> 对象，配套的 <em><a href="https://github.com/10XGenomics/loupeR">loupeR</a></em> 包可将其转换成 Loupe Browser 能读的文件。Bioconductor 的 <em><a href="https://bioconductor.org/packages/3.24/SummarizedExperiment">SummarizedExperiment</a></em> 派生类也可经过转换使用。CytAssist 图像还可在软件里做组织病理学标注。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">10x Genomics’s <a href="https://www.10xgenomics.com/support/software/xenium-explorer/latest">Xenium Explorer</a> is a desktop application (for Mac and Windows) that enables interactive visualization; can incorporate third-party results (e.g. cell metadata, other segmentations); annotating and exporting regions of interest; and, registering post-Xenium images. The application is limited to data generated by the Xenium Analyzer instrument.</span><span class="chinese" lang="zh-Hans">10x Genomics 的 <a href="https://www.10xgenomics.com/support/software/xenium-explorer/latest">Xenium Explorer</a> 是一款面向 Mac 和 Windows 的桌面应用。它能交互查看 Xenium Analyzer 的数据，读入外部细胞元数据或分割结果，标注和导出感兴趣区域，也能配准 Xenium 实验结束后采集的图像。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">Vizgen’s <a href="https://vizgen.com/vizualizer-software/">Visualizer</a> software is included with the MERSCOPE instrument purchase. It allows for interactive visualization of segmentation boundaries, transcripts, and proteins; can incorporate external analysis results (e.g. clustering, dimensionality reduction); and, supports annotating and exporting regions of interest for downstream analysis.</span><span class="chinese" lang="zh-Hans">Vizgen 的 <a href="https://vizgen.com/vizualizer-software/">Visualizer</a> 随 MERSCOPE 仪器提供。可以在其中交互查看分割边界、转录本和蛋白质，也可以把外部做好的聚类、降维等结果加进来。需要进一步分析某个区域时，可以先在界面上标出并导出它。</span></p></li>
+</ul></section><section class="level2 page-columns page-full" data-number="3.5" id="interactive-visualization"><h2 class="anchored parallel" data-anchor-id="interactive-visualization" data-number="3.5"><span class="english" lang="en">
+<span class="header-section-number">3.5</span> Interactive visualization</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.5</span> 交互式可视化</span></h2>
+<ul>
+<li><p class="parallel"><span class="english" lang="en"><em>napari</em> <span class="citation" data-cites="Sofroniew2025-napari">(<a href="#ref-Sofroniew2025-napari" role="doc-biblioref">Sofroniew et al. 2025</a>)</span> is a fast, interactive, multi-dimensional image viewer for Python, which is designed for browsing, annotating, and analyzing large multi-dimensional images. It is built on top of Qt (for the GUI), vispy (for performant GPU-based rendering), and the scientific Python stack (numpy, scipy). </span><span class="chinese" lang="zh-Hans">如果要浏览、标注或分析大型多维图像，可以在 Python 里用 <em>napari</em> <span class="citation" data-cites="Sofroniew2025-napari">(<a href="#ref-Sofroniew2025-napari" role="doc-biblioref">Sofroniew et al. 2025</a>)</span>。它使用 Qt 构建界面，借助 vispy 和 GPU 快速渲染，也可配合 NumPy、SciPy 等 Python 科学计算库使用。</span></p></li>
+<li>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/iSEE">iSEE</a></em> <span class="citation" data-cites="Albrecht2018-iSEE">(<a href="#ref-Albrecht2018-iSEE" role="doc-biblioref">Rue-Albrecht et al. 2018</a>)</span>, for “Interactive <code>SummarizedExperiment</code> (SE) Explorer”, is not (yet) designed for spatial data, but provides a Shiny-based interface to visualize SE and SE-derived objects, which includes <code>SingleCellExperiment</code> and <code>Spatial(Feature)Experiment</code>s. <code>iSEE</code> pays special attention to single-cell data with visualization of dimensionality reduction results, so that spatial coordinates could be stored as a <code>reducedDim</code> entry to render spatial plots. There is support for:</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/iSEE">iSEE</a></em> <span class="citation" data-cites="Albrecht2018-iSEE">(<a href="#ref-Albrecht2018-iSEE" role="doc-biblioref">Rue-Albrecht et al. 2018</a>)</span> 的全称是 Interactive <code>SummarizedExperiment</code>（SE）Explorer。这个工具用 Shiny 把 SE 及其派生类做成交互图，包括 <code>SingleCellExperiment</code> 和 <code>Spatial(Feature)Experiment</code>。它目前没有为带空间信息的数据专门设计界面，但 <code>iSEE</code> 尤其擅长展示单细胞数据的降维结果。把空间坐标存成一个 <code>reducedDim</code> 条目，就可以把它们画成空间图。它还可以做下面几件事。</span></p>
+<ul>
+<li class="parallel"><span class="english" lang="en">interactive or programmatic initialization</span><span class="chinese" lang="zh-Hans">从图形界面启动，也可以用代码初始化</span></li>
+<li class="parallel"><span class="english" lang="en">transmission of selections between panels</span><span class="chinese" lang="zh-Hans">把在一个面板选中的观测传给其他面板</span></li>
+<li class="parallel"><span class="english" lang="en">code tracking and preservation of app state</span><span class="chinese" lang="zh-Hans">追踪操作用到的代码，并保存应用状态</span></li>
+<li class="parallel"><span class="english" lang="en">extensibility to custom panel types</span><span class="chinese" lang="zh-Hans">按需要添加自己的面板类型</span></li>
+<li class="parallel"><span class="english" lang="en">deployment using Shiny Server</span><span class="chinese" lang="zh-Hans">把应用部署到 Shiny Server</span></li>
+</ul>
+</li>
+</ul><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">For CosMx data, see also Bruker’s <a href="https://nanostring-biostats.github.io/CosMx-Analysis-Scratch-Space/#category=napari">CosMx Analysis Scratch Space</a> for tutorials on working with the <code>napari-cosmx</code> plugin.</span><span class="chinese" lang="zh-Hans">如果正在处理 CosMx 数据，也可以参阅 Bruker 的 <a href="https://nanostring-biostats.github.io/CosMx-Analysis-Scratch-Space/#category=napari">CosMx Analysis Scratch Space</a>，其中有 <code>napari-cosmx</code> 插件的使用教程。</span></span></div></section><section class="level2" data-number="3.6" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="3.6"><span class="english" lang="en">
+<span class="header-section-number">3.6</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">3.6</span> 附录</span></h2>
+<section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Amezquita2020-OSCA" role="listitem">
+Amezquita, Robert A., Aaron T. L. Lun, Etienne Becht, Vince J. Carey, Lindsay N. Carpp, Ludwig Geistlinger, Federico Marini, et al. 2020. <span>“Orchestrating Single-Cell Analysis with Bioconductor.”</span> <em>Nature Methods</em> 17: 137–45. <a href="https://doi.org/10.1038/s41592-019-0654-x">https://doi.org/10.1038/s41592-019-0654-x</a>.
+</div>
+<div class="csl-entry" id="ref-Chen2025-Giotto-Suite" role="listitem">
+Chen, Jiaji G, Joselyn C Chávez-Fuentes, Matthew O’Brien, Junxiang Xu, Edward C Ruiz, Wen Wang, Iqra Amin, et al. 2025. <span>“Giotto Suite: A Multiscale and Technology-Agnostic Spatial Multiomics Analysis Ecosystem.”</span> <em>Nature Methods</em>, 1–13. <a href="https://doi.org/10.1038/s41592-025-02817-w">https://doi.org/10.1038/s41592-025-02817-w</a>.
+</div>
+<div class="csl-entry" id="ref-Dries2021-Giotto" role="listitem">
+Dries, Ruben, Qian Zhu, Rui Dong, Chee-Huat Linus Eng, Huipeng Li, Kan Liu, Yuntian Fu, et al. 2021. <span>“Giotto: A Toolbox for Integrative Analysis and Visualization of Spatial Expression Data.”</span> <em>Genome Biology</em> 22 (78). <a href="https://doi.org/10.1186/s13059-021-02286-2">https://doi.org/10.1186/s13059-021-02286-2</a>.
+</div>
+<div class="csl-entry" id="ref-Hao2023-Seurat" role="listitem">
+Hao, Yuhan, Tim Stuart, Madeline H Kowalski, Saket Choudhary, Paul Hoffman, Austin Hartman, Avi Srivastava, et al. 2023. <span>“Dictionary Learning for Integrative, Multimodal and Scalable Single-Cell Analysis.”</span> <em>Nature Biotechnology</em>. <a href="https://doi.org/10.1038/s41587-023-01767-y">https://doi.org/10.1038/s41587-023-01767-y</a>.
+</div>
+<div class="csl-entry" id="ref-Lun2023-alabaster" role="listitem">
+Lun, Aaron. 2023. <span>“Alabaster.base: Save Bioconductor Objects to File.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.alabaster.base">https://doi.org/10.18129/B9.bioc.alabaster.base</a>.
+</div>
+<div class="csl-entry" id="ref-Manukyan2023-VoltRon" role="listitem">
+Manukyan, Artür, Ella Bahry, Emanuel Wyler, Erik Becher, Anna Pascual-Reguant, Izabela Plumbom, Hasan Onur Dikmen, et al. 2023. <span>“VoltRon: A Spatial Omics Analysis Platform for Multi-Resolution and Multi-Omics Integration Using Image Registration.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2023.12.15.571667">https://doi.org/10.1101/2023.12.15.571667</a>.
+</div>
+<div class="csl-entry" id="ref-Marconato2025-SpatialData" role="listitem">
+Marconato, Luca, Giovanni Palla, Kevin A. Yamauchi, Isaac Virshup, Elyas Heidari, Tim Treis, Wouter-Michiel Vierdag, et al. 2025. <span>“SpatialData: An Open and Universal Data Framework for Spatial Omics.”</span> <em>Nature Methods</em> 22: 58–62. <a href="https://doi.org/10.1038/s41592-024-02212-x">https://doi.org/10.1038/s41592-024-02212-x</a>.
+</div>
+<div class="csl-entry" id="ref-Moses2023-Voyager" role="listitem">
+Moses, Lambda, Pétur Helgi Einarsson, Kayla Jackson, Laura Luebbert, A. Sina Booeshaghi, Sindri Antonsson, Nicolas Bray, Páll Melsted, and Lior Pachter. 2023. <span>“Voyager: Exploratory Single-Cell Genomics Data Analysis with Geospatial Statistics.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2023.07.20.549945">https://doi.org/10.1101/2023.07.20.549945</a>.
+</div>
+<div class="csl-entry" id="ref-Ospina2022-spatialGE" role="listitem">
+Ospina, Oscar E, Christopher M Wilson, Alex C Soupir, Anders Berglund, Inna Smalley, Kenneth Y Tsai, and Brooke L Fridley. 2022. <span>“<span class="nocase">spatialGE</span>: Quantification and Visualization of the Tumor Microenvironment Heterogeneity Using Spatial Transcriptomics.”</span> <em>Bioinformatics</em> 38 (9): 2645–47. <a href="https://doi.org/10.1093/bioinformatics/btac145">https://doi.org/10.1093/bioinformatics/btac145</a>.
+</div>
+<div class="csl-entry" id="ref-Palla2022-Squidpy" role="listitem">
+Palla, Giovanni, Hannah Spitzer, Michal Klein, David Fischer, Anna Christina Schaar, Louis Benedikt Kuemmerle, Sergei Rybakov, et al. 2022. <span>“Squidpy: A Scalable Framework for Spatial Omics Analysis.”</span> <em>Nature Methods</em> 19: 171–78. <a href="https://doi.org/10.1038/s41592-021-01358-2">https://doi.org/10.1038/s41592-021-01358-2</a>.
+</div>
+<div class="csl-entry" id="ref-Pebesma2018-sf" role="listitem">
+Pebesma, Edzer. 2018. <span>“Simple Features for <span>R</span>: Standardized Support for Spatial Vector Data.”</span> <em>The R Journal</em> 10 (1): 439–46. <a href="https://doi.org/10.32614/rj-2018-009">https://doi.org/10.32614/rj-2018-009</a>.
+</div>
+<div class="csl-entry" id="ref-Edzer2005-sp" role="listitem">
+Pebesma, Edzer, and Roger S Bivand. 2005. <span>“Classes and Methods for Spatial Data: The Sp Package.”</span> <em>The Newsletter of the R Project</em> 5 (2).
+</div>
+<div class="csl-entry" id="ref-PetersCouto2023-MoleculeExperiment" role="listitem">
+Peters Couto, Bárbara Zita, Nicholas Robertson, Ellis Patrick, and Shila Ghazanfar. 2023. <span>“MoleculeExperiment Enables Consistent Infrastructure for Molecule-Resolved Spatial Omics Data in Bioconductor.”</span> <em>Bioinformatics</em> 39 (btad550, 9). <a href="https://doi.org/10.1093/bioinformatics/btad550">https://doi.org/10.1093/bioinformatics/btad550</a>.
+</div>
+<div class="csl-entry" id="ref-Righelli2022-SpatialExperiment" role="listitem">
+Righelli, Dario, Lukas M Weber, Helena L Crowell, Brenda Pardo, Leonardo Collado-Torres, Shila Ghazanfar, Aaron T L Lun, Stephanie C Hicks, and Davide Risso. 2022. <span>“SpatialExperiment: Infrastructure for Spatially-Resolved Transcriptomics Data in r Using Bioconductor.”</span> <em>Bioinformatics</em> 38: 3128–31. <a href="https://doi.org/10.1093/bioinformatics/btac299">https://doi.org/10.1093/bioinformatics/btac299</a>.
+</div>
+<div class="csl-entry" id="ref-Albrecht2018-iSEE" role="listitem">
+Rue-Albrecht, Kevin, Federico Marini, Charlotte Soneson, and Aaron T. L. Lun. 2018. <span>“iSEE: Interactive SummarizedExperiment Explorer.”</span> <em>F1000Research</em> 7 (741). <a href="https://doi.org/10.12688/f1000research.14966.1">https://doi.org/10.12688/f1000research.14966.1</a>.
+</div>
+<div class="csl-entry" id="ref-Smith2023-Rarr" role="listitem">
+Smith, Mike, and Hugo Gruson. 2023. <span>“Rarr: Read Zarr Files in r.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.Rarr">https://doi.org/10.18129/B9.bioc.Rarr</a>.
+</div>
+<div class="csl-entry" id="ref-Sofroniew2025-napari" role="listitem">
+Sofroniew, Nicholas, Talley Lambert, Grzegorz Bokota, Juan Nunez-Iglesias, Peter Sobolewski, Andrew Sweet, Lorenzo Gaifas, et al. 2025. <span>“Napari: A Multi-Dimensional Image Viewer for Python.”</span> <em>Zenodo</em>. <a href="https://doi.org/10.5281/zenodo.16883660">https://doi.org/10.5281/zenodo.16883660</a>.
+</div>
+<div class="csl-entry" id="ref-Wolf2018-Scanpy" role="listitem">
+Wolf, F. Alexander, Philipp Angerer, and Fabian J. Theis. 2018. <span>“SCANPY: Large-Scale Single-Cell Gene Expression Data Analysis.”</span> <em>Genome Biology</em> 19 (15). <a href="https://doi.org/10.1186/s13059-017-1382-0">https://doi.org/10.1186/s13059-017-1382-0</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="空间组学" class="pagination-link" href="bkg-spatial-omics.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="软件包生态" class="pagination-link" href="bkg-ecosystem.html">
+<span class="nav-page-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

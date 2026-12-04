@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 7 章 与 Python 互通 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="seq-introduction.html" rel="next"/>
+<link href="bkg-example-datasets.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/bkg-python-interoperability.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked slimcontent quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="bkg-introduction.html">背景</a></li><li class="breadcrumb-item"><a href="bkg-python-interoperability.html"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">7.1</span> 为什么要在 R 和 Python 之间切换</a></li>
+<li><a class="nav-link" data-scroll-target="#dependencies" href="#dependencies" id="toc-dependencies"><span class="header-section-number">7.2</span> 依赖包</a></li>
+<li>
+<a class="nav-link" data-scroll-target="#python-environment-and-reticulate" href="#python-environment-and-reticulate" id="toc-python-environment-and-reticulate"><span class="header-section-number">7.3</span> Python 环境与 reticulate</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#set-up-virtual-environment" href="#set-up-virtual-environment" id="toc-set-up-virtual-environment"><span class="header-section-number">7.3.1</span> 创建虚拟环境</a></li>
+<li><a class="nav-link" data-scroll-target="#using-conda" href="#using-conda" id="toc-using-conda"><span class="header-section-number">7.3.2</span> 使用 Conda</a></li>
+<li><a class="nav-link" data-scroll-target="#using-basilisk" href="#using-basilisk" id="toc-using-basilisk"><span class="header-section-number">7.3.3</span> 使用 <code>basilisk</code></a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#interfacing-between-languages" href="#interfacing-between-languages" id="toc-interfacing-between-languages"><span class="header-section-number">7.4</span> 在 R 与 Python 之间传递数据</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#singlecellexperiment" href="#singlecellexperiment" id="toc-singlecellexperiment"><span class="header-section-number">7.4.1</span> SingleCellExperiment</a></li>
+<li><a class="nav-link" data-scroll-target="#spatialexperiment" href="#spatialexperiment" id="toc-spatialexperiment"><span class="header-section-number">7.4.2</span> SpatialExperiment</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">7.5</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="bkg-introduction.html">背景</a></li><li class="breadcrumb-item"><a href="bkg-python-interoperability.html"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-bkg-python-interoperability"><span class="chapter-number">7</span>  <span class="chapter-title">Python interoperability</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">7</span> 章　<span class="chapter-title">与 Python 互通</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2 page-columns page-full" data-number="7.1" id="introduction"><h2 class="anchored parallel" data-anchor-id="introduction" data-number="7.1"><span class="english" lang="en">
+<span class="header-section-number">7.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.1</span> 为什么要在 R 和 Python 之间切换</span></h2>
+<p class="parallel"><span class="english" lang="en">Methods discussed in this book are usually available as either R or Python packages. Ideally, users should be able to leverage the full range of available tools for their analyses. Methods should be selected based on scientific merit (ideally demonstrated by neutral benchmarks), and independent of having been implemented in a given programming language (R or Python) or framework (e.g. Bioconductor or <code>Seurat</code>).</span><span class="chinese" lang="zh-Hans">本书里的方法通常以 R 包或 Python 包提供。分析时工具越全，越容易挑到适合问题的办法。选择依据应是方法本身在科学上是否可靠，最好有独立的基准评测支持。它用 R 还是 Python 写成、属于 Bioconductor 还是 <code>Seurat</code> 等框架，都可以放在后面考虑。</span></p>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en"> For single-cell and spatial omics data analysis, being able to leverage different ecosystems is especially powerful. On the one hand, Python offers superb infrastructure for image analysis and machine learning-based approaches. On the other hand, the R programming language has been historically dedicated to statistical computing; as a result, many modern R methods for spatial omics data build on a solid foundation of tools for spatial statistics and statistical modeling in general.</span><span class="chinese" lang="zh-Hans">做单细胞和空间组学分析，两边的工具经常能互相补足。Python 有成熟的图像分析和机器学习工具。R 长期用于统计计算，很多新出现的空间组学方法可以直接利用多年积累的空间统计和建模工具。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">R’s application to statistical analysis of spatial data dates back decades, primarily in epidemiological and geospatial research. As a result, various tools for spatial analyses have been established. For example, <em><a href="https://CRAN.R-project.org/package=sp">sp</a></em> provides a “coherent set of classes and methods for […] points, lines, polygons, and grids”; <em><a href="https://CRAN.R-project.org/package=spatstat">spatstat</a></em> and, more recently, <em><a href="https://CRAN.R-project.org/package=sf">sf</a></em> provide tools for spatial point pattern and vector data, respectively.</span><span class="chinese" lang="zh-Hans">R 用于空间数据统计已有几十年，早期主要见于流行病学和地理空间研究，后来积累了多种空间分析工具。例如，<em><a href="https://CRAN.R-project.org/package=sp">sp</a></em> 提供一套统一的类和方法，处理点、线、多边形和栅格等数据。<em><a href="https://CRAN.R-project.org/package=spatstat">spatstat</a></em> 提供空间点格局分析工具，后来推出的 <em><a href="https://CRAN.R-project.org/package=sf">sf</a></em> 则用于矢量数据。</span></span></div></div>
+<p class="parallel"><span class="english" lang="en">Different data structures, although standardized within a given framework, make switching between languages and tools somewhat cumbersome. In the realm of single-cell and spatial omics, all Bioconductor tools are built around <em><a href="https://bioconductor.org/packages/3.24/SummarizedExperiment">SummarizedExperiment</a></em>-derived classes, while <a href="https://satijalab.org/seurat/">Seurat</a> <span class="citation" data-cites="Hao2023-Seurat">(<a href="#ref-Hao2023-Seurat" role="doc-biblioref">Hao et al. 2023</a>)</span>, <a href="https://giottosuite.com/">Giotto</a> <span class="citation" data-cites="Chen2025-Giotto-Suite">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>)</span>, and <em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em> each rely on their own object definitions. In Python, <a href="https://scanpy.readthedocs.io/">Scanpy</a> <span class="citation" data-cites="Wolf2018-Scanpy">(<a href="#ref-Wolf2018-Scanpy" role="doc-biblioref">Wolf, Angerer, and Theis 2018</a>)</span> and <a href="http://squidpy.readthedocs.io/">Squidpy</a> <span class="citation" data-cites="Palla2022-Squidpy">(<a href="#ref-Palla2022-Squidpy" role="doc-biblioref">Palla et al. 2022</a>)</span> use <a href="https://anndata.readthedocs.io/">AnnData</a>. Attempts to alleviate the problem are being made – e.g. <em><a href="https://bioconductor.org/packages/3.24/zellkonverter">zellkonverter</a></em>, <a href="https://github.com/scverse/anndataR">anndataR</a> <span class="citation" data-cites="Deconinck2025-anndataR">(<a href="#ref-Deconinck2025-anndataR" role="doc-biblioref">Deconinck et al. 2025</a>)</span>, and functions from <code>Seurat</code> allow for conversion between Python’s <code>AnnData</code> and R/Bioconductor’s <em><a href="https://bioconductor.org/packages/3.24/SingleCellExperiment">SingleCellExperiment</a></em> or <em><a href="https://bioconductor.org/packages/3.24/SpatialExperiment">SpatialExperiment</a></em>.</span><span class="chinese" lang="zh-Hans">真正切换工具时，常卡在数据结构上。框架内部一般有统一标准，换一个框架，数据却要另做转换。Bioconductor 的单细胞和空间工具都围绕 <em><a href="https://bioconductor.org/packages/3.24/SummarizedExperiment">SummarizedExperiment</a></em> 的派生类构建，<a href="https://satijalab.org/seurat/">Seurat</a> <span class="citation" data-cites="Hao2023-Seurat">(<a href="#ref-Hao2023-Seurat" role="doc-biblioref">Hao et al. 2023</a>)</span>、<a href="https://giottosuite.com/">Giotto</a> <span class="citation" data-cites="Chen2025-Giotto-Suite">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>)</span> 和 <em><a href="https://github.com/BIMSBbioinfo/VoltRon">VoltRon</a></em> 则各有自己的对象。Python 里的 <a href="https://scanpy.readthedocs.io/">Scanpy</a> <span class="citation" data-cites="Wolf2018-Scanpy">(<a href="#ref-Wolf2018-Scanpy" role="doc-biblioref">Wolf, Angerer, and Theis 2018</a>)</span> 和 <a href="http://squidpy.readthedocs.io/">Squidpy</a> <span class="citation" data-cites="Palla2022-Squidpy">(<a href="#ref-Palla2022-Squidpy" role="doc-biblioref">Palla et al. 2022</a>)</span> 都用 <a href="https://anndata.readthedocs.io/">AnnData</a>。现在已有工具减轻这个负担。例如，<em><a href="https://bioconductor.org/packages/3.24/zellkonverter">zellkonverter</a></em>、<a href="https://github.com/scverse/anndataR">anndataR</a> <span class="citation" data-cites="Deconinck2025-anndataR">(<a href="#ref-Deconinck2025-anndataR" role="doc-biblioref">Deconinck et al. 2025</a>)</span> 和 <code>Seurat</code> 的相关函数，可以在 Python 的 <code>AnnData</code> 和 Bioconductor 的 <em><a href="https://bioconductor.org/packages/3.24/SingleCellExperiment">SingleCellExperiment</a></em> 或 <em><a href="https://bioconductor.org/packages/3.24/SpatialExperiment">SpatialExperiment</a></em> 之间转换。</span></p>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en"> On a higher level, tools that enable interoperability between programming languages have become available. For example, <a href="https://rstudio.github.io/reticulate/">reticulate</a> provides an R interface to Python, including support to translate between objects from both languages; <em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> facilitates Python environment management within the Bioconductor ecosystem, and can also be interfaced with <code>reticulate</code>; and Quarto can generate dynamic reports from code in different languages.</span><span class="chinese" lang="zh-Hans">还有些工具能直接把两种语言接起来。<a href="https://rstudio.github.io/reticulate/">reticulate</a> 给 R 提供了通向 Python 的接口，也能在两种语言的对象之间做转换。<em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> 负责在 Bioconductor 里管理 Python 环境，可以与 <code>reticulate</code> 配合。Quarto 则能把多种语言的代码放进同一份动态报告。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en"><a href="https://quarto.org/">Quarto</a> is the successor to <a href="https://rmarkdown.rstudio.com/">R Markdown</a> (by Posit, formerly known as RStudio). Similar to <em>.Rmd</em> files, <em>.qmd</em> files can include scientific content (e.g. cross-referencing, LaTeX-based equations), and can be published in multiple output formats (HTML, PDF, etc.). This book is built using Quarto.</span><span class="chinese" lang="zh-Hans"><a href="https://quarto.org/">Quarto</a> 是 <a href="https://rmarkdown.rstudio.com/">R Markdown</a> 的后继工具，由 Posit（原名 RStudio）开发。与 <em>.Rmd</em> 一样，<em>.qmd</em> 文件也能编写包含交叉引用、LaTeX 公式等内容的科学文档，并发布为 HTML、PDF 等格式。本书就是用 Quarto 构建的。</span></span></div></div>
+<p class="parallel"><span class="english" lang="en">In this chapter, we demonstrate examples showing how to set up Python environments and interact with <code>anndata</code> objects in R, using either a virtual or Conda environment, together with <a href="https://rstudio.github.io/reticulate/">reticulate</a> or <em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> and <em><a href="https://bioconductor.org/packages/3.24/anndataR">anndataR</a></em>.</span><span class="chinese" lang="zh-Hans">本章带你在 R 中配置 Python 并使用 <code>anndata</code> 对象。你可以选虚拟环境，也可以选 Conda 环境，再用 <a href="https://rstudio.github.io/reticulate/">reticulate</a>，或用 <em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> 配合 <em><a href="https://bioconductor.org/packages/3.24/anndataR">anndataR</a></em> 完成操作。</span></p>
+</section><section class="level2" data-number="7.2" id="dependencies"><h2 class="anchored parallel" data-anchor-id="dependencies" data-number="7.2"><span class="english" lang="en">
+<span class="header-section-number">7.2</span> Dependencies</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.2</span> 依赖包</span></h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://anndataR.scverse.org/">anndataR</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">basilisk</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://jeroen.r-universe.dev/jsonlite">jsonlite</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/waldronlab/VisiumIO">VisiumIO</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/estellad/OSTA.data">OSTA.data</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/reticulate/">reticulate</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drighelli/SpatialExperiment">SpatialExperiment</a></span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</div>
+</section><section class="level2" data-number="7.3" id="python-environment-and-reticulate"><h2 class="anchored parallel" data-anchor-id="python-environment-and-reticulate" data-number="7.3"><span class="english" lang="en">
+<span class="header-section-number">7.3</span> Python environment and reticulate</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.3</span> Python 环境与 reticulate</span></h2>
+<p class="parallel"><span class="english" lang="en">We here set up a virtual environment to interact with Python <code>anndata</code> objects in R. In order to build this book programmatically, we install Python and pip dependencies <em>from scratch</em> using <a href="https://rstudio.github.io/reticulate/"><code>reticulate</code></a>.</span><span class="chinese" lang="zh-Hans">这里先建一个虚拟环境，方便从 R 中操作 Python 的 <code>anndata</code> 对象。这本书要能自动构建，所以作者用 <a href="https://rstudio.github.io/reticulate/"><code>reticulate</code></a> <em>从头</em>安装 Python 和 pip 依赖。</span></p>
+<p class="parallel"><span class="english" lang="en">However, if you are following this example on a laptop or another system, it may be easier to specify an existing Python installation to use instead. This will avoid cluttering your system with additional Python installations; see the below section to, e.g., activate an existing Conda environment.</span><span class="chinese" lang="zh-Hans">如果是在自己的电脑上跟着做，往往可以直接用已经装好的 Python，省得再装一遍。下面也会演示怎样启用现有的 Conda 环境。</span></p>
+<section class="level3" data-number="7.3.1" id="set-up-virtual-environment"><h3 class="anchored parallel" data-anchor-id="set-up-virtual-environment" data-number="7.3.1"><span class="english" lang="en">
+<span class="header-section-number">7.3.1</span> Set up virtual environment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.3.1</span> 创建虚拟环境</span></h3>
+<p class="parallel"><span class="english" lang="en">First, we create a virtual environment, installing Python dependencies required in this chapter, as well as <a class="quarto-xref" href="img-cell-cell-communication.html"><span>Chapter 22</span></a>.</span><span class="chinese" lang="zh-Hans">先创建虚拟环境，再安装本章和<a class="quarto-xref" href="img-cell-cell-communication.html"><span>第 22 章</span></a>会用到的 Python 依赖。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">req</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'access==1.1.9'</span>, <span class="st">'affine==2.4.0'</span>, <span class="st">'anndata==0.9.2'</span>, <span class="st">'anndata2ri==1.3.1'</span>, <span class="st">'attrs==23.1.0'</span>, <span class="st">'backports.zoneinfo==0.2.1'</span>, <span class="st">'beautifulsoup4==4.12.2'</span>, <span class="st">'certifi==2023.11.17'</span>, <span class="st">'cffi==1.16.0'</span>, <span class="st">'charset-normalizer==3.3.2'</span>, <span class="st">'click==8.1.7'</span>, <span class="st">'click-plugins==1.1.1'</span>, <span class="st">'cligj==0.7.2'</span>, <span class="st">'commot==0.0.3'</span>, <span class="st">'contourpy==1.1.1'</span>, <span class="st">'cycler==0.12.1'</span>, <span class="st">'decorator==4.4.2'</span>, <span class="st">'deprecation==2.1.0'</span>, <span class="st">'esda==2.4.3'</span>, <span class="st">'fiona==1.9.5'</span>, <span class="st">'fonttools==4.45.1'</span>, <span class="st">'gensim==4.3.2'</span>, <span class="st">'geopandas==0.13.2'</span>, <span class="st">'get-annotations==0.1.2'</span>, <span class="st">'giddy==2.3.4'</span>, <span class="st">'h5py==3.10.0'</span>, <span class="st">'idna==3.4'</span>, <span class="st">'igraph==0.10.8'</span>, <span class="st">'importlib-metadata==6.8.0'</span>, <span class="st">'importlib-resources==6.1.1'</span>, <span class="st">'inequality==1.0.0'</span>, <span class="st">'Jinja2==3.1.2'</span>, <span class="st">'joblib==1.3.2'</span>, <span class="st">'karateclub==1.3.3'</span>, <span class="st">'kiwisolver==1.4.5'</span>, <span class="st">'leidenalg==0.10.1'</span>, <span class="st">'Levenshtein==0.23.0'</span>, <span class="st">'libpysal==4.7.0'</span>, <span class="st">'llvmlite==0.41.1'</span>, <span class="st">'mapclassify==2.6.0'</span>, <span class="st">'MarkupSafe==2.1.3'</span>, <span class="st">'matplotlib==3.7.4'</span>, <span class="st">'mgwr==2.1.2'</span>, <span class="st">'momepy==0.6.0'</span>, <span class="st">'mpmath==1.3.0'</span>, <span class="st">'natsort==8.4.0'</span>, <span class="st">'networkx==2.6.3'</span>, <span class="st">'numba==0.58.1'</span>, <span class="st">'numpy==1.22.4'</span>, <span class="st">'packaging==23.2'</span>, <span class="st">'pandas==1.3.5'</span>, <span class="st">'patsy==0.5.3'</span>, <span class="st">'Pillow==10.1.0'</span>, <span class="st">'platformdirs==4.0.0'</span>, <span class="st">'plotly==5.18.0'</span>, <span class="st">'pointpats==2.4.0'</span>, <span class="st">'POT==0.9.1'</span>, <span class="st">'PuLP==2.7.0'</span>, <span class="st">'pycparser==2.21'</span>, <span class="st">'pygeos==0.14'</span>, <span class="st">'PyGSP==0.5.1'</span>, <span class="st">'pynndescent==0.5.11'</span>, <span class="st">'pyparsing==3.1.1'</span>, <span class="st">'pyproj==3.5.0'</span>, <span class="st">'pysal==23.7'</span>, <span class="st">'python-dateutil==2.8.2'</span>, <span class="st">'python-igraph==0.10.8'</span>, <span class="st">'python-Levenshtein==0.23.0'</span>, <span class="st">'python-louvain==0.16'</span>, <span class="st">'pytz==2023.3.post1'</span>, <span class="st">'quantecon==0.7.1'</span>, <span class="st">'rapidfuzz==3.5.2'</span>, <span class="st">'rasterio==1.3.9'</span>, <span class="st">'rasterstats==0.19.0'</span>, <span class="st">'requests==2.31.0'</span>, <span class="st">'rpy2==3.5.14'</span>, <span class="st">'Rtree==1.1.0'</span>, <span class="st">'scanpy==1.9.6'</span>, <span class="st">'scikit-learn==1.3.2'</span>, <span class="st">'scipy==1.10.1'</span>, <span class="st">'seaborn==0.12.2'</span>, <span class="st">'segregation==2.5'</span>, <span class="st">'session-info==1.0.0'</span>, <span class="st">'setuptools==68.2.2'</span>, <span class="st">'shapely==2.0.2'</span>, <span class="st">'simplejson==3.19.2'</span>, <span class="st">'six==1.16.0'</span>, <span class="st">'smart-open==6.4.0'</span>, <span class="st">'snuggs==1.4.7'</span>, <span class="st">'soupsieve==2.5'</span>, <span class="st">'spaghetti==1.7.4'</span>, <span class="st">'spglm==1.0.8'</span>, <span class="st">'spint==1.0.7'</span>, <span class="st">'splot==1.1.5.post1'</span>, <span class="st">'spopt==0.5.0'</span>, <span class="st">'spreg==1.4'</span>, <span class="st">'spvcm==0.3.0'</span>, <span class="st">'statsmodels==0.14.0'</span>, <span class="st">'stdlib-list==0.10.0'</span>, <span class="st">'sympy==1.12'</span>, <span class="st">'tenacity==8.2.3'</span>, <span class="st">'texttable==1.7.0'</span>, <span class="st">'threadpoolctl==3.2.0'</span>, <span class="st">'tobler==0.9.0'</span>, <span class="st">'tqdm==4.66.1'</span>, <span class="st">'tzlocal==5.2'</span>, <span class="st">'umap-learn==0.5.5'</span>, <span class="st">'urllib3==2.1.0'</span>, <span class="st">'zipp==3.17.0'</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/install_python.html">install_python</a></span><span class="op">(</span>version<span class="op">=</span><span class="va">ver</span> <span class="op">&lt;-</span> <span class="st">"3.8.18"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/virtualenv-tools.html">virtualenv_create</a></span><span class="op">(</span>envname<span class="op">=</span><span class="va">env</span> <span class="op">&lt;-</span> <span class="st">"OSTA"</span>, python<span class="op">=</span><span class="va">ver</span>, packages<span class="op">=</span><span class="va">req</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html">use_virtualenv</a></span><span class="op">(</span><span class="va">env</span>, required<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section><section class="level3" data-number="7.3.2" id="using-conda"><h3 class="anchored parallel" data-anchor-id="using-conda" data-number="7.3.2"><span class="english" lang="en">
+<span class="header-section-number">7.3.2</span> Using Conda</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.3.2</span> 使用 Conda</span></h3>
+<p class="parallel"><span class="english" lang="en">Alternatively, an existing Conda environment – including the corresponding Python installation and software dependencies – could be used as follows:</span><span class="chinese" lang="zh-Hans">如果已经有一个 Conda 环境，而且里面装好了 Python 和需要的依赖，可以像下面这样直接使用它。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># path to Conda binary</span></span>
+<span><span class="va">bin</span> <span class="op">&lt;-</span> <span class="st">".../bin/conda"</span> </span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>reticulate.conda_binary<span class="op">=</span><span class="va">bin</span><span class="op">)</span></span>
+<span><span class="co"># activate environment</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html">use_condaenv</a></span><span class="op">(</span><span class="st">"&lt;name&gt;"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section><section class="level3" data-number="7.3.3" id="using-basilisk"><h3 class="anchored parallel" data-anchor-id="using-basilisk" data-number="7.3.3"><span class="english" lang="en">
+<span class="header-section-number">7.3.3</span> Using <code>basilisk</code>
+</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.3.3</span> 使用 <code>basilisk</code></span></h3>
+<p class="parallel"><span class="english" lang="en">Alternatively, we can use <em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> to install and manage Python environments. This is an alternative to setting up a Conda environment with an existing Python installation. Using <code>basilisk</code> provides a self-contained environment, which helps avoid problems due to interactions with other environments on your system, and provides a higher level of reproducibility. This is especially useful for package development by advanced users. However, setup may be more challenging in some cases. A minimal example is provided here for completeness:</span><span class="chinese" lang="zh-Hans">另一种办法是用 <em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> 安装并管理 Python 环境。<code>basilisk</code> 可以为当前项目准备一套独立的环境，减少和电脑上其他环境相互影响，也更容易复现配置。开发 R 包时，这一点尤其有用。刚开始设置可能稍复杂，下面给一个最小的例子。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># set up environment using 'basilisk'</span></span>
+<span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/basilisk/man/BasiliskEnvironment-class.html">BasiliskEnvironment</a></span><span class="op">(</span></span>
+<span>    pkgname<span class="op">=</span><span class="st">"base"</span>, </span>
+<span>    envname<span class="op">=</span><span class="st">"basilisk"</span>, </span>
+<span>    pip<span class="op">=</span><span class="st">"numpy==2.4.0"</span>,</span>
+<span>    packages<span class="op">=</span><span class="st">"python=3.12"</span><span class="op">)</span></span>
+<span><span class="co"># activate virtual environment</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html">use_virtualenv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/basilisk/man/obtainEnvironmentPath.html">obtainEnvironmentPath</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section></section><section class="level2 page-columns page-full" data-number="7.4" id="interfacing-between-languages"><h2 class="anchored parallel" data-anchor-id="interfacing-between-languages" data-number="7.4"><span class="english" lang="en">
+<span class="header-section-number">7.4</span> Interfacing between languages</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4</span> 在 R 与 Python 之间传递数据</span></h2>
+<section class="level3 page-columns page-full" data-number="7.4.1" id="singlecellexperiment"><h3 class="anchored parallel" data-anchor-id="singlecellexperiment" data-number="7.4.1"><span class="english" lang="en">
+<span class="header-section-number">7.4.1</span> SingleCellExperiment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.1</span> SingleCellExperiment</span></h3>
+<section class="level4 page-columns page-full" data-number="7.4.1.1" id="calling-python"><h4 class="anchored parallel" data-anchor-id="calling-python" data-number="7.4.1.1"><span class="english" lang="en">
+<span class="header-section-number">7.4.1.1</span> Calling Python</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.1.1</span> 调用 Python</span></h4>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en">After configuring Python, R commands can now be run using <code>reticulate</code>; for more details on syntax, see <a href="https://rstudio.github.io/reticulate/">here</a>. </span><span class="chinese" lang="zh-Hans">Python 配好以后，就可以从 R 里用 <code>reticulate</code> 运行 Python 代码。具体怎么写，可以参考<a href="https://rstudio.github.io/reticulate/">语法说明</a>。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">Note that running code in this way comes with a small overhead of starting up a Python session in the background. But this is typically small compared to the runtime required to run computation-heavy methods, or when analyzing large-scale single-cell and spatial data (hundreds of thousands of cells or more).</span><span class="chinese" lang="zh-Hans">这样运行代码时，需要在后台启动一个 Python 会话，会增加少量开销。相比运行计算量大的方法，或分析涉及几十万甚至更多细胞的单细胞和空间数据，这点开销通常很小。</span></span></div></div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a aria-hidden="true" href="#cb5-1" tabindex="-1"></a><span class="im">import</span> scanpy</span>
+<span id="cb5-2"><a aria-hidden="true" href="#cb5-2" tabindex="-1"></a><span class="bu">id</span> <span class="op">=</span> <span class="st">"V1_Mouse_Brain_Sagittal_Posterior"</span></span>
+<span id="cb5-3"><a aria-hidden="true" href="#cb5-3" tabindex="-1"></a>ad <span class="op">=</span> scanpy.datasets.visium_sge(sample_id<span class="op">=</span><span class="bu">id</span>)</span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  
+  0%|          | 0.00/9.26M [00:00&lt;?, ?B/s]
+ 50%|#####     | 4.64M/9.26M [00:00&lt;00:00, 48.7MB/s]
+100%|##########| 9.26M/9.26M [00:00&lt;00:00, 73.9MB/s]
+##  
+  0%|          | 0.00/20.1M [00:00&lt;?, ?B/s]
+ 26%|##6       | 5.27M/20.1M [00:00&lt;00:00, 55.2MB/s]
+100%|##########| 20.1M/20.1M [00:00&lt;00:00, 119MB/s]</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a aria-hidden="true" href="#cb7-1" tabindex="-1"></a>ad.var_names_make_unique()</span>
+<span id="cb7-2"><a aria-hidden="true" href="#cb7-2" tabindex="-1"></a>ad</span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  AnnData object with n_obs × n_vars = 3355 × 32285
+##      obs: 'in_tissue', 'array_row', 'array_col'
+##      var: 'gene_ids', 'feature_types', 'genome'
+##      uns: 'spatial'
+##      obsm: 'spatial'</code></pre>
+</div>
+</div>
+</section><section class="level4" data-number="7.4.1.2" id="continuing-in-r"><h4 class="anchored parallel" data-anchor-id="continuing-in-r" data-number="7.4.1.2"><span class="english" lang="en">
+<span class="header-section-number">7.4.1.2</span> Continuing in R</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.1.2</span> 回到 R 继续</span></h4>
+<p class="parallel"><span class="english" lang="en">We can access any of the variables above in R. For basic outputs, this works out of the box:</span><span class="chinese" lang="zh-Hans">接下来在 R 里可以访问上面创建的变量。读取基本的输出时，直接取出来就可以用。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">py</span><span class="op">$</span><span class="va">ad</span><span class="op">$</span><span class="va">obs</span><span class="op">$</span><span class="va">array_row</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  [1]  6 72</code></pre>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en"><code>reticulate</code> also supports a few direct <a href="https://rstudio.github.io/reticulate/#type-conversions">type conversions</a> (e.g. dictionary <span class="math inline">\(\leftrightarrow\)</span> named list). In the example demonstrated here, we use <code>anndataR</code> to convert from <code>AnnData</code> to <code>SingleCellExperiment</code>:</span><span class="chinese" lang="zh-Hans"><code>reticulate</code> 也支持几种直接的<a href="https://rstudio.github.io/reticulate/#type-conversions">类型转换</a>，例如 Python 字典 <span class="math inline">\(\leftrightarrow\)</span> R 的命名列表。下面则用 <code>anndataR</code> 把 <code>AnnData</code> 转成 <code>SingleCellExperiment</code>。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="op">(</span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="va">py</span><span class="op">$</span><span class="va">ad</span><span class="op">$</span><span class="fu">as_SingleCellExperiment</span><span class="op">(</span>x_mapping<span class="op">=</span><span class="st">"counts"</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  class: SingleCellExperiment 
+##  dim: 32285 3355 
+##  metadata(1): spatial
+##  assays(1): counts
+##  rownames(32285): Xkr4 Gm1992 ... AC234645.1 AC149090.1
+##  rowData names(3): gene_ids feature_types genome
+##  colnames(3355): AAACAAGTATCTCCCA-1 AAACACCAATAACTGC-1 ...
+##    TTGTTTCATTAGTCTA-1 TTGTTTCCATACAACT-1
+##  colData names(3): in_tissue array_row array_col
+##  reducedDimNames(1): spatial
+##  mainExpName: NULL
+##  altExpNames(0):</code></pre>
+</div>
+</div>
+</section><section class="level4" data-number="7.4.1.3" id="back-to-python"><h4 class="anchored parallel" data-anchor-id="back-to-python" data-number="7.4.1.3"><span class="english" lang="en">
+<span class="header-section-number">7.4.1.3</span> Back to Python</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.1.3</span> 转回 Python</span></h4>
+<p class="parallel"><span class="english" lang="en">We can also do the reverse, i.e., go from R’s <code>SingleCellExperiment</code> to Python’s <code>AnnData</code>:</span><span class="chinese" lang="zh-Hans">也可以沿着相反的方向，把 R 的 <code>SingleCellExperiment</code> 转成 Python 的 <code>AnnData</code>。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="op">(</span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://anndataR.scverse.org/reference/as_AnnData.html">as_AnnData</a></span><span class="op">(</span><span class="va">sce</span>, x_mapping<span class="op">=</span><span class="st">"counts"</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  InMemoryAnnData object with n_obs × n_vars = 3355 × 32285
+##      obs: 'in_tissue', 'array_row', 'array_col'
+##      var: 'gene_ids', 'feature_types', 'genome'
+##      uns: 'spatial'
+##      obsm: 'spatial'</code></pre>
+</div>
+</div>
+</section></section><section class="level3" data-number="7.4.2" id="spatialexperiment"><h3 class="anchored parallel" data-anchor-id="spatialexperiment" data-number="7.4.2"><span class="english" lang="en">
+<span class="header-section-number">7.4.2</span> SpatialExperiment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.2</span> SpatialExperiment</span></h3>
+<p class="parallel"><span class="english" lang="en">Since the <code>SpatialExperiment</code> class extends <code>SingleCellExperiment</code> (see <a class="quarto-xref" href="bkg-infrastructure.html"><span>Chapter 3</span></a>), conversion operations discussed above are also applicable to <code>SpatialExperiment</code>. However, to accomplish a full conversion from the <code>AnnData</code> object, we need to manually insert the spatial information using <code>reticulate</code> directly.</span><span class="chinese" lang="zh-Hans"><code>SpatialExperiment</code> 在 <code>SingleCellExperiment</code> 上扩展而来（见<a class="quarto-xref" href="bkg-infrastructure.html"><span>第 3 章</span></a>），所以上面的转换也适用于 <code>SpatialExperiment</code> 里共有的那部分数据。要从 <code>AnnData</code> 完整转换空间对象，还得用 <code>reticulate</code> 把空间信息手动补进去。</span></p>
+<section class="level4" data-number="7.4.2.1" id="starting-in-r"><h4 class="anchored parallel" data-anchor-id="starting-in-r" data-number="7.4.2.1"><span class="english" lang="en">
+<span class="header-section-number">7.4.2.1</span> Starting in R</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.2.1</span> 从 R 开始</span></h4>
+<p class="parallel"><span class="english" lang="en">For this use case with <code>SpatialExperiment</code>, we will use the dataset from <span class="citation" data-cites="Janesick2023-high-res">Janesick et al. (<a href="#ref-Janesick2023-high-res" role="doc-biblioref">2023</a>)</span>, which includes Visium measurements on human breast cancer tissue.</span><span class="chinese" lang="zh-Hans">这个 <code>SpatialExperiment</code> 例子用的是 <span class="citation" data-cites="Janesick2023-high-res">Janesick et al. (<a href="#ref-Janesick2023-high-res" role="doc-biblioref">2023</a>)</span> 的数据，其中有对人乳腺癌组织做的 Visium 测量。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">id</span> <span class="op">&lt;-</span> <span class="st">"Visium_HumanBreast_Janesick"</span></span>
+<span><span class="va">pa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/OSTA.data/man/OSTA.data.html">OSTA.data_load</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html">unzip</a></span><span class="op">(</span><span class="va">pa</span>, exdir <span class="op">=</span> <span class="va">td</span><span class="op">)</span></span>
+<span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/VisiumIO/man/TENxVisium-class.html">TENxVisium</a></span><span class="op">(</span></span>
+<span>    spacerangerOut<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"outs"</span><span class="op">)</span>, </span>
+<span>    format<span class="op">=</span><span class="st">"h5"</span>, </span>
+<span>    images<span class="op">=</span><span class="st">"lowres"</span><span class="op">)</span></span>
+<span><span class="op">(</span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu">VisiumIO</span><span class="fu">::</span><span class="fu">import</span><span class="op">(</span><span class="va">obj</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">We also need to parse the original scaling information (i.e., scale factor) for spots and images available in the standard Visium output. We will use this later during conversion.</span><span class="chinese" lang="zh-Hans">同时还要从 Visium 的标准输出读出原始缩放信息，也就是捕获点和图像的缩放因子。稍后把对象转过去时会用到。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fnm</span> <span class="op">&lt;-</span> <span class="st">"scalefactors_json.json"</span></span>
+<span><span class="va">fnm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"outs"</span>, <span class="st">"spatial"</span>, <span class="va">fnm</span><span class="op">)</span></span>
+<span><span class="va">sfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/read_json.html">read_json</a></span><span class="op">(</span><span class="va">fnm</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">We again use the <code>as_AnnData</code> function from <code>anndataR</code> from the previous example, and convert the <code>SingleCellExperiment</code>-relevant components of the <code>SpatialExperiment</code> object to an <code>AnnData</code> object.</span><span class="chinese" lang="zh-Hans">继续用上一例 <code>anndataR</code> 包里的 <code>as_AnnData</code>。这一次，把 <code>SpatialExperiment</code> 中从 <code>SingleCellExperiment</code> 继承来的部分转成一个 <code>AnnData</code> 对象。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">mtx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html">as</a></span><span class="op">(</span><span class="fu">assay</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span><span class="fu">assay</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">mtx</span></span>
+<span><span class="op">(</span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://anndataR.scverse.org/reference/as_AnnData.html">as_AnnData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  InMemoryAnnData object with n_obs × n_vars = 4992 × 18085
+##      obs: 'in_tissue', 'array_row', 'array_col', 'sample_id'
+##      var: 'ID', 'Symbol', 'Type'
+##      uns: 'resources', 'spatialList'
+##      layers: 'counts'</code></pre>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">We can now populate the <code>uns</code> and <code>obsm</code> components of the <code>AnnData</code> object with spatial coordinates and images. We start with the coordinates.</span><span class="chinese" lang="zh-Hans">接下来把空间坐标和图像填到 <code>AnnData</code> 的 <code>uns</code> 和 <code>obsm</code> 中。先处理坐标。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoordsNames</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span></span>
+<span><span class="va">obsm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>spatial<span class="op">=</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">Now, let’s create the <code>uns</code> component. The list of <code>uns</code> should be composed of as many samples as the images in the <code>SpatialExperiment</code> object. Also, each sample entry in the list should have two elements, one for the image and the other for the scaling information.</span><span class="chinese" lang="zh-Hans">再创建 <code>uns</code>。<code>uns</code> 列表里每张图像各对应一个样本，数量要与 <code>SpatialExperiment</code> 中的图像一致。每个样本条目下放两类数据，一类是图像，另一类是缩放信息。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># get image metadata</span></span>
+<span><span class="va">imgdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">imgData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># get image</span></span>
+<span><span class="va">img</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialImage-class.html">imgRaster</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span>
+<span><span class="va">img</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">img</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/col2rgb.html">col2rgb</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">img</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/aperm.html">aperm</a></span><span class="op">(</span><span class="va">img</span>, perm<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">img</span> <span class="op">&lt;-</span> <span class="va">img</span> <span class="op">/</span> <span class="fl">255</span></span>
+<span></span>
+<span><span class="co"># create uns</span></span>
+<span><span class="va">uns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>images<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>lowres<span class="op">=</span><span class="va">img</span><span class="op">)</span>, scalefactors<span class="op">=</span><span class="va">sfs</span><span class="op">)</span></span>
+<span><span class="va">uns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>spatial<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">uns</span><span class="op">)</span>, <span class="va">imgdata</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">Now let’s insert the components to the <code>AnnData</code> object, and write back to an <code>.h5ad</code> file.</span><span class="chinese" lang="zh-Hans">最后把这些部分放进 <code>AnnData</code> 对象，写成 <code>.h5ad</code> 文件。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ad</span><span class="op">$</span><span class="va">obs</span><span class="op">$</span><span class="va">library_id</span> <span class="op">&lt;-</span> <span class="va">imgdata</span><span class="op">$</span><span class="va">sample_id</span></span>
+<span><span class="va">ad</span><span class="op">$</span><span class="va">obsm</span> <span class="op">&lt;-</span> <span class="va">obsm</span></span>
+<span><span class="va">ad</span><span class="op">$</span><span class="va">uns</span> <span class="op">&lt;-</span> <span class="va">uns</span></span>
+<span><span class="va">ad</span><span class="op">$</span><span class="fu">write_h5ad</span><span class="op">(</span><span class="st">"spe.h5ad"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section><section class="level4" data-number="7.4.2.2" id="calling-python-1"><h4 class="anchored parallel" data-anchor-id="calling-python-1" data-number="7.4.2.2"><span class="english" lang="en">
+<span class="header-section-number">7.4.2.2</span> Calling Python</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.4.2.2</span> 用 Python 读回并画图</span></h4>
+<p class="parallel"><span class="english" lang="en">Now that we have converted the <code>SpatialExperiment</code> object to <code>AnnData</code> format, we can run Python code per usual (e.g., continue analysis using <code>squidpy</code>). As a proof of concept, we here visualize an exemplary gene’s counts spatially:</span><span class="chinese" lang="zh-Hans">把 <code>SpatialExperiment</code> 转成 <code>AnnData</code> 之后，就可以照常在 Python 里分析了，例如接着使用 <code>squidpy</code>。这里先画一个基因的计数在切片上的分布，确认转换后的对象能按空间位置使用。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a aria-hidden="true" href="#cb22-1" tabindex="-1"></a><span class="im">import</span> anndata</span>
+<span id="cb22-2"><a aria-hidden="true" href="#cb22-2" tabindex="-1"></a><span class="im">import</span> matplotlib</span>
+<span id="cb22-3"><a aria-hidden="true" href="#cb22-3" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb22-4"><a aria-hidden="true" href="#cb22-4" tabindex="-1"></a></span>
+<span id="cb22-5"><a aria-hidden="true" href="#cb22-5" tabindex="-1"></a>ad <span class="op">=</span> anndata.read_h5ad(<span class="st">"spe.h5ad"</span>)</span>
+<span id="cb22-6"><a aria-hidden="true" href="#cb22-6" tabindex="-1"></a>ad.var_names <span class="op">=</span> ad.var[<span class="st">"Symbol"</span>].astype(<span class="bu">str</span>)</span>
+<span id="cb22-7"><a aria-hidden="true" href="#cb22-7" tabindex="-1"></a></span>
+<span id="cb22-8"><a aria-hidden="true" href="#cb22-8" tabindex="-1"></a>xy <span class="op">=</span> ad.obsm[<span class="st">"spatial"</span>]</span>
+<span id="cb22-9"><a aria-hidden="true" href="#cb22-9" tabindex="-1"></a>z <span class="op">=</span> ad[:,<span class="st">"ERBB2"</span>].layers[<span class="st">"counts"</span>].toarray()</span>
+<span id="cb22-10"><a aria-hidden="true" href="#cb22-10" tabindex="-1"></a></span>
+<span id="cb22-11"><a aria-hidden="true" href="#cb22-11" tabindex="-1"></a>plt.scatter(xy[:,<span class="dv">0</span>], xy[:,<span class="dv">1</span>], c<span class="op">=</span>z, s<span class="op">=</span><span class="dv">5</span>, cmap<span class="op">=</span><span class="st">"turbo"</span>)</span>
+<span id="cb22-12"><a aria-hidden="true" href="#cb22-12" tabindex="-1"></a>plt.gca().set_aspect(<span class="st">"equal"</span>)</span>
+<span id="cb22-13"><a aria-hidden="true" href="#cb22-13" tabindex="-1"></a>plt.title(<span class="st">"ERBB2"</span>)</span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="bkg-python-interoperability_files/figure-html/plot-ad-1.png" width="432"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section></section></section><section class="level2" data-number="7.5" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="7.5"><span class="english" lang="en">
+<span class="header-section-number">7.5</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">7.5</span> 附录</span></h2>
+<p class="parallel"><span class="english" lang="en">Following are links to several key packages and tools relating to R-Python interoperability, which were mentioned in the sections above:</span><span class="chinese" lang="zh-Hans">下面集中列出本章用到的几项 R 和 Python 互通工具，方便回查。</span></p>
+<ul>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/scverse/anndataR">anndataR</a></em> <span class="citation" data-cites="Deconinck2025-anndataR">(<a href="#ref-Deconinck2025-anndataR" role="doc-biblioref">Deconinck et al. 2025</a>)</span>: R package and community project to work with <code>AnnData</code> objects in R, including conversion to and from <code>SingleCell/SpatialExperiment</code> and <code>Seurat</code> objects</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/scverse/anndataR">anndataR</a></em> <span class="citation" data-cites="Deconinck2025-anndataR">(<a href="#ref-Deconinck2025-anndataR" role="doc-biblioref">Deconinck et al. 2025</a>)</span> 是一个 R 包，也是社区项目。可以在 R 中使用 <code>AnnData</code>，并与 <code>SingleCell/SpatialExperiment</code> 和 <code>Seurat</code> 双向转换。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/zellkonverter">zellkonverter</a></em> <span class="citation" data-cites="Zappia2020-zellkonverter">(<a href="#ref-Zappia2020-zellkonverter" role="doc-biblioref">Zappia et al. 2020</a>)</span>: R package to convert between <code>AnnData</code> and <code>SingleCellExperiment</code> objects, as well as reading from and writing to H5AD</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/zellkonverter">zellkonverter</a></em> <span class="citation" data-cites="Zappia2020-zellkonverter">(<a href="#ref-Zappia2020-zellkonverter" role="doc-biblioref">Zappia et al. 2020</a>)</span> 是一个 R 包，能在 <code>AnnData</code> 和 <code>SingleCellExperiment</code> 之间转换，也能读写 H5AD 文件。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><a href="https://rstudio.github.io/reticulate/">reticulate</a> <span class="citation" data-cites="Ushey2017-reticulate">(<a href="#ref-Ushey2017-reticulate" role="doc-biblioref">Ushey, Allaire, and Tang 2017</a>)</span>: R package and framework to call Python and run Python code in R, translate between R and Python objects, and manage virtual and Conda environments</span><span class="chinese" lang="zh-Hans"><a href="https://rstudio.github.io/reticulate/">reticulate</a> <span class="citation" data-cites="Ushey2017-reticulate">(<a href="#ref-Ushey2017-reticulate" role="doc-biblioref">Ushey, Allaire, and Tang 2017</a>)</span> 提供从 R 调用 Python 的接口，能转换两种语言的对象，也能管理虚拟环境和 Conda 环境。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> <span class="citation" data-cites="Lun2022-basilisk">(<a href="#ref-Lun2022-basilisk" role="doc-biblioref">Lun 2022</a>)</span>: R package to install and manage Python environments in R packages and sessions</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/basilisk">basilisk</a></em> <span class="citation" data-cites="Lun2022-basilisk">(<a href="#ref-Lun2022-basilisk" role="doc-biblioref">Lun 2022</a>)</span> 用来在 R 会话和 R 包里安装、管理 Python 环境。</span></p></li>
+</ul>
+<section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Chen2025-Giotto-Suite" role="listitem">
+Chen, Jiaji G, Joselyn C Chávez-Fuentes, Matthew O’Brien, Junxiang Xu, Edward C Ruiz, Wen Wang, Iqra Amin, et al. 2025. <span>“Giotto Suite: A Multiscale and Technology-Agnostic Spatial Multiomics Analysis Ecosystem.”</span> <em>Nature Methods</em>, 1–13. <a href="https://doi.org/10.1038/s41592-025-02817-w">https://doi.org/10.1038/s41592-025-02817-w</a>.
+</div>
+<div class="csl-entry" id="ref-Deconinck2025-anndataR" role="listitem">
+Deconinck, Louise, Luke Zappia, Robrecht Cannoodt, Martin Morgan, scverse core, Isaac Virshup, Chananchida Sang-Aram, et al. 2025. <span>“anndataR Improves Interoperability Between r and Python in Single-Cell Transcriptomics.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.08.18.669052">https://doi.org/10.1101/2025.08.18.669052</a>.
+</div>
+<div class="csl-entry" id="ref-Hao2023-Seurat" role="listitem">
+Hao, Yuhan, Tim Stuart, Madeline H Kowalski, Saket Choudhary, Paul Hoffman, Austin Hartman, Avi Srivastava, et al. 2023. <span>“Dictionary Learning for Integrative, Multimodal and Scalable Single-Cell Analysis.”</span> <em>Nature Biotechnology</em>. <a href="https://doi.org/10.1038/s41587-023-01767-y">https://doi.org/10.1038/s41587-023-01767-y</a>.
+</div>
+<div class="csl-entry" id="ref-Janesick2023-high-res" role="listitem">
+Janesick, Amanda, Robert Shelansky, Andrew D. Gottscho, Florian Wagner, Stephen R. Williams, Morgane Rouault, Ghezal Beliakoff, et al. 2023. <span>“High Resolution Mapping of the Tumor Microenvironment Using Integrated Single-Cell, Spatial and in Situ Analysis.”</span> <em>Nature Communications</em> 14 (8353). <a href="https://doi.org/10.1038/s41467-023-43458-x">https://doi.org/10.1038/s41467-023-43458-x</a>.
+</div>
+<div class="csl-entry" id="ref-Lun2022-basilisk" role="listitem">
+Lun, Aaron. 2022. <span>“Basilisk: A Bioconductor Package for Managing Python Environments.”</span> <em>Journal of Open Source Software</em> 7. <a href="https://doi.org/10.21105/joss.04742">https://doi.org/10.21105/joss.04742</a>.
+</div>
+<div class="csl-entry" id="ref-Palla2022-Squidpy" role="listitem">
+Palla, Giovanni, Hannah Spitzer, Michal Klein, David Fischer, Anna Christina Schaar, Louis Benedikt Kuemmerle, Sergei Rybakov, et al. 2022. <span>“Squidpy: A Scalable Framework for Spatial Omics Analysis.”</span> <em>Nature Methods</em> 19: 171–78. <a href="https://doi.org/10.1038/s41592-021-01358-2">https://doi.org/10.1038/s41592-021-01358-2</a>.
+</div>
+<div class="csl-entry" id="ref-Ushey2017-reticulate" role="listitem">
+Ushey, Kevin, Joseph J. Allaire, and Yuan Tang. 2017. <span>“Reticulate: Interface to ’Python’.”</span> <em>R Package</em>. <a href="https://doi.org/10.32614/CRAN.package.reticulate">https://doi.org/10.32614/CRAN.package.reticulate</a>.
+</div>
+<div class="csl-entry" id="ref-Wolf2018-Scanpy" role="listitem">
+Wolf, F. Alexander, Philipp Angerer, and Fabian J. Theis. 2018. <span>“SCANPY: Large-Scale Single-Cell Gene Expression Data Analysis.”</span> <em>Genome Biology</em> 19 (15). <a href="https://doi.org/10.1186/s13059-017-1382-0">https://doi.org/10.1186/s13059-017-1382-0</a>.
+</div>
+<div class="csl-entry" id="ref-Zappia2020-zellkonverter" role="listitem">
+Zappia, Luke, Aaron Lun, Jack Kamm, Robrecht Cannoodt, Gabriel Hoffman, and Marek Cmero. 2020. <span>“anndataR Improves Interoperability Between r and Python in Single-Cell Transcriptomics.”</span> <em>R Package</em>. <a href="https://doi.org/10.18129/B9.bioc.zellkonverter">https://doi.org/10.18129/B9.bioc.zellkonverter</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="示例数据集" class="pagination-link" href="bkg-example-datasets.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="测序型空间转录组导论" class="pagination-link" href="seq-introduction.html">
+<span class="nav-page-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

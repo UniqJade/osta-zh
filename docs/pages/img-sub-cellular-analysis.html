@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 23 章 亚细胞分析 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="img-workflow-xenium.html" rel="next"/>
+<link href="img-cell-cell-communication.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/img-sub-cellular-analysis.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="img-introduction.html">成像型平台</a></li><li class="breadcrumb-item"><a href="img-sub-cellular-analysis.html"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li>
+<a class="nav-link active" data-scroll-target="#preamble" href="#preamble" id="toc-preamble"><span class="header-section-number">23.1</span> 开始之前</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">23.1.1</span> 把尺度缩小到细胞内部</a></li>
+<li><a class="nav-link" data-scroll-target="#data-structure" href="#data-structure" id="toc-data-structure"><span class="header-section-number">23.1.2</span> 需要怎样的数据结构</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#quantifying-cell-compartments" href="#quantifying-cell-compartments" id="toc-quantifying-cell-compartments"><span class="header-section-number">23.2</span> 量化不同的细胞区室</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#nucleus-versus-cell" href="#nucleus-versus-cell" id="toc-nucleus-versus-cell"><span class="header-section-number">23.2.1</span> 区分细胞核与全细胞</a></li>
+<li><a class="nav-link" data-scroll-target="#bento" href="#bento" id="toc-bento"><span class="header-section-number">23.2.2</span> Bento</a></li>
+<li><a class="nav-link" data-scroll-target="#spatialfeatures" href="#spatialfeatures" id="toc-spatialfeatures"><span class="header-section-number">23.2.3</span> SpatialFeatures</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#factor-modelling" href="#factor-modelling" id="toc-factor-modelling"><span class="header-section-number">23.3</span> 因子建模</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#fishfactor" href="#fishfactor" id="toc-fishfactor"><span class="header-section-number">23.3.1</span> FISHFactor</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#subcellular-clustering" href="#subcellular-clustering" id="toc-subcellular-clustering"><span class="header-section-number">23.4</span> 亚细胞聚类</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#clustermap" href="#clustermap" id="toc-clustermap"><span class="header-section-number">23.4.1</span> ClusterMap</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#testing-for-subcellular-localisation-and-co-localisation" href="#testing-for-subcellular-localisation-and-co-localisation" id="toc-testing-for-subcellular-localisation-and-co-localisation"><span class="header-section-number">23.5</span> 检验亚细胞定位和共定位</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#cellsp" href="#cellsp" id="toc-cellsp"><span class="header-section-number">23.5.1</span> CellSP</a></li>
+<li><a class="nav-link" data-scroll-target="#spagnn" href="#spagnn" id="toc-spagnn"><span class="header-section-number">23.5.2</span> SpaGNN</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#considerations" href="#considerations" id="toc-considerations"><span class="header-section-number">23.6</span> 分析时的注意事项</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#d-versus-3d" href="#d-versus-3d" id="toc-d-versus-3d"><span class="header-section-number">23.6.1</span> 二维<em>与</em>三维</a></li>
+</ul>
+</li>
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="img-introduction.html">成像型平台</a></li><li class="breadcrumb-item"><a href="img-sub-cellular-analysis.html"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-img-sub-cellular"><span class="chapter-number">23</span>  <span class="chapter-title">Sub-cellular analysis</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">23</span> 章　<span class="chapter-title">亚细胞分析</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="23.1" id="preamble"><h2 class="anchored parallel" data-anchor-id="preamble" data-number="23.1"><span class="english" lang="en">
+<span class="header-section-number">23.1</span> Preamble</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.1</span> 开始之前</span></h2>
+<section class="level3" data-number="23.1.1" id="introduction"><h3 class="anchored parallel" data-anchor-id="introduction" data-number="23.1.1"><span class="english" lang="en">
+<span class="header-section-number">23.1.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.1.1</span> 把尺度缩小到细胞内部</span></h3>
+<p class="parallel"><span class="english" lang="en">Sub-cellular analysis aims to identify intra-cellular compartmentalization of transcripts, e.g., in the nucleus <em>vs</em> cytoplasm of the cell. Sub-cellular data can capture real biology, and analysis of sub-cellular could help identify biological mechanisms involved in transcript localisation <span class="citation" data-cites="Cassella2022-subcell-analysis">(<a href="#ref-Cassella2022-subcell-analysis" role="doc-biblioref">Cassella and Ephrussi 2022</a>)</span>. Variation in intra-cellular localisation of transcripts generates gene expression gradients within the cell that can affect biological processes, such as cell communication and post-transcriptional regulation.</span><span class="chinese" lang="zh-Hans">亚细胞分析想知道转录本分布在细胞的什么位置，例如分别观察核内<em>和</em>细胞质里的转录本。细胞内部的空间分布能反映实际的生物学过程，分析这些位置有助于了解转录本怎样被运送到不同部位 <span class="citation" data-cites="Cassella2022-subcell-analysis">(<a href="#ref-Cassella2022-subcell-analysis" role="doc-biblioref">Cassella and Ephrussi 2022</a>)</span>。同一种转录本在细胞各处的分布不一样，会形成细胞内的基因表达梯度，进而影响细胞通信、转录后调控等过程。</span></p>
+</section><section class="level3" data-number="23.1.2" id="data-structure"><h3 class="anchored parallel" data-anchor-id="data-structure" data-number="23.1.2"><span class="english" lang="en">
+<span class="header-section-number">23.1.2</span> Data structure</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.1.2</span> 需要怎样的数据结构</span></h3>
+<p class="parallel"><span class="english" lang="en">In spatially-resolved transcriptomics (SRT), sub-cellular analysis can be performed with molecule-resolved data generated by imaging-based SRT technologies, such as MERFISH and Xenium, where targeted probes are used to capture specific transcripts and their locations. High-resolution sequencing-based SRT data, such as VisiumHD, have also been employed for sub-cellular analysis <span class="citation" data-cites="Novoselsky2025-subcell-visiumhd">(<a href="#ref-Novoselsky2025-subcell-visiumhd" role="doc-biblioref">Novoselsky et al. 2025</a>)</span>.</span><span class="chinese" lang="zh-Hans">空间分辨转录组（SRT）的亚细胞分析可以用单分子分辨率的数据。例如，MERFISH 和 Xenium 等成像方法以靶向探针识别特定转录本，同时记录每个转录本的位置。Visium HD 等高分辨率测序型空间转录组数据也曾用于亚细胞分析 <span class="citation" data-cites="Novoselsky2025-subcell-visiumhd">(<a href="#ref-Novoselsky2025-subcell-visiumhd" role="doc-biblioref">Novoselsky et al. 2025</a>)</span>。</span></p>
+<p class="parallel"><span class="english" lang="en">Cell segmentation is required, prior to sub-cellular analysis, to generate cell boundaries within which the transcripts can be compartmentalized and assessed. <em><a href="https://bioconductor.org/packages/3.24/MoleculeExperiment">MoleculeExperiment</a></em> <span class="citation" data-cites="PetersCouto2023-MoleculeExperiment">(<a href="#ref-PetersCouto2023-MoleculeExperiment" role="doc-biblioref">Peters Couto et al. 2023</a>)</span> was built for storing transcript locations and cell boundaries, and is compatible with raw data generated by most existing molecule-resolved SRT technologies. It contains additional functions, such as <code>countMolecules()</code>, for conversion of molecule-resolved information to cell-level expression by counting transcripts within a cell boundary.</span><span class="chinese" lang="zh-Hans">做亚细胞分析前，通常先分割出细胞边界，才能判断落在边界里的转录本分别属于哪个区室。<em><a href="https://bioconductor.org/packages/3.24/MoleculeExperiment">MoleculeExperiment</a></em> <span class="citation" data-cites="PetersCouto2023-MoleculeExperiment">(<a href="#ref-PetersCouto2023-MoleculeExperiment" role="doc-biblioref">Peters Couto et al. 2023</a>)</span> 可以同时存储转录本坐标和细胞边界，兼容大多数现有单分子分辨率平台输出的原始数据。它还提供 <code>countMolecules()</code> 等函数，可数一数边界内各转录本有多少，将分子级信息汇总成细胞级表达量。</span></p>
+</section></section><section class="level2" data-number="23.2" id="quantifying-cell-compartments"><h2 class="anchored parallel" data-anchor-id="quantifying-cell-compartments" data-number="23.2"><span class="english" lang="en">
+<span class="header-section-number">23.2</span> Quantifying cell compartments</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.2</span> 量化不同的细胞区室</span></h2>
+<section class="level3" data-number="23.2.1" id="nucleus-versus-cell"><h3 class="anchored parallel" data-anchor-id="nucleus-versus-cell" data-number="23.2.1"><span class="english" lang="en">
+<span class="header-section-number">23.2.1</span> Nucleus versus cell</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.2.1</span> 区分细胞核与全细胞</span></h3>
+<p class="parallel"><span class="english" lang="en">Many molecule-resolved SRT technologies, such as MERFISH, SeqFISH, Stereo-seq, etc., provide nucleus and cell level data, generally using DAPI images to generate nuclear masks. These masks can be used to identify transcripts present in the nucleus <em>vs</em> cytoplasm of a cell, and the sub-cellular data can be used to ask a number of research questions. For example, the transport dynamics (from nucleus to cytoplasm) and localisation of transcripts within cells, the impact of sub-cellular localisation of transcripts on cell function, and comparison of sub-cellular location of transcripts between cells from different conditions.</span><span class="chinese" lang="zh-Hans">MERFISH、SeqFISH、Stereo-seq 等许多单分子分辨率的空间技术都能提供核与全细胞层面的数据，通常用 DAPI 图像生成细胞核掩膜。凭借这些掩膜，可以判定转录本到底在细胞核<em>还是</em>细胞质里。有了这种亚细胞数据，就能研究转录本由细胞核向细胞质运输的动态及其在细胞内的定位、定位是否影响细胞功能，以及不同条件下细胞的转录本定位是否发生变化。</span></p>
+</section><section class="level3" data-number="23.2.2" id="bento"><h3 class="anchored parallel" data-anchor-id="bento" data-number="23.2.2"><span class="english" lang="en">
+<span class="header-section-number">23.2.2</span> Bento</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.2.2</span> Bento</span></h3>
+<p class="parallel"><span class="english" lang="en"><a href="https://github.com/YeoLab/bento-tools">Bento</a> <span class="citation" data-cites="Mah2024-Bento">(<a href="#ref-Mah2024-Bento" role="doc-biblioref">Mah et al. 2024</a>)</span> is a Python-based toolkit for sub-cellular analysis of molecule-resolved SRT data that takes transcript locations and boundaries (cell, nucleus, region of interest) as input and stores them in AnnData format for downstream analyses. Bento includes 3 main approaches for processing molecule-resolved data:</span><span class="chinese" lang="zh-Hans"><a href="https://github.com/YeoLab/bento-tools">Bento</a> <span class="citation" data-cites="Mah2024-Bento">(<a href="#ref-Mah2024-Bento" role="doc-biblioref">Mah et al. 2024</a>)</span> 是一套用 Python 分析单分子分辨率空间转录组数据的工具。它接收转录本的位置以及细胞、细胞核或感兴趣区域的边界，整理成 AnnData 格式，供后续分析使用。Bento 主要有三种处理分子坐标的办法。</span></p>
+<ol type="1">
+<li><p class="parallel"><span class="english" lang="en">It generates spatial summary statistics for each gene-cell pair and feeds these into <strong>RNAforest</strong> model to predict transcript localisation pattern (cytoplasmic, nuclear, nuclear edge, cell edge, or none) in each cell.</span><span class="chinese" lang="zh-Hans">对每个基因和细胞的组合计算空间汇总统计量，再交给 <strong>RNAforest</strong> 模型，预测该基因的转录本在单个细胞里是分布在细胞质、细胞核、核边缘或细胞边缘，还是没有明确的定位模式。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">It identifies transcript compartment (nucleus or cytoplasm) from nucleus and cell boundaries, generating a cell x gene x compartment tensor. <strong>RNAcoloc</strong> approach is then applied to use the tensor for assessing co-localisation of gene pairs in each compartment.</span><span class="chinese" lang="zh-Hans">根据细胞核与细胞边界，判断转录本是在核内还是在细胞质里，得到一个「细胞 × 基因 × 区室」的三维数组。再通过 <strong>RNAcoloc</strong>，用这些数据检验每个区室里两种基因的转录本是否会出现在同一位置。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">It generates <strong>RNAflux</strong> embeddings of local neighborhoods in each cell, which are used for unsupervised segmentation of sub-cellular domains.</span><span class="chinese" lang="zh-Hans">用 <strong>RNAflux</strong> 为每个细胞内部的局部邻域生成嵌入表示，据此以无监督方式划分出不同的亚细胞区域。</span></p></li>
+</ol>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-bento">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-bento-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/img-sub-cellular_Bento.png" style="width:60.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-bento-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 23.1: Bento approaches for sub-cellular analysis include: A, RNAforest; B, RNAcoloc; C, RNAflux.
+</span><span class="chinese" lang="zh-Hans">图 23.1　Bento 里三种亚细胞分析方法。A 为 RNAforest，B 为 RNAcoloc，C 为 RNAflux。</span></figcaption></figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">These approaches supplement other downstream analyses, such as differential expression analysis between compartments or sub-cellular domains or enrichment analysis of these compartments/domains.</span><span class="chinese" lang="zh-Hans">这些方法可以和下游分析配合使用。例如，可以比较不同区室或亚细胞区域之间的差异表达，也可以分别做富集分析。</span></p>
+</section><section class="level3" data-number="23.2.3" id="spatialfeatures"><h3 class="anchored parallel" data-anchor-id="spatialfeatures" data-number="23.2.3"><span class="english" lang="en">
+<span class="header-section-number">23.2.3</span> SpatialFeatures</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.2.3</span> SpatialFeatures</span></h3>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/SydneyBioX/SpatialFeatures">SpatialFeatures</a></em> is a R package that uses MoleculeExperiment to store transcript location and boundaries (cells, nuclei, and/or regions of interest), and perform sub-cellular and extra-cellular analyses. SpatialFeatures run involves 3 main steps:</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/SydneyBioX/SpatialFeatures">SpatialFeatures</a></em> 是一个 R 包。它用 MoleculeExperiment 存储转录本坐标，以及细胞、细胞核或感兴趣区域的边界，并据此分析细胞内部和外部的分子分布。用 SpatialFeatures 跑一遍主要有三步。</span></p>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">Generate new sub-cellular (sub-concentric, sub-sector) and extra-cellular (super-concentric, super-sector) boundaries (<code>loadBoundaries()</code>).</span><span class="chinese" lang="zh-Hans">用 <code>loadBoundaries()</code> 生成新的边界，把细胞内部划分为同心区域或扇形区域，也把细胞外部划分为同心区域或扇形区域。</span></li>
+</ol>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-spFeatures">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-spFeatures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/img-sub-cellular_SpatialFeatures.png" style="width:60.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-spFeatures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 23.2: The boundary feature types in SpatialFeature can be sub-cellular (A, sub-concentric; B, sub-sector) or extra-cellular (C, super-concentric; D, super-sector)
+</span><span class="chinese" lang="zh-Hans">图 23.2　SpatialFeatures 的边界特征包括细胞内的同心区域（A）和扇形区域（B），以及细胞外的同心区域（C）和扇形区域（D）。</span></figcaption></figure>
+</div>
+</div>
+</div>
+<ol start="2" type="1">
+<li><p class="parallel"><span class="english" lang="en">Calculate entropy-based metrics (<code>EntropyMatrix()</code>) for each cell across the boundary feature type.</span><span class="chinese" lang="zh-Hans">用 <code>EntropyMatrix()</code>，按边界类型为每个细胞计算基于熵的指标。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">Combine these information into a SingleCellExperiment object (<code>EntropySingleCellExperiment()</code>) containing a cell x feature matrix assay for each boundary feature type (sub-concentric, sub-sector, super-concentric, super-sector).</span><span class="chinese" lang="zh-Hans">用 <code>EntropySingleCellExperiment()</code> 把这些指标合成一个 SingleCellExperiment 对象。四种边界类型各占一组测量矩阵，每组矩阵记录各细胞对应的各项特征。</span></p></li>
+</ol>
+<p class="parallel"><span class="english" lang="en">These features can be used to cluster and identify cells with similar sub-cellular and/or extra-cellular expression patterns.</span><span class="chinese" lang="zh-Hans">有了这些特征，就可以把细胞按内部或外部表达分布聚类，找出分布模式相似的细胞。</span></p>
+</section></section><section class="level2" data-number="23.3" id="factor-modelling"><h2 class="anchored parallel" data-anchor-id="factor-modelling" data-number="23.3"><span class="english" lang="en">
+<span class="header-section-number">23.3</span> Factor modelling</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.3</span> 因子建模</span></h2>
+<section class="level3" data-number="23.3.1" id="fishfactor"><h3 class="anchored parallel" data-anchor-id="fishfactor" data-number="23.3.1"><span class="english" lang="en">
+<span class="header-section-number">23.3.1</span> FISHFactor</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.3.1</span> FISHFactor</span></h3>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/bioFAM/FISHFactor">FISHFactor</a></em> <span class="citation" data-cites="Walter2023-FISHFactor">(<a href="#ref-Walter2023-FISHFactor" role="doc-biblioref">Walter, Stegle, and Velten 2023</a>)</span> is another Python-based method for sub-cellular data analysis. It uses spatial Poisson point processes to model location of each transcript within each cell and spatially-aware Gaussian processes to identify sub-cellular localisation patterns.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/bioFAM/FISHFactor">FISHFactor</a></em> <span class="citation" data-cites="Walter2023-FISHFactor">(<a href="#ref-Walter2023-FISHFactor" role="doc-biblioref">Walter, Stegle, and Velten 2023</a>)</span> 是另一种用 Python 做亚细胞数据分析的方法。它用空间 Poisson 点过程对每个细胞中各个转录本的位置建模，再用考虑空间信息的高斯过程识别亚细胞定位模式。</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-fishFactor">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-fishFactor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/img-sub-cellular_FISHFactor.png" style="width:60.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-fishFactor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 23.3: FISHFactor method overview.
+</span><span class="chinese" lang="zh-Hans">图 23.3　FISHFactor 方法概览。</span></figcaption></figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">This approach focuses on transcript sub-cellular patterns or domains, which can be investigated further to gain biological insights <span class="citation" data-cites="Walter2023-FISHFactor">(<a href="#ref-Walter2023-FISHFactor" role="doc-biblioref">Walter, Stegle, and Velten 2023</a>)</span>.</span><span class="chinese" lang="zh-Hans">这种方法着眼于转录本在细胞内部形成的分布模式或空间区域。识别出这些模式后，还可以继续研究它们的生物学含义 <span class="citation" data-cites="Walter2023-FISHFactor">(<a href="#ref-Walter2023-FISHFactor" role="doc-biblioref">Walter, Stegle, and Velten 2023</a>)</span>。</span></p>
+</section></section><section class="level2" data-number="23.4" id="subcellular-clustering"><h2 class="anchored parallel" data-anchor-id="subcellular-clustering" data-number="23.4"><span class="english" lang="en">
+<span class="header-section-number">23.4</span> Subcellular clustering</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.4</span> 亚细胞聚类</span></h2>
+<section class="level3" data-number="23.4.1" id="clustermap"><h3 class="anchored parallel" data-anchor-id="clustermap" data-number="23.4.1"><span class="english" lang="en">
+<span class="header-section-number">23.4.1</span> ClusterMap</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.4.1</span> ClusterMap</span></h3>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/wanglab-broad/ClusterMap">ClusterMap</a></em> <span class="citation" data-cites="He2021-ClusterMap">(<a href="#ref-He2021-ClusterMap" role="doc-biblioref">He et al. 2021</a>)</span> is a Python-based method capable of segmentation-free spatial clustering of transcripts to multiple scales, thereby identifying sub-cellular domains that might represent sub-cellular structures or cell bodies or cell-level clusters representing cell types and domains. It can also perform cell segmentation and sub-cellular compartmentalization using just transcript locations. Depending on the radius used to measure neighborhood size around a transcript, it can identify clusters at sub-cellular (sub-cellular domains/compartments), cell (cell types), or tissue (domain) level, and perform sub-cellular or cell segmentation.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/wanglab-broad/ClusterMap">ClusterMap</a></em> <span class="citation" data-cites="He2021-ClusterMap">(<a href="#ref-He2021-ClusterMap" role="doc-biblioref">He et al. 2021</a>)</span> 是一种 Python 方法，可以直接根据转录本的位置做多尺度空间聚类，无须事先分割。由此找出的区域，有些对应亚细胞结构，有些对应细胞本体，而细胞级聚类可对应细胞类型或组织域。它也可以只用转录本位置进行细胞分割和亚细胞区域划分。关键参数是以多大的半径定义每个转录本的邻域。半径设在不同尺度，可以识别亚细胞的区室、各类细胞或组织区域，并在相应尺度上划分细胞内区域或细胞边界。</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-clustermap">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-clustermap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/img-sub-cellular_ClusterMap.png" style="width:60.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-clustermap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 23.4: Overview (a) and workflow (b) of ClusterMap method.
+</span><span class="chinese" lang="zh-Hans">图 23.4　ClusterMap 方法概览（a）及工作流程（b）。</span></figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section class="level2" data-number="23.5" id="testing-for-subcellular-localisation-and-co-localisation"><h2 class="anchored parallel" data-anchor-id="testing-for-subcellular-localisation-and-co-localisation" data-number="23.5"><span class="english" lang="en">
+<span class="header-section-number">23.5</span> Testing for subcellular localisation and co-localisation</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.5</span> 检验亚细胞定位和共定位</span></h2>
+<section class="level3" data-number="23.5.1" id="cellsp"><h3 class="anchored parallel" data-anchor-id="cellsp" data-number="23.5.1"><span class="english" lang="en">
+<span class="header-section-number">23.5.1</span> CellSP</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.5.1</span> CellSP</span></h3>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/bhavaygg/CellSP">CellSP</a></em> <span class="citation" data-cites="Aggarwal2025-CellSP">(<a href="#ref-Aggarwal2025-CellSP" role="doc-biblioref">Aggarwal and Sinha 2025</a>)</span> is a Python-based workflow for identifying sub-cellular patterns of transcripts that can be further used to identify and characterize gene-cell modules. It provides tools for visualizing the gene-cell modules and examining their functional significance.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/bhavaygg/CellSP">CellSP</a></em> <span class="citation" data-cites="Aggarwal2025-CellSP">(<a href="#ref-Aggarwal2025-CellSP" role="doc-biblioref">Aggarwal and Sinha 2025</a>)</span> 是一套 Python 分析流程。它先识别转录本的亚细胞分布模式，再利用这些模式找出并描述基因–细胞模块。还可以用它的工具可视化这些模块，查看它们有什么功能意义。</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-cellsp">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-cellsp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="../images/img-sub-cellular_CellSP.png" style="width:60.0%"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-cellsp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 23.5: Overview of CellSP applicability to sub-cellular data (a). CellSP identifies sub-cellular patterns (b) for gene-cell module discovery (b). It also provides tools for visualization of gene-cell modules (d).
+</span><span class="chinese" lang="zh-Hans">图 23.5　CellSP 适用于多种平台的亚细胞数据（a）。它先查找亚细胞分布模式（b），再识别基因–细胞模块（c），并提供模块可视化工具（d）。</span></figcaption></figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">CellSP uses AnnData format for single cell and spatial transcriptomics analysis. Internally, CellSP uses other tools, such as <em><a href="https://github.com/KrishnaswamyLab/MAGIC">MAGIC</a></em> <span class="citation" data-cites="vanDijk2018-MAGIC">(<a href="#ref-vanDijk2018-MAGIC" role="doc-biblioref">Dijk et al. 2018</a>)</span> for denoising, <em><a href="https://github.com/broadinstitute/Tangram">Tangram</a></em> <span class="citation" data-cites="Biancalani2021-Tangram">(<a href="#ref-Biancalani2021-Tangram" role="doc-biblioref">Biancalani et al. 2021</a>)</span> for imputation, <em><a href="https://github.com/bhavaygg/InSTAnT">InSTAnT</a></em> <span class="citation" data-cites="Kumar2024-Instant">(<a href="#ref-Kumar2024-Instant" role="doc-biblioref">Kumar et al. 2024</a>)</span> for identifying gene-pair sub-cellular co-localisation patterns, and <em><a href="https://github.com/salzman-lab/SPRAWL">SPRAWL</a></em> <span class="citation" data-cites="Bierman2024-SPRAWL">(<a href="#ref-Bierman2024-SPRAWL" role="doc-biblioref">Bierman et al. 2024</a>)</span> for identifying gene sub-cellular localisation patterns.</span><span class="chinese" lang="zh-Hans">CellSP 使用 AnnData 格式处理单细胞和空间转录组数据。内部调用了其他工具，例如用 <em><a href="https://github.com/KrishnaswamyLab/MAGIC">MAGIC</a></em> <span class="citation" data-cites="vanDijk2018-MAGIC">(<a href="#ref-vanDijk2018-MAGIC" role="doc-biblioref">Dijk et al. 2018</a>)</span> 去噪，用 <em><a href="https://github.com/broadinstitute/Tangram">Tangram</a></em> <span class="citation" data-cites="Biancalani2021-Tangram">(<a href="#ref-Biancalani2021-Tangram" role="doc-biblioref">Biancalani et al. 2021</a>)</span> 插补，用 <em><a href="https://github.com/bhavaygg/InSTAnT">InSTAnT</a></em> <span class="citation" data-cites="Kumar2024-Instant">(<a href="#ref-Kumar2024-Instant" role="doc-biblioref">Kumar et al. 2024</a>)</span> 识别基因对在细胞内部的共定位模式，用 <em><a href="https://github.com/salzman-lab/SPRAWL">SPRAWL</a></em> <span class="citation" data-cites="Bierman2024-SPRAWL">(<a href="#ref-Bierman2024-SPRAWL" role="doc-biblioref">Bierman et al. 2024</a>)</span> 识别基因的亚细胞定位模式。</span></p>
+<p class="parallel"><span class="english" lang="en">CellSP outputs a set of gene-cell modules for each sub-cellular pattern type (peripheral, radial, punctate, central, co-localisation). A gene-cell module represents a set of genes or gene pairs that have the same sub-cellular pattern across the same set of cells. The statistical significance of grouping is estimated using a Bonferroni-based score. In each module, genes and cells are characterized using gene ontology (GO) enrichment tests and cell type composition (if available), respectively.</span><span class="chinese" lang="zh-Hans">CellSP 为每种亚细胞分布模式分别返回一组基因–细胞模块。模式包括周边、放射状、点状、中心和共定位。每个模块把一组基因或基因配对，与一组细胞联系起来，表示这些基因在这些细胞里具有相同的亚细胞模式。用基于 Bonferroni 的得分衡量分组的统计显著性，再用基因本体（GO）富集分析描述模块中的基因。如果有细胞类型标签，也可查看模块中包含哪些类型。</span></p>
+<p class="parallel"><span class="english" lang="en">Some statistical tests for gene(s) localisation/co-localisation that can be performed using CellSP include:</span><span class="chinese" lang="zh-Hans">CellSP 可以做的基因定位或共定位检验，包括以下几种。</span></p>
+<ul>
+<li><p class="parallel"><span class="english" lang="en">Testing per cell - does a cell have significant sub-cellular localisation of a set of genes or gene-pairs?</span><span class="chinese" lang="zh-Hans">逐个细胞检验。一组基因或基因对在这个细胞里，有没有显著的亚细胞定位？</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">Testing across multiple cells - do cells belonging to a cell type/cluster have significant sub-cellular localisation of a gene or gene pair?</span><span class="chinese" lang="zh-Hans">跨多个细胞检验。同一类型或同一聚类的细胞中，某个基因或基因对有没有显著的亚细胞定位？</span></p></li>
+<li><p class="parallel"><span class="english" lang="en">Testing across multiple groups/samples - are specific genes differentially localized/co-localized in two cell types/clusters from one sample or a cell type/cluster from two different conditions?</span><span class="chinese" lang="zh-Hans">跨多个组或样本检验。在一个样本的两种细胞类型或两个细胞群之间，或在两种条件下同一类型或同一群细胞之间，特定基因的亚细胞定位或共定位有差别吗？</span></p></li>
+</ul></section><section class="level3" data-number="23.5.2" id="spagnn"><h3 class="anchored parallel" data-anchor-id="spagnn" data-number="23.5.2"><span class="english" lang="en">
+<span class="header-section-number">23.5.2</span> SpaGNN</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.5.2</span> SpaGNN</span></h3>
+<p class="parallel"><span class="english" lang="en"><a href="https://github.com/coskunlab/spaGNN">SpaGNN</a> <span class="citation" data-cites="Fang2023-SpaGNN">(<a href="#ref-Fang2023-SpaGNN" role="doc-biblioref">Fang et al. 2023</a>)</span> is another Python-based pipeline for sub-cellular analyses, including:</span><span class="chinese" lang="zh-Hans"><a href="https://github.com/coskunlab/spaGNN">SpaGNN</a> <span class="citation" data-cites="Fang2023-SpaGNN">(<a href="#ref-Fang2023-SpaGNN" role="doc-biblioref">Fang et al. 2023</a>)</span> 是另一套用 Python 做亚细胞分析的流程，主要分为下面几步。</span></p>
+<ul>
+<li><p class="parallel"><span class="english" lang="en"><strong>Sub-cellular clustering</strong> of transcript locations into sub-cellular patches with high transcript density using Leiden graph clustering.</span><span class="chinese" lang="zh-Hans"><strong>亚细胞聚类。</strong>根据转录本位置构图，用 Leiden 算法找出转录本密度较高的亚细胞区域。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><strong>Sub-cellular patch analysis</strong>, where transcripts of each gene in each patch are summed to generate a patch x gene counts data. This is used to calculate Pearson’s correlation between genes across all patches, to identify gene pairs that often co-localize. The statistical significance of these correlation values can be assessed using a t-test.</span><span class="chinese" lang="zh-Hans"><strong>分析亚细胞区域。</strong>统计每个区域内各基因的转录本数，得到「区域 × 基因」计数矩阵。用这张矩阵计算每两个基因在这些区域中的 Pearson 相关系数，找出经常共定位的基因对。可以用 t 检验评估相关系数的统计显著性。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><strong>Sub-cellular local neighborhoods</strong> are detected within a patch by identifying 9 nearest neighbors of each transcript in the patch. Further analysis involves summing transcript counts in the local neighborhoods and calculating Pearson’s correlation between genes. Through permutation analysis, a proximity score is calculated for each gene pair in the patch.</span><span class="chinese" lang="zh-Hans"><strong>找出亚细胞局部邻域。</strong>对每个区域内的每个转录本，找出它的 9 个最近邻。然后在局部邻域内汇总转录本计数，计算基因之间的 Pearson 相关系数。再通过置换分析，给区域内的每对基因计算一个邻近得分。</span></p></li>
+</ul>
+<p class="parallel"><span class="english" lang="en">Depending on availability of cell type data, additional questions can be asked. For example, how similar are the patch correlations between same/different cell types, or how consistent is the sub-cellular co-localisation of a gene pair in same/different cell types?</span><span class="chinese" lang="zh-Hans">如果还有细胞类型信息，可以追问，同类和异类细胞中，亚细胞区域的基因相关性有多相似？同一对基因在同类和异类细胞中的共定位，有多一致？</span></p>
+</section></section><section class="level2" data-number="23.6" id="considerations"><h2 class="anchored parallel" data-anchor-id="considerations" data-number="23.6"><span class="english" lang="en">
+<span class="header-section-number">23.6</span> Considerations</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.6</span> 分析时的注意事项</span></h2>
+<section class="level3" data-number="23.6.1" id="d-versus-3d"><h3 class="anchored parallel" data-anchor-id="d-versus-3d" data-number="23.6.1"><span class="english" lang="en">
+<span class="header-section-number">23.6.1</span> 2D <em>versus</em> 3D</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">23.6.1</span> 二维<em>与</em>三维</span></h3>
+<p class="parallel"><span class="english" lang="en">A majority of the molecule-resolved SRT data are 2D projections of 3D structures, such as cells, organelles, or even processes like RNA transport. A few imaging-based SRT technologies are capable of measuring tissue depth as z-axis, generating 3D coordinates with a sparse z-axis. However, working with 2D <em>vs</em> 3D data is not so different, since spatial relations are often captured as neighborhoods defined by Euclidean or other distance measures between locations, irrespective of coordinate dimension. Therefore, many tools are able to use n-dimension coordinates for measuring spatial relationships. For example, ClusterMap can use 3D coordinates by using <code>z_radius</code> for z-axis data, if its available, whereas for 2D coordinates it sets <code>z_radius = 0</code> <span class="citation" data-cites="He2021-ClusterMap">(<a href="#ref-He2021-ClusterMap" role="doc-biblioref">He et al. 2021</a>)</span>.</span><span class="chinese" lang="zh-Hans">大部分单分子分辨率的空间转录组数据，是细胞、细胞器等三维结构在二维中的投影，连 RNA 运输这样的过程也可能通过投影来观察。一些成像型技术也能测到组织深度，得到 z 轴采样较稀疏的三维坐标。处理二维<em>或</em>三维数据，分析思路往往相近，因为不管有几维，都可以用欧氏距离等度量定义邻域。很多工具因此能用任意维数的坐标来衡量空间关系。例如，有 z 轴数据时，ClusterMap 可用 <code>z_radius</code> 处理三维坐标。只有二维坐标时则设为 <code>z_radius = 0</code> <span class="citation" data-cites="He2021-ClusterMap">(<a href="#ref-He2021-ClusterMap" role="doc-biblioref">He et al. 2021</a>)</span>。</span></p>
+</section></section><section class="level2 unnumbered" id="references"><h2 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h2>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Aggarwal2025-CellSP" role="listitem">
+Aggarwal, Bhavay, and Saurabh Sinha. 2025. <span>“CellSP: Module Discovery and Visualization for Subcellular Spatial Transcriptomics Data.”</span> <em>bioRxiv</em>, January. <a href="https://doi.org/10.1101/2025.01.12.632553">https://doi.org/10.1101/2025.01.12.632553</a>.
+</div>
+<div class="csl-entry" id="ref-Biancalani2021-Tangram" role="listitem">
+Biancalani, Tommaso, Gabriele Scalia, Lorenzo Buffoni, Raghav Avasthi, Ziqing Lu, Aman Sanger, Neriman Tokcan, et al. 2021. <span>“Deep Learning and Alignment of Spatially Resolved Single-Cell Transcriptomes with Tangram.”</span> <em>Nature Methods</em> 18: 1352–62. <a href="https://doi.org/10.1038/s41592-021-01264-7">https://doi.org/10.1038/s41592-021-01264-7</a>.
+</div>
+<div class="csl-entry" id="ref-Bierman2024-SPRAWL" role="listitem">
+Bierman, Rob, Jui M Dave, Daniel M Greif, and Julia Salzman. 2024. <span>“Statistical Analysis Supports Pervasive RNA Subcellular Localization and Alternative 3’ UTR Regulation.”</span> <em>eLife</em> 12 (December). <a href="https://doi.org/10.7554/elife.87517">https://doi.org/10.7554/elife.87517</a>.
+</div>
+<div class="csl-entry" id="ref-Cassella2022-subcell-analysis" role="listitem">
+Cassella, Lucia, and Anne Ephrussi. 2022. <span>“Subcellular Spatial Transcriptomics Identifies Three Mechanistically Different Classes of Localizing RNAs.”</span> <em>Nature Communications</em> 13 (1). <a href="https://doi.org/10.1038/s41467-022-34004-2">https://doi.org/10.1038/s41467-022-34004-2</a>.
+</div>
+<div class="csl-entry" id="ref-vanDijk2018-MAGIC" role="listitem">
+Dijk, David van, Roshan Sharma, Juozas Nainys, Kristina Yim, Pooja Kathail, Ambrose J. Carr, Cassandra Burdziak, et al. 2018. <span>“Recovering Gene Interactions from Single-Cell Data Using Data Diffusion.”</span> <em>Cell</em> 174 (3): 716–729.e27. <a href="https://doi.org/10.1016/j.cell.2018.05.061">https://doi.org/10.1016/j.cell.2018.05.061</a>.
+</div>
+<div class="csl-entry" id="ref-Fang2023-SpaGNN" role="listitem">
+Fang, Zhou, Adam J. Ford, Thomas Hu, Nicholas Zhang, Athanasios Mantalaris, and Ahmet F. Coskun. 2023. <span>“Subcellular Spatially Resolved Gene Neighborhood Networks in Single Cells.”</span> <em>Cell Reports Methods</em> 3 (5): 100476. <a href="https://doi.org/10.1016/j.crmeth.2023.100476">https://doi.org/10.1016/j.crmeth.2023.100476</a>.
+</div>
+<div class="csl-entry" id="ref-He2021-ClusterMap" role="listitem">
+He, Yichun, Xin Tang, Jiahao Huang, Jingyi Ren, Haowen Zhou, Kevin Chen, Albert Liu, et al. 2021. <span>“ClusterMap for Multi-Scale Clustering Analysis of Spatial Gene Expression.”</span> <em>Nature Communications</em> 12 (1). <a href="https://doi.org/10.1038/s41467-021-26044-x">https://doi.org/10.1038/s41467-021-26044-x</a>.
+</div>
+<div class="csl-entry" id="ref-Kumar2024-Instant" role="listitem">
+Kumar, Anurendra, Alex W. Schrader, Bhavay Aggarwal, Ali Ebrahimpour Boroojeny, Marisa Asadian, JuYeon Lee, You Jin Song, Sihai Dave Zhao, Hee-Sun Han, and Saurabh Sinha. 2024. <span>“Intracellular Spatial Transcriptomic Analysis Toolkit (InSTAnT).”</span> <em>Nature Communications</em> 15 (1). <a href="https://doi.org/10.1038/s41467-024-49457-w">https://doi.org/10.1038/s41467-024-49457-w</a>.
+</div>
+<div class="csl-entry" id="ref-Mah2024-Bento" role="listitem">
+Mah, Clarence K., Noorsher Ahmed, Nicole A. Lopez, Dylan C. Lam, Avery Pong, Alexander Monell, Colin Kern, et al. 2024. <span>“Bento: A Toolkit for Subcellular Analysis of Spatial Transcriptomics Data.”</span> <em>Genome Biology</em> 25 (1). <a href="https://doi.org/10.1186/s13059-024-03217-7">https://doi.org/10.1186/s13059-024-03217-7</a>.
+</div>
+<div class="csl-entry" id="ref-Novoselsky2025-subcell-visiumhd" role="listitem">
+Novoselsky, Roy, Ofra Golani, Tal Barkai, Merav Kedmi, Inna Goliand, Michal Fine, Ilan Kent, Ido Nachmany, and Shalev Itzkovitz. 2025. <span>“Subcellular mRNA Localization Patterns Across Tissues Resolved with Spatial Transcriptomics.”</span> <em>bioRxiv</em>, September. <a href="https://doi.org/10.1101/2025.09.07.674688">https://doi.org/10.1101/2025.09.07.674688</a>.
+</div>
+<div class="csl-entry" id="ref-PetersCouto2023-MoleculeExperiment" role="listitem">
+Peters Couto, Bárbara Zita, Nicholas Robertson, Ellis Patrick, and Shila Ghazanfar. 2023. <span>“MoleculeExperiment Enables Consistent Infrastructure for Molecule-Resolved Spatial Omics Data in Bioconductor.”</span> <em>Bioinformatics</em> 39 (btad550, 9). <a href="https://doi.org/10.1093/bioinformatics/btad550">https://doi.org/10.1093/bioinformatics/btad550</a>.
+</div>
+<div class="csl-entry" id="ref-Walter2023-FISHFactor" role="listitem">
+Walter, Florin C, Oliver Stegle, and Britta Velten. 2023. <span>“FISHFactor: A Probabilistic Factor Model for Spatial Transcriptomics Data with Subcellular Resolution.”</span> Edited by Christina Kendziorski. <em>Bioinformatics</em> 39 (5). <a href="https://doi.org/10.1093/bioinformatics/btad183">https://doi.org/10.1093/bioinformatics/btad183</a>.
+</div>
+</div>
+</section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="细胞间通信" class="pagination-link" href="img-cell-cell-communication.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="分析流程：Xenium" class="pagination-link" href="img-workflow-xenium.html">
+<span class="nav-page-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

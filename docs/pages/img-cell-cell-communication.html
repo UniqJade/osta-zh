@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 22 章 细胞间通信 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="img-sub-cellular-analysis.html" rel="next"/>
+<link href="img-neighborhood-analysis.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/img-cell-cell-communication.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked slimcontent quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="img-introduction.html">成像型平台</a></li><li class="breadcrumb-item"><a href="img-cell-cell-communication.html"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li>
+<a class="nav-link active" data-scroll-target="#preamble" href="#preamble" id="toc-preamble"><span class="header-section-number">22.1</span> 开始之前</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">22.1.1</span> 怎样理解细胞间通信</a></li>
+<li><a class="nav-link" data-scroll-target="#dependencies" href="#dependencies" id="toc-dependencies"><span class="header-section-number">22.1.2</span> 依赖包</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#commot" href="#commot" id="toc-commot"><span class="header-section-number">22.2</span> COMMOT</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#python-setup" href="#python-setup" id="toc-python-setup"><span class="header-section-number">22.2.1</span> 配置 Python</a></li>
+<li><a class="nav-link" data-scroll-target="#lr-retrieval" href="#lr-retrieval" id="toc-lr-retrieval"><span class="header-section-number">22.2.2</span> 获取配体–受体对</a></li>
+<li><a class="nav-link" data-scroll-target="#ccc-inference" href="#ccc-inference" id="toc-ccc-inference"><span class="header-section-number">22.2.3</span> 推断细胞间通信</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#visualization" href="#visualization" id="toc-visualization"><span class="header-section-number">22.3</span> 可视化</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#in-space" href="#in-space" id="toc-in-space"><span class="header-section-number">22.3.1</span> 把信号画回切片</a></li>
+<li><a class="nav-link" data-scroll-target="#in-general" href="#in-general" id="toc-in-general"><span class="header-section-number">22.3.2</span> 按亚群、区域或样本汇总</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">22.4</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="img-introduction.html">成像型平台</a></li><li class="breadcrumb-item"><a href="img-cell-cell-communication.html"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-img-cell-cell-communication"><span class="chapter-number">22</span>  <span class="chapter-title">Cell-cell communication</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">22</span> 章　<span class="chapter-title">细胞间通信</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="22.1" id="preamble"><h2 class="anchored parallel" data-anchor-id="preamble" data-number="22.1"><span class="english" lang="en">
+<span class="header-section-number">22.1</span> Preamble</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.1</span> 开始之前</span></h2>
+<section class="level3" data-number="22.1.1" id="introduction"><h3 class="anchored parallel" data-anchor-id="introduction" data-number="22.1.1"><span class="english" lang="en">
+<span class="header-section-number">22.1.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.1.1</span> 怎样理解细胞间通信</span></h3>
+<p class="parallel"><span class="english" lang="en">Having identified spatial patterns in cellular organization and gene expression, it is further of interest to characterize how cells coordinate activity through i) their (physical) community context, or cell-cell <em>interactions</em> (CCI); and, ii) protein-mediated signaling, or cell-cell <em>communication</em> (CCC).</span><span class="chinese" lang="zh-Hans">找到了细胞组织和基因表达的空间模式后，还可以问，细胞怎样协同活动？一方面，要看它们在组织里与哪些细胞相邻，也就是细胞间<em>相互作用</em>（CCI）。另一方面，要看蛋白质介导的信号传递，也就是细胞间<em>通信</em>（CCC）。</span></p>
+<p class="parallel"><span class="english" lang="en">Mechanisms underlying inter-cellular interaction and communication have been classified as <em>autocrine, juxtacrine, paracrine, and endocrine</em> to refer to <em>intra-cellular, contact-dependent, close- and long-range</em> signaling events, respectively <span class="citation" data-cites="Armingol2020">(<a href="#ref-Armingol2020" role="doc-biblioref">Armingol et al. 2020</a>)</span>. Paracrine events, for instance, depend on diffusion of signaling molecules between proximal cells; endocrine events are mediated by molecules (typically hormones) that travel between distal cells through extracellular fluids.</span><span class="chinese" lang="zh-Hans">细胞之间的相互作用和通信可按机制分为<em>自分泌、接触依赖型信号、旁分泌和内分泌</em>，分别指<em>作用于发送信号的细胞自身、依靠细胞接触、发生在近距离或发生在远距离</em>的信号过程 <span class="citation" data-cites="Armingol2020">(<a href="#ref-Armingol2020" role="doc-biblioref">Armingol et al. 2020</a>)</span>。例如，旁分泌依靠信号分子在相邻细胞之间扩散。内分泌则靠分子在细胞外体液中传递信号，这些分子通常是激素，可以作用于距离较远的细胞。</span></p>
+<p class="parallel"><span class="english" lang="en">In scRNA-seq data, CCI/C is commonly studied through ligand-receptor (LR) pairs, but corresponding tools are restricted to gene expression only; e.g., <em><a href="https://github.com/ventolab/CellphoneDB">CellphoneDB</a></em> <span class="citation" data-cites="Efremova2020-CellPhoneDB">(<a href="#ref-Efremova2020-CellPhoneDB" role="doc-biblioref">Efremova et al. 2020</a>)</span>. However, incorporating spatial information should enrich this type of analysis because distances between cells play a key role in inter-cellular signaling.</span><span class="chinese" lang="zh-Hans">单细胞 RNA 测序常通过配体–受体（LR）对推断细胞间相互作用和通信，例如用 <em><a href="https://github.com/ventolab/CellphoneDB">CellphoneDB</a></em> <span class="citation" data-cites="Efremova2020-CellPhoneDB">(<a href="#ref-Efremova2020-CellPhoneDB" role="doc-biblioref">Efremova et al. 2020</a>)</span>。这类工具只能使用表达数据。细胞之间的信号传递很受距离影响，所以加上空间信息后，能进一步看出哪些细胞之间更可能有信号。</span></p>
+<p class="parallel"><span class="english" lang="en">Methods developed for CCI/C analysis of spatial (transcript)omics data consider cellular distances to adjust interactions predicted from expression, and typically aim at quantifying spatial co-expression of LRs (that is, between proximal cells). Such analyses need not be limited to LRs, however.</span><span class="chinese" lang="zh-Hans">为处理空间（转录）组数据而开发的方法，把细胞之间的距离纳入模型，根据距离调整仅凭表达量预测的相互作用。常见做法是度量相近的细胞是否在空间上共同表达配体和受体。类似分析也可用在配体–受体对以外的对象上。</span></p>
+<p class="parallel"><span class="english" lang="en">In principle, any CCC tool may be turned into a spatial one by:</span><span class="chinese" lang="zh-Hans">原则上，现有的细胞间通信工具都可以结合空间信息来用，可以在推断前或推断后筛选。</span></p>
+<ol type="1">
+<li><p class="parallel"><span class="english" lang="en"><strong>pre-filtering:</strong> select a spatial neighborhood,<br/>
+and apply CCC inference to selected observations.</span><span class="chinese" lang="zh-Hans"><strong>先筛选。</strong>先圈定一个空间邻域，<br/>再用选中的观测做通信推断。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><strong>post-filtering:</strong> apply CCC inference,<br/>
+and filter results based on spatial proximity.</span><span class="chinese" lang="zh-Hans"><strong>后筛选。</strong>先推断细胞间通信，<br/>再按细胞的空间距离筛选结果。</span></p></li>
+</ol>
+<p class="parallel"><span class="english" lang="en">The reason we might choose to take one of these approaches is because CCC modeling frameworks designed for single cell data are typically less complex. Consequently, they tend to be more interpretable, easier and faster to run.</span><span class="chinese" lang="zh-Hans">之所以可以考虑这样做，是因为为单细胞数据设计的通信模型通常没那么复杂，结果比较容易理解，运行起来也往往更简便、更快。</span></p>
+<!--
+Cell-cell communication analyses aim to investigate how cells interact within tissues through signaling pathways and communication networks.
+
+Several methods have been developed for these types of analyses. In general, these methods require annotated cell types, spatial coordinates, and curated lists of ligand-receptor (L-R) pairs (and optionaly pathway or target gene sets) as inputs. Ligand-receptor pairs can be accessed from databases including `OmniPath`, `CellChatDB`, `CellPhoneDB`, and others.
+-->
+</section><section class="level3" data-number="22.1.2" id="dependencies"><h3 class="anchored parallel" data-anchor-id="dependencies" data-number="22.1.2"><span class="english" lang="en">
+<span class="header-section-number">22.1.2</span> Dependencies</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.1.2</span> 依赖包</span></h3>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org">tidyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://bioconductor.org/packages/scater/">scater</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">scuttle</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lmweber/ggspavis">ggspavis</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://anndataR.scverse.org/">anndataR</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com">patchwork</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/reticulate/">reticulate</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Bioconductor/BiocParallel">BiocParallel</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drighelli/SpatialExperiment">SpatialExperiment</a></span><span class="op">)</span></span>
+<span><span class="co"># load data from previous chapter</span></span>
+<span><span class="co"># (past quality control &amp; clustered)</span></span>
+<span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="st">"img-spe_cl.rds"</span><span class="op">)</span></span>
+<span><span class="co"># specify whether/how to </span></span>
+<span><span class="co"># perform parallelization</span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocParallel/man/MulticoreParam-class.html">MulticoreParam</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section></section><section class="level2 page-columns page-full" data-number="22.2" id="commot"><h2 class="anchored parallel" data-anchor-id="commot" data-number="22.2"><span class="english" lang="en">
+<span class="header-section-number">22.2</span> COMMOT</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.2</span> COMMOT</span></h2>
+<p class="parallel"><span class="english" lang="en">Here we run <em><a href="https://github.com/zcang/COMMOT">COMMOT</a></em> <span class="citation" data-cites="Cang2023-COMMOT">(<a href="#ref-Cang2023-COMMOT" role="doc-biblioref">Cang et al. 2023</a>)</span>, an optimal transport-based approach that models competition between sender and receiver signals, can account for multimeric interactions, considers cell-cell distances, and is linked to databases of signalling interactions and pathways.</span><span class="chinese" lang="zh-Hans">这里用 <em><a href="https://github.com/zcang/COMMOT">COMMOT</a></em> <span class="citation" data-cites="Cang2023-COMMOT">(<a href="#ref-Cang2023-COMMOT" role="doc-biblioref">Cang et al. 2023</a>)</span>。这是一种基于最优传输的方法，模拟发送与接收信号时的竞争，能纳入多聚体相互作用和细胞间距离，也可以使用已整理好的信号相互作用和通路数据库。</span></p>
+<p class="parallel"><span class="english" lang="en">Since <code>COMMOT</code> is available as a Python package, we can access it from R using <em><a href="https://bioconductor.org/packages/3.24/reticulate">reticulate</a></em> with a Conda environment (see <a class="quarto-xref" href="bkg-python-interoperability.html"><span>Chapter 7</span></a>).</span><span class="chinese" lang="zh-Hans"><code>COMMOT</code> 是 Python 包，可以在 Conda 环境中用 <em><a href="https://bioconductor.org/packages/3.24/reticulate">reticulate</a></em> 从 R 调用，见<a class="quarto-xref" href="bkg-python-interoperability.html"><span>第 7 章</span></a>。</span></p>
+<section class="level3 page-columns page-full" data-number="22.2.1" id="python-setup"><h3 class="anchored parallel" data-anchor-id="python-setup" data-number="22.2.1"><span class="english" lang="en">
+<span class="header-section-number">22.2.1</span> Python setup</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.2.1</span> 配置 Python</span></h3>
+<p class="parallel"><span class="english" lang="en">We first set up a Python environment. Here, we do this by re-using the Conda environment created in <a class="quarto-xref" href="bkg-python-interoperability.html"><span>Chapter 7</span></a>, in order to speed up the book build time. Alternatively, a new environment could also be set up instead (see <a class="quarto-xref" href="bkg-python-interoperability.html"><span>Chapter 7</span></a>).</span><span class="chinese" lang="zh-Hans">先准备 Python 环境。为了让本书构建得更快，示例沿用<a class="quarto-xref" href="bkg-python-interoperability.html"><span>第 7 章</span></a>建好的 Conda 环境。也可以按照<a class="quarto-xref" href="bkg-python-interoperability.html"><span>第 7 章</span></a>的步骤另建一个环境。</span></p>
+<div class="no-row-height column-margin column-container"><div class="margin-aside">
+<p class="parallel"><span class="english" lang="en">Alternatively, one could set up a <code>conda</code> environment (or similar) outside of R, following the authors’ <a href="https://commot.readthedocs.io/en/latest/installation.html">installation instructions</a> for <code>COMMOT</code>, and activate it with <code><a href="https://rstudio.github.io/reticulate/reference/use_python.html">reticulate::use_condaenv()</a></code>.</span><span class="chinese" lang="zh-Hans">还可以在 R 之外配置 <code>conda</code> 或类似环境，依照 <code>COMMOT</code> 作者的<a href="https://commot.readthedocs.io/en/latest/installation.html">安装说明</a>装好包，再用 <code><a href="https://rstudio.github.io/reticulate/reference/use_python.html">reticulate::use_condaenv()</a></code> 启用。</span></p>
+</div></div><div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># re-use environment from Python interoperability chapter</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html">use_virtualenv</a></span><span class="op">(</span><span class="st">"OSTA"</span>, required<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section><section class="level3" data-number="22.2.2" id="lr-retrieval"><h3 class="anchored parallel" data-anchor-id="lr-retrieval" data-number="22.2.2"><span class="english" lang="en">
+<span class="header-section-number">22.2.2</span> LR retrieval</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.2.2</span> 获取配体–受体对</span></h3>
+<p class="parallel"><span class="english" lang="en">First, we retrieve ligand-receptor interactions (and a lot more!) from <a href="http://www.cellchat.org/">CellChatDB</a> <span class="citation" data-cites="Jin2021-CellChat">(<a href="#ref-Jin2021-CellChat" role="doc-biblioref">Jin et al. 2021</a>)</span> using <code>COMMOT</code>’s <code>ligand_receptor_database()</code> function.</span><span class="chinese" lang="zh-Hans">先用 <code>COMMOT</code> 的 <code>ligand_receptor_database()</code> 函数，从 <a href="http://www.cellchat.org/">CellChatDB</a> <span class="citation" data-cites="Jin2021-CellChat">(<a href="#ref-Jin2021-CellChat" role="doc-biblioref">Jin et al. 2021</a>)</span> 取回配体–受体相互作用等信息。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># retrieve LR interaction from CellChatDB</span></span>
+<span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/reticulate/reference/import.html">import</a></span><span class="op">(</span><span class="st">"commot"</span><span class="op">)</span></span>
+<span><span class="va">db</span> <span class="op">&lt;-</span> <span class="va">ct</span><span class="op">$</span><span class="va">pp</span><span class="op">$</span><span class="fu">ligand_receptor_database</span><span class="op">(</span></span>
+<span>    species<span class="op">=</span><span class="st">"human"</span>, </span>
+<span>    database<span class="op">=</span><span class="st">"CellChat"</span>, </span>
+<span>    signaling_type<span class="op">=</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">db</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ligand"</span>, <span class="st">"receptor"</span>, <span class="st">"pathway"</span>, <span class="st">"type"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">db</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##    ligand      receptor pathway               type
+##  0  TGFB1 TGFBR1_TGFBR2    TGFb Secreted Signaling
+##  1  TGFB2 TGFBR1_TGFBR2    TGFb Secreted Signaling
+##  2  TGFB3 TGFBR1_TGFBR2    TGFb Secreted Signaling
+##  3  TGFB1 ACVR1B_TGFBR2    TGFb Secreted Signaling
+##  4  TGFB1 ACVR1C_TGFBR2    TGFb Secreted Signaling
+##  5  TGFB2 ACVR1B_TGFBR2    TGFb Secreted Signaling</code></pre>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">While we obtain 1939 interactions from above, the vast majority of genes involved are missing from our panel. Filtering for those that are fully covered, we are left with very few:</span><span class="chinese" lang="zh-Hans">数据库共返回 1,939 组相互作用，但涉及的基因大多没有被这个面板测到。只保留组成基因都在面板里的配对后，剩下的就很少了。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># interaction types &amp;</span></span>
+<span><span class="co"># number of interactions</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">db</span><span class="op">$</span><span class="va">type</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  
+##   Cell-Cell Contact       ECM-Receptor Secreted Signaling 
+##                 319                421               1199</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># number of unique features</span></span>
+<span><span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">db</span><span class="op">$</span><span class="va">ligand</span>, <span class="va">db</span><span class="op">$</span><span class="va">receptor</span><span class="op">)</span></span>
+<span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html">strsplit</a></span><span class="op">(</span><span class="va">lr</span>, <span class="st">"-"</span><span class="op">)</span></span>
+<span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">ss</span>, <span class="va">.subset</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  [1] 983</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># filer for those fully covered by the panel</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">db</span>, <span class="fl">1</span>, \<span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html">strsplit</a></span><span class="op">(</span><span class="va">.</span><span class="op">[</span><span class="st">"receptor"</span><span class="op">]</span>, <span class="st">"_"</span><span class="op">)</span></span>
+<span>    <span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">.</span><span class="op">[</span><span class="st">"ligand"</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">rs</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="va">lr</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">(</span><span class="va">db</span> <span class="op">&lt;-</span> <span class="va">db</span><span class="op">[</span><span class="va">keep</span>, <span class="op">]</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##         ligand receptor pathway               type
+##  711    CXCL12    CXCR4    CXCL Secreted Signaling
+##  882       PTN     SDC4     PTN Secreted Signaling
+##  905      EDN1    EDNRB     EDN Secreted Signaling
+##  1640    PTPRC     MRC1    CD45  Cell-Cell Contact
+##  1644     CD80    CD274    CD80  Cell-Cell Contact
+##  1646     CD80    CTLA4    CD80  Cell-Cell Contact
+##  1648     CD86    CTLA4    CD86  Cell-Cell Contact
+##  1657     CDH1     CDH1     CDH  Cell-Cell Contact
+##  1671     CD69    KLRB1    CLEC  Cell-Cell Contact
+##  1834    NCAM1    NCAM1    NCAM  Cell-Cell Contact
+##  1887    CD274    PDCD1   PD-L1  Cell-Cell Contact
+##  1888 PDCD1LG2    PDCD1    PDL2  Cell-Cell Contact
+##  1889   PECAM1   PECAM1  PECAM1  Cell-Cell Contact</code></pre>
+</div>
+</div>
+</section><section class="level3 page-columns page-full" data-number="22.2.3" id="ccc-inference"><h3 class="anchored parallel" data-anchor-id="ccc-inference" data-number="22.2.3"><span class="english" lang="en">
+<span class="header-section-number">22.2.3</span> CCC inference</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.2.3</span> 推断细胞间通信</span></h3>
+<p class="parallel"><span class="english" lang="en">To reduce runtime, we will restrict analysis to a 2mm<span class="math inline">\(2\)</span> tissue section:</span><span class="chinese" lang="zh-Hans">为了运行得快一点，只分析面积约 2 mm<span class="math inline">\(2\)</span> 的一块组织。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># subset data to features being considered</span></span>
+<span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html">strsplit</a></span><span class="op">(</span><span class="va">db</span><span class="op">$</span><span class="va">receptor</span>, <span class="st">"_"</span><span class="op">)</span></span>
+<span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">ss</span>, <span class="va">.subset</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">spe</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">db</span><span class="op">$</span><span class="va">ligand</span>, <span class="va">rs</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co"># assign spatial coordinates to 'spatial' </span></span>
+<span><span class="co"># reduced dimension slot (required by 'COMMOT')</span></span>
+<span><span class="va">xy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sub</span>, <span class="st">"spatial"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">xy</span></span>
+<span></span>
+<span><span class="co"># get indices of cells that fall</span></span>
+<span><span class="co"># into a (2mm) x (2mm) window</span></span>
+<span><span class="va">cs</span> <span class="op">&lt;-</span></span>
+<span>    <span class="va">xy</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="fl">1500</span> <span class="op">&amp;</span> <span class="va">xy</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="fl">3500</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">xy</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="fl">2000</span> <span class="op">&amp;</span> <span class="va">xy</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="fl">4000</span></span>
+<span></span>
+<span><span class="co"># print number of genes x cells left</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">sub</span><span class="op">[</span>, <span class="va">cs</span><span class="op">]</span><span class="op">)</span> </span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  [1]    19 15003</code></pre>
+</div>
+</div>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en">We now perform run CCC inference, using <em><a href="https://bioconductor.org/packages/3.24/anndataR">anndataR</a></em>’s <code>as_AnnData</code> function to convert our <code>spe</code> in R to an <code>AnnData</code> object in Python. Note that in real settings (e.g., lots of interactions across lots of cells), this can be parallelized, e.g., across fields of view (FOVs) or tissue sections. </span><span class="chinese" lang="zh-Hans">现在开始推断细胞间通信。用 <em><a href="https://bioconductor.org/packages/3.24/anndataR">anndataR</a></em> 的 <code>as_AnnData</code> 将 R 中的 <code>spe</code> 转成 Python 的 <code>AnnData</code> 对象。实际分析中，如果细胞和相互作用很多，可以按视野（FOV）或组织切片并行运行。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">For documentation on parameter meaning and choices, see the <a href="https://commot.readthedocs.io/en/latest/notebooks/%20visium-mouse_brain.html#Spatial-communication-inference">tutorial</a>.</span><span class="chinese" lang="zh-Hans">各个参数的含义及选择方法，见 <a href="https://commot.readthedocs.io/en/latest/notebooks/%20visium-mouse_brain.html#Spatial-communication-inference">教程</a>。</span></span></div></div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># convert 'SpatialExperiment' (R) to </span></span>
+<span><span class="co"># 'AnnData' (Python) using 'anndataR'</span></span>
+<span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://anndataR.scverse.org/reference/as_AnnData.html">as_AnnData</a></span><span class="op">(</span><span class="va">sub</span>, </span>
+<span>    x_mapping<span class="op">=</span><span class="st">"logcounts"</span>, </span>
+<span>    output_class<span class="op">=</span><span class="st">"ReticulateAnnData"</span><span class="op">)</span></span>
+<span><span class="co"># run CCC inference using 'COMMOT'</span></span>
+<span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/reticulate/reference/import.html">import</a></span><span class="op">(</span><span class="st">"commot"</span><span class="op">)</span></span>
+<span><span class="va">ct</span><span class="op">$</span><span class="va">tl</span><span class="op">$</span><span class="fu">spatial_communication</span><span class="op">(</span><span class="va">ad</span>,</span>
+<span>    database_name<span class="op">=</span><span class="st">"CellChatDB"</span>,</span>
+<span>    dis_thr<span class="op">=</span><span class="fl">10</span>,  </span>
+<span>    df_ligrec<span class="op">=</span><span class="va">db</span>,</span>
+<span>    heteromeric<span class="op">=</span><span class="cn">TRUE</span>,</span>
+<span>    pathway_sum<span class="op">=</span><span class="cn">TRUE</span>,</span>
+<span>    heteromeric_rule<span class="op">=</span><span class="st">"min"</span>,</span>
+<span>    heteromeric_delimiter<span class="op">=</span><span class="st">"_"</span><span class="op">)</span></span>
+<span><span class="co"># extract 'data.frame's containing</span></span>
+<span><span class="co"># sender &amp; receiver CCC estimates</span></span>
+<span><span class="va">ccc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    s<span class="op">=</span><span class="va">ad</span><span class="op">$</span><span class="va">obsm</span><span class="op">$</span><span class="va">`commot-CellChatDB-sum-sender`</span>,</span>
+<span>    r<span class="op">=</span><span class="va">ad</span><span class="op">$</span><span class="va">obsm</span><span class="op">$</span><span class="va">`commot-CellChatDB-sum-receiver`</span><span class="op">)</span></span>
+<span><span class="co"># add CCC inference results as cell metadata</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">df</span> <span class="kw">in</span> <span class="va">ccc</span><span class="op">)</span> <span class="fu">colData</span><span class="op">(</span><span class="va">sub</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">df</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="怎样选距离阈值">
+<div aria-controls="callout-1" aria-expanded="false" aria-label="展开或收起提示" class="callout-header d-flex align-content-center" data-bs-target=".callout-1-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+Distance threshold
+</span><span class="chinese" lang="zh-Hans">怎样选距离阈值</span></div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-1-contents callout-collapse collapse" id="callout-1">
+<div class="callout-body-container callout-body">
+<p class="parallel"><span class="english" lang="en">An important consideration is the distance threshold to impose on CCC inference (argument <code>dis_thr</code> in the code chunk below). Ideally, this decision is <strong>based on a biological expectation on cell size and signalling range</strong>. Estimates on the distance over which immune cell signaling can occur, for example, measured interactions on length scales of 80-120<span class="math inline">\(\mu\)</span>m <span class="citation" data-cites="OylerYaniv2017">(<a href="#ref-OylerYaniv2017" role="doc-biblioref">Oyler-Yaniv et al. 2017</a>)</span>.</span><span class="chinese" lang="zh-Hans">推断前要定一个距离上限，对应下面代码中的参数 <code>dis_thr</code>。这个值最好<strong>结合细胞大小和预期的信号传递范围来设定</strong>。例如，有研究测到免疫细胞之间的信号传递可发生在 80–120 <span class="math inline">\(\mu\)</span>m 的范围内 <span class="citation" data-cites="OylerYaniv2017">(<a href="#ref-OylerYaniv2017" role="doc-biblioref">Oyler-Yaniv et al. 2017</a>)</span>。</span></p>
+<p class="parallel"><span class="english" lang="en">Alternatively, we can arrive at a data-driven estimate by inspecting the distribution of <span class="math inline">\(k\)</span>th-NN distances for a sensible <span class="math inline">\(k\)</span> that, in this context, determines the number of cells to consider as potential communication partners:</span><span class="chinese" lang="zh-Hans">也可以从数据估计距离上限。先选一个合适的 <span class="math inline">\(k\)</span>，表示要把多少个相邻细胞视为可能的通信对象，再看每个细胞到第 <span class="math inline">\(k\)</span> 近邻的距离呈什么分布。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">xy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span>
+<span><span class="va">ns</span> <span class="op">&lt;-</span> <span class="fu">RANN</span><span class="fu">::</span><span class="fu"><a href="https://jefferislab.github.io/RANN/reference/nn2.html">nn2</a></span><span class="op">(</span><span class="va">xy</span>, <span class="va">xy</span>, <span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="va">ns</span><span class="op">$</span><span class="va">nn.dists</span><span class="op">[</span>, <span class="fl">11</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mar<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">2</span>,<span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">ds</span>, n<span class="op">=</span><span class="fl">200</span>,</span>
+<span>    xlim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span><span class="op">)</span>, ylim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12e3</span><span class="op">)</span>,</span>
+<span>    xlab<span class="op">=</span><span class="st">"10th-NN distance"</span>, </span>
+<span>    ylab<span class="op">=</span><span class="st">"# cells"</span>, main<span class="op">=</span><span class="st">""</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html">abline</a></span><span class="op">(</span>v<span class="op">=</span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="va">ds</span><span class="op">)</span>, lw<span class="op">=</span><span class="fl">2</span>, col<span class="op">=</span><span class="st">"red"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html">text</a></span><span class="op">(</span><span class="va">d</span><span class="op">+</span><span class="fl">1</span>, <span class="fl">12e3</span>, adj<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">d</span>, <span class="fl">2</span><span class="op">)</span>, col<span class="op">=</span><span class="st">"red"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="img-cell-cell-communication_files/figure-html/th-1.png" width="384"/></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section></section><section class="level2" data-number="22.3" id="visualization"><h2 class="anchored parallel" data-anchor-id="visualization" data-number="22.3"><span class="english" lang="en">
+<span class="header-section-number">22.3</span> Visualization</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.3</span> 可视化</span></h2>
+<section class="level3" data-number="22.3.1" id="in-space"><h3 class="anchored parallel" data-anchor-id="in-space" data-number="22.3.1"><span class="english" lang="en">
+<span class="header-section-number">22.3.1</span> In space</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.3.1</span> 把信号画回切片</span></h3>
+<p class="parallel"><span class="english" lang="en">Visualizing the above data across the tissue, we will typically observe that expression and signalling values give similar spatial patterns, but the latter will be restricted to where ligand and receptor-expressing cells co-localize.</span><span class="chinese" lang="zh-Hans">把表达量和推断的信号强度都画回组织切片，通常能看到相近的空间模式。不过，推断的信号只会出现在配体表达细胞和受体表达细胞共定位的地方。</span></p>
+<p class="parallel"><span class="english" lang="en">For simplicity, we pick a single interaction (CXCL12-CXCR4 signalling); here, <code>s</code> and <code>r</code> correspond to sender and receiver signal, respectively:</span><span class="chinese" lang="zh-Hans">这里只拿一对相互作用举例，也就是 CXCL12–CXCR4 信号。<code>s</code> 和 <code>r</code> 分别对应发送和接收信号。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># specify colors for sender/receiver signals</span></span>
+<span><span class="va">pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    s<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"grey90"</span>, <span class="st">"gold"</span>, <span class="st">"black"</span><span class="op">)</span>, </span>
+<span>    r<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"grey90"</span>, <span class="st">"turquoise"</span>, <span class="st">"black"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># get variables names of the form: x, s-x-y, r-x-y, y</span></span>
+<span><span class="va">.f</span> <span class="op">&lt;-</span> \<span class="op">(</span><span class="va">i</span>, <span class="va">j</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">i</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"s"</span>,<span class="st">"r"</span><span class="op">)</span>, <span class="va">i</span>,<span class="va">j</span>, sep<span class="op">=</span><span class="st">"-"</span><span class="op">)</span>, <span class="va">j</span><span class="op">)</span></span>
+<span><span class="va">xs</span> <span class="op">&lt;-</span> <span class="fu">.f</span><span class="op">(</span><span class="st">"CXCL12"</span>, <span class="st">"CXCR4"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># visualize expression &amp; signaling side-by-side</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span>, \<span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">.</span> <span class="op">&lt;</span> <span class="fl">3</span>, <span class="st">"s"</span>, <span class="st">"r"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggspavis/man/plotCoords.html">plotCoords</a></span><span class="op">(</span><span class="va">sub</span>, point_size<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span>        annotate<span class="op">=</span><span class="va">xs</span><span class="op">[</span><span class="va">.</span><span class="op">]</span>, assay_name<span class="op">=</span><span class="st">"logcounts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>        <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html">scale_color_gradientn</a></span><span class="op">(</span><span class="va">typ</span>, colors<span class="op">=</span><span class="va">pal</span><span class="op">[[</span><span class="va">typ</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">1</span>, guides<span class="op">=</span><span class="st">"collect"</span><span class="op">)</span>  <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>legend.key.width<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html">unit</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="st">"lines"</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="img-cell-cell-communication_files/figure-html/viz-xy-1.png" width="1152"/></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="比较通信推断与基因表达">
+<div aria-controls="callout-2" aria-expanded="false" aria-label="展开或收起提示" class="callout-header d-flex align-content-center" data-bs-target=".callout-2-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+CCC vs. expression
+</span><span class="chinese" lang="zh-Hans">比较通信推断与基因表达</span></div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-2-contents callout-collapse collapse" id="callout-2">
+<div class="callout-body-container callout-body">
+<p class="parallel"><span class="english" lang="en">Let’s compare gene expression values with cell-cell signalling estimates:</span><span class="chinese" lang="zh-Hans">把细胞的基因表达量与推断的细胞间信号画在一起比较。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html">logcounts</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="fu">colData</span><span class="op">(</span><span class="va">sub</span><span class="op">)</span>, <span class="va">es</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">CXCL12</span>, <span class="va">s.CXCL12.CXCR4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">CXCR4</span>, <span class="va">r.CXCL12.CXCR4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html">plot_layout</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">1</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>shape<span class="op">=</span><span class="fl">16</span>, stroke<span class="op">=</span><span class="fl">0</span>, size<span class="op">=</span><span class="fl">1</span>, alpha<span class="op">=</span><span class="fl">0.2</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_abline</a></span><span class="op">(</span>intercept<span class="op">=</span><span class="fl">0</span>, slope<span class="op">=</span><span class="fl">1</span>, linewidth<span class="op">=</span><span class="fl">0.4</span>, col<span class="op">=</span><span class="st">"red"</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>panel.grid.minor<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="img-cell-cell-communication_files/figure-html/viz-es-1.png" width="576"/></p>
+</figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">We can observe that x- and y-values are similar for only a subset of cells. A portion of cells expresses CXCL12/CXCR4, but takes on 0 signalling values. In between, signalling estimates fall below the corresponding expression values.</span><span class="chinese" lang="zh-Hans">只有一部分细胞的横纵坐标接近。有些细胞明明表达 CXCL12 或 CXCR4，推断的信号却是 0。还有一些细胞虽然有信号，估计值却低于对应的表达量。</span></p>
+<p class="parallel"><span class="english" lang="en">This makes sense, knowing that <code>COMMOT</code> considers physical cell-cell distances. I.e., some cells express CXCL12/CXCR4, but are too distant from cells expressing CXCR4/CXCL12, and are thus deemed to <em>not</em> be involved in signalling. Meanwhile, there is a penalty on signalling in proportion to the distance between sender and receiver cells, as well as competition between proximal cells, yielding non-zero but lower-than-expression values.</span><span class="chinese" lang="zh-Hans">原因在于 <code>COMMOT</code> 把细胞之间的实际距离算进去了。有的细胞表达 CXCL12 或 CXCR4，却离表达对应受体或配体的细胞太远，因此<em>不会</em>被模型判为参与信号传递。对于够近的细胞，模型仍会根据发送与接收细胞之间的距离降低信号强度，并考虑邻近细胞之间的竞争。所以有些推断值虽然大于零，却低于表达量。</span></p>
+</div>
+</div>
+</div>
+</section><section class="level3" data-number="22.3.2" id="in-general"><h3 class="anchored parallel" data-anchor-id="in-general" data-number="22.3.2"><span class="english" lang="en">
+<span class="header-section-number">22.3.2</span> In general</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.3.2</span> 按亚群、区域或样本汇总</span></h3>
+<p class="parallel"><span class="english" lang="en">From a biological perspective, we might be less interested signaling at the single cell-level. Instead, we could explore (for example but not limited to):</span><span class="chinese" lang="zh-Hans">研究问题常常不需要细到某个细胞在发什么信号。可以把尺度放大，问一些这样的问题。</span></p>
+<ul>
+<li class="parallel"><span class="english" lang="en">Which subpopulations are signaling to one another?</span><span class="chinese" lang="zh-Hans">哪些细胞亚群在互相传递信号？</span></li>
+<li class="parallel"><span class="english" lang="en">How does signaling at the subpopulation-level compare across niches (i.e., different spatial contexts) or pathologies (e.g., healthy/tumor)?</span><span class="chinese" lang="zh-Hans">在不同空间生态位或病理环境中，例如健康组织和肿瘤区域，亚群之间的信号有哪些变化？</span></li>
+<li class="parallel"><span class="english" lang="en">How does signaling compare across different sections (e.g., patients)?</span><span class="chinese" lang="zh-Hans">不同切片之间，例如来自不同患者的切片，信号有哪些差别？</span></li>
+</ul>
+<p class="parallel"><span class="english" lang="en">In essence, CCC results correspond to another <code>assay</code>, and we can compare them the same way we would compare gene expression across subpopulations, niches, regions of interest, sections, etc.</span><span class="chinese" lang="zh-Hans">细胞间通信的推断结果可以看成多了一组 <code>assay</code> 数据。和比较基因表达一样，可以比较不同亚群、生态位、感兴趣区域或切片中的信号。</span></p>
+<p class="parallel"><span class="english" lang="en">In order to more easily investigate this, we can reformat estimates for sender and receiver signals from CCC inference into a <code>SingleCellExperiment</code> object where rows = interactions and columns = cells.</span><span class="chinese" lang="zh-Hans">为便于比较，把推断的发送和接收信号整理成一个 <code>SingleCellExperiment</code> 对象。每行是一种相互作用，每列是一个细胞。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># construct SCE from CCC results;</span></span>
+<span><span class="co"># assays = s(ender) &amp; r(eceiver)</span></span>
+<span><span class="va">as</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">ccc</span>, \<span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">gsub</a></span><span class="op">(</span><span class="st">"^(s|r)-"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/methods/as.html">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">(</span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/SingleCellExperiment.html">SingleCellExperiment</a></span><span class="op">(</span><span class="va">as</span>, colData<span class="op">=</span><span class="fu">colData</span><span class="op">(</span><span class="va">sub</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  class: SingleCellExperiment 
+##  dim: 26 15003 
+##  metadata(0):
+##  assays(2): s r
+##  rownames(26): PDCD1LG2-PDCD1 PECAM1-PECAM1 ... PECAM1 PTN
+##  rowData names(0):
+##  colnames(15003): 4303 4305 ... 107719 107722
+##  colData names(69): cell_id transcript_counts ... r-PECAM1 r-PTN
+##  reducedDimNames(0):
+##  mainExpName: NULL
+##  altExpNames(0):</code></pre>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">Next, we summarize CCC results for each subpopulation (separately for sender and receiver estimates) and visualize subpopulation-level results in a heatmap, using SCE-friendly functions for aggregation and visualization available through packages like <em><a href="https://bioconductor.org/packages/3.24/scuttle">scuttle</a></em> and <em><a href="https://bioconductor.org/packages/3.24/scater">scater</a></em>.</span><span class="chinese" lang="zh-Hans">接着以细胞亚群为单位，分别汇总发送与接收的信号，再用热图显示各亚群的结果。<em><a href="https://bioconductor.org/packages/3.24/scuttle">scuttle</a></em> 和 <em><a href="https://bioconductor.org/packages/3.24/scater">scater</a></em> 等包里，有可直接在这类 SCE 对象上做汇总和绘图的函数。</span></p>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># aggregate estimates by cluster</span></span>
+<span><span class="co"># (separately for sender/receiver)</span></span>
+<span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scuttle/man/aggregateAcrossCells.html">aggregateAcrossCells</a></span><span class="op">(</span><span class="va">sce</span>, </span>
+<span>    ids<span class="op">=</span><span class="va">sce</span><span class="op">$</span><span class="va">Leiden</span>, </span>
+<span>    statistics<span class="op">=</span><span class="st">"mean"</span>,</span>
+<span>    use.assay.type<span class="op">=</span><span class="fu">assayNames</span><span class="op">(</span><span class="va">sce</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in .local(x, ...): 'aggregateAcrossCells' is deprecated.
+##  Use 'scrapper::aggregateAcrossCells.se' instead.
+##  See help("Deprecated")</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># visualize scales values across clusters</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">.</span> <span class="kw">in</span> <span class="fu">assayNames</span><span class="op">(</span><span class="va">mu</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotHeatmap.html">plotHeatmap</a></span><span class="op">(</span><span class="va">mu</span>, exprs_values<span class="op">=</span><span class="va">.</span>,</span>
+<span>        features<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html">grep</a></span><span class="op">(</span><span class="st">"-"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sce</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        main<span class="op">=</span><span class="kw"><a href="https://rdrr.io/r/base/switch.html">switch</a></span><span class="op">(</span><span class="va">.</span>, s<span class="op">=</span><span class="st">"sender"</span>, r<span class="op">=</span><span class="st">"receiver"</span><span class="op">)</span>,</span>
+<span>        show_colnames<span class="op">=</span><span class="cn">TRUE</span>, center<span class="op">=</span><span class="cn">TRUE</span>, scale<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell quarto-layout-panel" data-layout-align="center" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="img-cell-cell-communication_files/figure-html/viz-hm-1.png" width="480"/></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="img-cell-cell-communication_files/figure-html/viz-hm-2.png" width="480"/></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">The <em><a href="https://bioconductor.org/packages/3.24/CCPlotR">CCPlotR</a></em> <span class="citation" data-cites="Ennis2023-CCPlotR">(<a href="#ref-Ennis2023-CCPlotR" role="doc-biblioref">Ennis, Ó Broin, and Szegezdi 2023</a>)</span> package provides a visualization suit for CCC analysis results, including graphs and circos plots. These rely on a generic format, where each row contains the source and target cluster, sender and receiver feature, as well as an interaction score. It is not straightforward how to best arrive at the latter; naively, we can simply average across sender and receiver estimates, either at the single cell- or cluster-level, to obtain such a score:</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/CCPlotR">CCPlotR</a></em> <span class="citation" data-cites="Ennis2023-CCPlotR">(<a href="#ref-Ennis2023-CCPlotR" role="doc-biblioref">Ennis, Ó Broin, and Szegezdi 2023</a>)</span> 可用多种方式展示通信推断结果，包括网络图和弦图。它们接收通用的输入表，每行包括来源细胞群、目标细胞群、发送和接收的特征，以及一个相互作用评分。这个评分没有显而易见的算法。简单起见，可以在细胞层面或细胞群层面，对发送和接收的估计值取平均，作为评分。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># average across cluster-level sender/receiver </span></span>
+<span><span class="co"># averages to obtain i(nteraction) scores</span></span>
+<span><span class="va">ks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html">expand.grid</a></span><span class="op">(</span><span class="va">ks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">mu</span><span class="op">)</span>, <span class="va">ks</span><span class="op">)</span></span>
+<span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">sce</span><span class="op">)</span>, <span class="va">sce</span><span class="op">$</span><span class="va">Leiden</span><span class="op">)</span></span>
+<span><span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">grepl</a></span><span class="op">(</span><span class="st">"-"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sce</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lr</span> <span class="op">&lt;-</span> <span class="va">lr</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html">grepl</a></span><span class="op">(</span><span class="st">"total"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sce</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sce</span><span class="op">)</span>, <span class="st">"-"</span><span class="op">)</span></span>
+<span><span class="va">l</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">ss</span>, <span class="va">.subset</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">ss</span>, <span class="va">.subset</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html">mapply</a></span><span class="op">(</span></span>
+<span>    i<span class="op">=</span><span class="va">ks</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, j<span class="op">=</span><span class="va">ks</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>,</span>
+<span>    SIMPLIFY<span class="op">=</span><span class="cn">FALSE</span>, \<span class="op">(</span><span class="va">i</span>, <span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="va">source</span> <span class="op">&lt;-</span> <span class="va">sce</span><span class="op">[</span><span class="va">lr</span>, <span class="va">cs</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span>
+<span>        <span class="va">target</span> <span class="op">&lt;-</span> <span class="va">sce</span><span class="op">[</span><span class="va">lr</span>, <span class="va">cs</span><span class="op">[[</span><span class="va">j</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span>
+<span>        <span class="va">sr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span></span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowMeans</a></span><span class="op">(</span><span class="fu">assay</span><span class="op">(</span><span class="va">source</span>, <span class="st">"s"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowMeans</a></span><span class="op">(</span><span class="fu">assay</span><span class="op">(</span><span class="va">target</span>, <span class="st">"r"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>            source<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span>, target<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">j</span><span class="op">)</span>,</span>
+<span>            ligand<span class="op">=</span><span class="va">l</span><span class="op">[</span><span class="va">lr</span><span class="op">]</span>, receptor<span class="op">=</span><span class="va">r</span><span class="op">[</span><span class="va">lr</span><span class="op">]</span>,</span>
+<span>            score<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowMeans</a></span><span class="op">(</span><span class="va">sr</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html">do.call</a></span><span class="op">(</span>what<span class="op">=</span><span class="va">rbind</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##    source target   ligand receptor       score
+##  1      1      1 PDCD1LG2    PDCD1 0.000000000
+##  2      1      1   PECAM1   PECAM1 0.014525806
+##  3      1      1    NCAM1    NCAM1 0.001261824
+##  4      1      1     CD80    CTLA4 0.000000000
+##  5      1      1     CD80    CD274 0.000000000
+##  6      1      1      PTN     SDC4 0.058030227</code></pre>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">We are now set to generate a range of visualizations using <code>CCPlotR</code>, e.g., a circos plot where the width of the links represents the total number of interactions between clusters. However, because this is only a toy example (few genes and cells), we will refrain from any biological interpretation.</span><span class="chinese" lang="zh-Hans">准备好输入，就可以用 <code>CCPlotR</code> 做各种图了。例如，在弦图上用连线粗细表示两个细胞群之间的相互作用总数。这个小例子只用到很少的基因和细胞，主要用来演示作图。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">require</a></span><span class="op">(</span><span class="st"><a href="https://github.com/Sarah145/CCPlotR">"CCPlotR"</a></span>, quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/CCPlotR/man/cc_circos.html">cc_circos</a></span><span class="op">(</span><span class="va">df</span>, n_top_ints<span class="op">=</span><span class="fl">100</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="img-cell-cell-communication_files/figure-html/CCPlotR-viz-1.png" width="480"/></p>
+</figure>
+</div>
+</div>
+</div>
+<!-- Conclusion -->
+<p class="parallel"><span class="english" lang="en">On a final note, inference is arguably much more complex (and results less straightforward to interpret) when a higher-plex panel is being considered; i.e., when overlapping and multimeric interactions are involved, which did not apply in the example provided here. Nevertheless, we hope that readers can appreciate the conceptual difference between expression data and CCC results, and will be able to implement similar <code>reticulate</code> approaches to incorporate methods living in Python into their analysis pipelines.</span><span class="chinese" lang="zh-Hans">面板覆盖更多靶标时，推断通常会复杂得多，结果也更难解释。例如，可能有多组相互作用共享配体或受体，也可能涉及多聚体。本例先借简单数据说明表达量和推断的通信信号是两回事，也演示了怎样用 <code>reticulate</code> 把 Python 方法接到自己的 R 分析流程里。</span></p>
+</section></section><section class="level2" data-number="22.4" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="22.4"><span class="english" lang="en">
+<span class="header-section-number">22.4</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">22.4</span> 附录</span></h2>
+<ul>
+<li><p class="parallel"><span class="english" lang="en"><span class="citation" data-cites="Liu2022">Liu, Sun, and Wang (<a href="#ref-Liu2022" role="doc-biblioref">2022</a>)</span> compare methods developed for CCC analysis of spatially resolved data with non-spatial approaches.</span><span class="chinese" lang="zh-Hans"><span class="citation" data-cites="Liu2022">Liu, Sun, and Wang (<a href="#ref-Liu2022" role="doc-biblioref">2022</a>)</span> 比较了用于空间分辨数据的通信分析方法和不使用空间信息的方法。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/mistyR">mistyR</a></em> <span class="citation" data-cites="Tanevski2022-MISTy">(<a href="#ref-Tanevski2022-MISTy" role="doc-biblioref">Tanevski et al. 2022</a>)</span> distinguishes between an ‘intrinsic’ view to capture how markers within a location influence one another; a ‘juxtaview’ to model local cellular niche (by relating expression between neighboring cells); and, a ‘paraview’ to capture tissue structure effects (by relating expression within a given radius).</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/mistyR">mistyR</a></em> <span class="citation" data-cites="Tanevski2022-MISTy">(<a href="#ref-Tanevski2022-MISTy" role="doc-biblioref">Tanevski et al. 2022</a>)</span> 用三种视角看细胞关系。「intrinsic」看同一位置的标记之间怎样相互影响，「juxtaview」看邻近细胞的表达关系，反映局部细胞生态位，「paraview」看给定半径内的表达关系，反映更大尺度的组织结构。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/drieslab/Giotto">Giotto</a></em> <span class="citation" data-cites="Chen2025-Giotto-Suite">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>)</span> detects increased co-expression of LR pairs in neighboring cells of different types via comparison to randomly shuffled cell locations (permutation test).</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/drieslab/Giotto">Giotto</a></em> <span class="citation" data-cites="Chen2025-Giotto-Suite">(<a href="#ref-Chen2025-Giotto-Suite" role="doc-biblioref">Chen et al. 2025</a>)</span> 检查相邻的不同类型细胞是否更常共同表达配体–受体对。它将实际观察到的共表达与随机打乱细胞位置后的结果比较，进行置换检验。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/CellChat">CellChat</a></em> <span class="citation" data-cites="Jin2025-CellChat">(<a href="#ref-Jin2025-CellChat" role="doc-biblioref">Jin, Plikus, and Nie 2025</a>)</span> quantifies CCC signalling probability between two groups of cells using a simplified mass action-based model, which incorporates core LR interaction with potential multimeric structure and modulation by cofactors.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/CellChat">CellChat</a></em> <span class="citation" data-cites="Jin2025-CellChat">(<a href="#ref-Jin2025-CellChat" role="doc-biblioref">Jin, Plikus, and Nie 2025</a>)</span> 用简化的质量作用模型，估计两群细胞之间传递信号的概率。模型包括核心配体–受体相互作用，也可纳入可能的多聚体结构及辅助因子的调节。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/StatBiomed/SpatialDM">SpatialDM</a></em> <span class="citation" data-cites="Li2023-SpatialDM">(<a href="#ref-Li2023-SpatialDM" role="doc-biblioref">Li et al. 2023</a>)</span> uses a bivariate extension of Moran’s <span class="math inline">\(I\)</span> – a measure of spatial autocorrelation (cf., <a class="quarto-xref" href="ind-spatial-statistics.html"><span>Chapter 31</span></a>) – to test LR pairs in close-range distance against independence.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/StatBiomed/SpatialDM">SpatialDM</a></em> <span class="citation" data-cites="Li2023-SpatialDM">(<a href="#ref-Li2023-SpatialDM" role="doc-biblioref">Li et al. 2023</a>)</span> 使用空间自相关指标 Moran’s <span class="math inline">\(I\)</span> 的双变量扩展（见<a class="quarto-xref" href="ind-spatial-statistics.html"><span>第 31 章</span></a>），检验近距离内配体和受体的表达在空间上是否独立。</span></p></li>
+<li><p class="parallel"><span class="english" lang="en"><em><a href="https://github.com/zcang/SpaOTsc">SpaOTsc</a></em> <span class="citation" data-cites="Cang2020-SpaOTsc">(<a href="#ref-Cang2020-SpaOTsc" role="doc-biblioref">Cang and Nie 2020</a>)</span> relies on optimal transport to segregate signal in a spatial region into LRs and their downstream genes, yielding information on regulatory flows between cells.</span><span class="chinese" lang="zh-Hans"><em><a href="https://github.com/zcang/SpaOTsc">SpaOTsc</a></em> <span class="citation" data-cites="Cang2020-SpaOTsc">(<a href="#ref-Cang2020-SpaOTsc" role="doc-biblioref">Cang and Nie 2020</a>)</span> 用最优传输区分空间区域内的配体–受体信号及其下游基因，由此了解细胞之间的调控信号向哪里传递。</span></p></li>
+</ul>
+<section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Armingol2020" role="listitem">
+Armingol, Erick, Adam Officer, Olivier Harismendy, and Nathan E Lewis. 2020. <span>“Deciphering Cell–Cell Interactions and Communication from Gene Expression.”</span> <em>Nature Reviews Genetics</em> 22 (2): 71–88. <a href="https://doi.org/10.1038/s41576-020-00292-x">https://doi.org/10.1038/s41576-020-00292-x</a>.
+</div>
+<div class="csl-entry" id="ref-Cang2020-SpaOTsc" role="listitem">
+Cang, Zixuan, and Qing Nie. 2020. <span>“Inferring Spatial and Signaling Relationships Between Cells from Single Cell Transcriptomic Data.”</span> <em>Nature Communications</em> 11 (2084). <a href="https://doi.org/10.1038/s41467-020-15968-5">https://doi.org/10.1038/s41467-020-15968-5</a>.
+</div>
+<div class="csl-entry" id="ref-Cang2023-COMMOT" role="listitem">
+Cang, Zixuan, Yanxiang Zhao, Axel A. Almet, Adam Stabell, Raul Ramos, Maksim V. Plikus, Scott X. Atwood, and Qing Nie. 2023. <span>“Screening Cell–Cell Communication in Spatial Transcriptomics via Collective Optimal Transport.”</span> <em>Nature Methods</em> 20: 218–28. <a href="https://doi.org/10.1038/s41592-022-01728-4">https://doi.org/10.1038/s41592-022-01728-4</a>.
+</div>
+<div class="csl-entry" id="ref-Chen2025-Giotto-Suite" role="listitem">
+Chen, Jiaji G, Joselyn C Chávez-Fuentes, Matthew O’Brien, Junxiang Xu, Edward C Ruiz, Wen Wang, Iqra Amin, et al. 2025. <span>“Giotto Suite: A Multiscale and Technology-Agnostic Spatial Multiomics Analysis Ecosystem.”</span> <em>Nature Methods</em>, 1–13. <a href="https://doi.org/10.1038/s41592-025-02817-w">https://doi.org/10.1038/s41592-025-02817-w</a>.
+</div>
+<div class="csl-entry" id="ref-Efremova2020-CellPhoneDB" role="listitem">
+Efremova, Mirjana, Miquel Vento-Tormo, Sarah A Teichmann, and Roser Vento-Tormo. 2020. <span>“<span>CellPhoneDB</span>: Inferring Cell-Cell Communication from Combined Expression of Multi-Subunit Ligand-Receptor Complexes.”</span> <em>Nature Protocols</em> 15 (4): 1484–1506. <a href="https://doi.org/10.1038/s41596-020-0292-x">https://doi.org/10.1038/s41596-020-0292-x</a>.
+</div>
+<div class="csl-entry" id="ref-Ennis2023-CCPlotR" role="listitem">
+Ennis, Sarah, Pilib Ó Broin, and Eva Szegezdi. 2023. <span>“<span>CCPlotR</span>: An <span>R</span> Package for the Visualization of Cell-Cell Interactions.”</span> <em>Bioinformatics Advances</em> 3 (1): vbad130. <a href="https://doi.org/10.1093/bioadv/vbad130">https://doi.org/10.1093/bioadv/vbad130</a>.
+</div>
+<div class="csl-entry" id="ref-Jin2021-CellChat" role="listitem">
+Jin, Suoqin, Christian F Guerrero-Juarez, Lihua Zhang, Ivan Chang, Raul Ramos, Chen-Hsiang Kuan, Peggy Myung, Maksim V Plikus, and Qing Nie. 2021. <span>“Inference and Analysis of Cell-Cell Communication Using <span>CellChat</span>.”</span> <em>Nature Communications</em> 12 (1): 1088. <a href="https://doi.org/10.1038/s41467-021-21246-9">https://doi.org/10.1038/s41467-021-21246-9</a>.
+</div>
+<div class="csl-entry" id="ref-Jin2025-CellChat" role="listitem">
+Jin, Suoqin, Maksim V Plikus, and Qing Nie. 2025. <span>“<span>CellChat</span> for Systematic Analysis of Cell-Cell Communication from Single-Cell Transcriptomics.”</span> <em>Nature Protocols</em> 20 (1): 180–219. <a href="https://doi.org/10.1038/s41596-024-01045-4">https://doi.org/10.1038/s41596-024-01045-4</a>.
+</div>
+<div class="csl-entry" id="ref-Li2023-SpatialDM" role="listitem">
+Li, Zhuoxuan, Tianjie Wang, Pengtao Liu, and Yuanhua Huang. 2023. <span>“<span>SpatialDM</span>: Rapid Identification of Spatially Co-Expressed Ligand-Receptor Reveals Cell-Cell Communication Patterns.”</span> <em>bioRxiv</em>, 2022.08.19.504616. <a href="https://doi.org/10.1101/2022.08.19.504616">https://doi.org/10.1101/2022.08.19.504616</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2022" role="listitem">
+Liu, Zhaoyang, Dongqing Sun, and Chenfei Wang. 2022. <span>“Evaluation of Cell-Cell Interaction Methods by Integrating Single-Cell <span>RNA</span> Sequencing Data with Spatial Information.”</span> <em>Genome Biology</em> 23 (1): 218. <a href="https://doi.org/10.1186/s13059-022-02783-y">https://doi.org/10.1186/s13059-022-02783-y</a>.
+</div>
+<div class="csl-entry" id="ref-OylerYaniv2017" role="listitem">
+Oyler-Yaniv, Alon, Jennifer Oyler-Yaniv, Benjamin M Whitlock, Zhiduo Liu, Ronald N Germain, Morgan Huse, Grégoire Altan-Bonnet, and Oleg Krichevsky. 2017. <span>“A Tunable Diffusion-Consumption Mechanism of Cytokine Propagation Enables Plasticity in Cell-to-Cell Communication in the Immune System.”</span> <em>Immunity</em> 46 (4): 609–20. <a href="https://doi.org/10.1016/j.immuni.2017.03.011">https://doi.org/10.1016/j.immuni.2017.03.011</a>.
+</div>
+<div class="csl-entry" id="ref-Tanevski2022-MISTy" role="listitem">
+Tanevski, Jovan, Ricardo Omar Ramirez Flores, Attila Gabor, Denis Schapiro, and Julio Saez-Rodriguez. 2022. <span>“Explainable Multiview Framework for Dissecting Spatial Relationships from Highly Multiplexed Data.”</span> <em>Genome Biology</em> 23 (1): 97. <a href="https://doi.org/10.1186/s13059-022-02663-5">https://doi.org/10.1186/s13059-022-02663-5</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="邻域分析" class="pagination-link" href="img-neighborhood-analysis.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="亚细胞分析" class="pagination-link" href="img-sub-cellular-analysis.html">
+<span class="nav-page-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 2 章 空间组学 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="bkg-infrastructure.html" rel="next"/>
+<link href="bkg-introduction.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/bkg-spatial-omics.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="bkg-introduction.html">背景</a></li><li class="breadcrumb-item"><a href="bkg-spatial-omics.html"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li>
+<a class="nav-link active" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">2.1</span> 什么是空间组学</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#data-modalities-and-technological-platforms" href="#data-modalities-and-technological-platforms" id="toc-data-modalities-and-technological-platforms"><span class="header-section-number">2.1.1</span> 数据模态与技术平台</a></li>
+<li><a class="nav-link" data-scroll-target="#commercially-available-platforms" href="#commercially-available-platforms" id="toc-commercially-available-platforms"><span class="header-section-number">2.1.2</span> 可商用的平台</a></li>
+</ul>
+</li>
+<li><a class="nav-link" data-scroll-target="#sequencing-based-spatial-transcriptomics" href="#sequencing-based-spatial-transcriptomics" id="toc-sequencing-based-spatial-transcriptomics"><span class="header-section-number">2.2</span> 测序型空间转录组</a></li>
+<li><a class="nav-link" data-scroll-target="#imaging-based-spatial-transcriptomics" href="#imaging-based-spatial-transcriptomics" id="toc-imaging-based-spatial-transcriptomics"><span class="header-section-number">2.3</span> 成像型空间转录组</a></li>
+<li>
+<a class="nav-link" data-scroll-target="#other-types-of-spatial-omics-data" href="#other-types-of-spatial-omics-data" id="toc-other-types-of-spatial-omics-data"><span class="header-section-number">2.4</span> 其他空间组学数据</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#spatial-proteomics" href="#spatial-proteomics" id="toc-spatial-proteomics"><span class="header-section-number">2.4.1</span> 空间蛋白质组</a></li>
+<li><a class="nav-link" data-scroll-target="#other-modalities" href="#other-modalities" id="toc-other-modalities"><span class="header-section-number">2.4.2</span> 其他数据模态</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">2.5</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="bkg-introduction.html">背景</a></li><li class="breadcrumb-item"><a href="bkg-spatial-omics.html"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-bkg-spatial-omics"><span class="chapter-number">2</span>  <span class="chapter-title">Spatial omics</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">2</span> 章　<span class="chapter-title">空间组学</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="2.1" id="introduction"><h2 class="anchored parallel" data-anchor-id="introduction" data-number="2.1"><span class="english" lang="en">
+<span class="header-section-number">2.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.1</span> 什么是空间组学</span></h2>
+<p class="parallel"><span class="english" lang="en">Spatial omics (or spatially-resolved omics) refers to a set of recently-developed technologies that enable molecular measurements (e.g. gene expression) with spatial resolution. Spatially-resolved transcriptomics and spatial proteomics were named the <strong>Method of the Year 2020</strong> <span class="citation" data-cites="MethodOfYear2020">(<a href="#ref-MethodOfYear2020" role="doc-biblioref"><span>“Method of the Year 2020: Spatially Resolved Transcriptomics”</span> 2021</a>)</span> and <strong>Method of the Year 2024</strong> <span class="citation" data-cites="MethodOfYear2024">(<a href="#ref-MethodOfYear2024" role="doc-biblioref"><span>“Method of the Year 2024: Spatial Proteomics”</span> 2024</a>)</span> by the journal <em>Nature Methods</em>, and have each become widely applied in a range of biological contexts.</span><span class="chinese" lang="zh-Hans">空间组学，也叫空间分辨组学，是近年发展起来的一组技术。它让我们在测量基因表达等分子信息的同时，知道这些信息来自组织的什么位置。<em>Nature Methods</em> 分别将空间转录组和空间蛋白质组评为 <strong>2020 年度方法</strong> <span class="citation" data-cites="MethodOfYear2020">(<a href="#ref-MethodOfYear2020" role="doc-biblioref"><span>“Method of the Year 2020: Spatially Resolved Transcriptomics”</span> 2021</a>)</span> 和 <strong>2024 年度方法</strong> <span class="citation" data-cites="MethodOfYear2024">(<a href="#ref-MethodOfYear2024" role="doc-biblioref"><span>“Method of the Year 2024: Spatial Proteomics”</span> 2024</a>)</span>。如今，这两类技术都已用于许多不同的生物学问题。</span></p>
+<section class="level3" data-number="2.1.1" id="data-modalities-and-technological-platforms"><h3 class="anchored parallel" data-anchor-id="data-modalities-and-technological-platforms" data-number="2.1.1"><span class="english" lang="en">
+<span class="header-section-number">2.1.1</span> Data modalities and technological platforms</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.1.1</span> 数据模态与技术平台</span></h3>
+<p class="parallel"><span class="english" lang="en">In general, there are now a wide variety of data modalities that can be measured (e.g. gene expression, chromatin accessibility, histone modifications, and antibody-based protein abundance), with diverse measurement streams (e.g. high-throughput sequencing, imaging, and mass spectrometry), all of which give molecular measurements in a spatial context for a given tissue area.</span><span class="chinese" lang="zh-Hans">今天能在组织上测的东西很多，包括基因表达、染色质可及性、组蛋白修饰，以及用抗体测得的蛋白质丰度。高通量测序、成像和质谱都能用来获取这些信息，同时保留测量结果在组织区域里的位置。</span></p>
+<p class="parallel"><span class="english" lang="en">Technological platforms differ drastically in terms of the experimental procedures used (sequence or ion counts versus fluorescence intensities), the feature space (dozens of proteins in imaging mass cytometry, to full transcriptome in Visium or Visium HD, to genome-wide assessments of chromatin accessibility), and spatial resolution (e.g. single-cell resolution, or multiple cells per measurement location). In general, this also means there are tradeoffs between the spatial resolution, number of features, and sensitivity of the assays.</span><span class="chinese" lang="zh-Hans">比较平台时，可以问三个问题。第一，它实际测到什么信号，是序列或离子的计数，还是荧光强度？第二，它能测多少种特征？例如，成像质谱流式能测几十种蛋白，Visium 或 Visium HD 可以覆盖整个转录组，还有平台可在全基因组范围测量染色质可及性。第三，它能把空间分得多细，是一个细胞一个测量值，还是每个位置可能覆盖多个细胞？实际做实验时，空间分辨率、可测特征数和灵敏度之间通常需要权衡。</span></p>
+<p class="parallel"><span class="english" lang="en">Platforms may be broadly grouped into “sequencing-based” and “imaging-based” technologies; some of the latter can be further classified into “molecule-based” or not. The main platforms are described in more detail below. Sequencing-based platforms tend to provide higher gene coverage (e.g. full transcriptome), while imaging-based platforms tend to provide higher spatial resolution (e.g. single-cell or subcellular resolution).</span><span class="chinese" lang="zh-Hans">这些平台大致分为测序型和成像型，成像型里还可以区分能否直接记录单个分子。下面会分别介绍主要平台。简单来说，测序型通常能覆盖更多基因，有些能测全转录组。成像型往往能分辨更细的空间结构，可达到单细胞甚至亚细胞分辨率。</span></p>
+</section><section class="level3" data-number="2.1.2" id="commercially-available-platforms"><h3 class="anchored parallel" data-anchor-id="commercially-available-platforms" data-number="2.1.2"><span class="english" lang="en">
+<span class="header-section-number">2.1.2</span> Commercially available platforms</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.1.2</span> 可商用的平台</span></h3>
+<p class="parallel"><span class="english" lang="en">In this book, we focus on commercially available platforms, since these are the most widely used and accessible. However, the data representations are often similar for other related platforms. The initial chapters of this book are split into separate parts for sequencing-based and imaging-based platforms, since several analysis techniques are specific to each of these, followed by chapters for platform-independent and other analyses.</span><span class="chinese" lang="zh-Hans">本书主要用市面上较常见、也较容易获得的平台来举例。相关的其他平台往往也采用近似的数据表示方式。由于有些分析步骤只适用于其中一类，前面的章节先分开讲测序型和成像型平台，随后再讲两者都适用的分析及其他方法。</span></p>
+<p class="parallel"><span class="english" lang="en">In the sections below, we give a brief overview of several commercially available platforms. For more in-depth background, several recent reviews are available, covering available platforms, analysis methods, outstanding challenges, and additional topics <span class="citation" data-cites="Bressan2023-dawn Moses2022-museum Tian2023-vistas Lundberg2019-proteomics Gulati2024-profiling Paul2021-imaging Mund2022-unbiased Palla2022-components Moffitt2022-emerging Rao2021-exploring Cheng2023-comprehensive">(<a href="#ref-Bressan2023-dawn" role="doc-biblioref">Bressan, Battistoni, and Hannon 2023</a>; <a href="#ref-Moses2022-museum" role="doc-biblioref">Moses and Pachter 2022</a>; <a href="#ref-Tian2023-vistas" role="doc-biblioref">Tian, Chen, and Macosko 2023</a>; <a href="#ref-Lundberg2019-proteomics" role="doc-biblioref">Lundberg and Borner 2019</a>; <a href="#ref-Gulati2024-profiling" role="doc-biblioref">Gulati et al. 2025</a>; <a href="#ref-Paul2021-imaging" role="doc-biblioref">Paul et al. 2021</a>; <a href="#ref-Mund2022-unbiased" role="doc-biblioref">Mund, Brunner, and Mann 2022</a>; <a href="#ref-Palla2022-components" role="doc-biblioref">Palla et al. 2022</a>; <a href="#ref-Moffitt2022-emerging" role="doc-biblioref">Moffitt, Lundberg, and Heyn 2022</a>; <a href="#ref-Rao2021-exploring" role="doc-biblioref">Rao et al. 2021</a>; <a href="#ref-Cheng2023-comprehensive" role="doc-biblioref">Cheng et al. 2023</a>)</span>.</span><span class="chinese" lang="zh-Hans">下面先认识几种常见的商业平台。如果想进一步了解各平台、分析方法和仍待解决的问题，可以从这些综述读起 <span class="citation" data-cites="Bressan2023-dawn Moses2022-museum Tian2023-vistas Lundberg2019-proteomics Gulati2024-profiling Paul2021-imaging Mund2022-unbiased Palla2022-components Moffitt2022-emerging Rao2021-exploring Cheng2023-comprehensive">(<a href="#ref-Bressan2023-dawn" role="doc-biblioref">Bressan, Battistoni, and Hannon 2023</a>; <a href="#ref-Moses2022-museum" role="doc-biblioref">Moses and Pachter 2022</a>; <a href="#ref-Tian2023-vistas" role="doc-biblioref">Tian, Chen, and Macosko 2023</a>; <a href="#ref-Lundberg2019-proteomics" role="doc-biblioref">Lundberg and Borner 2019</a>; <a href="#ref-Gulati2024-profiling" role="doc-biblioref">Gulati et al. 2025</a>; <a href="#ref-Paul2021-imaging" role="doc-biblioref">Paul et al. 2021</a>; <a href="#ref-Mund2022-unbiased" role="doc-biblioref">Mund, Brunner, and Mann 2022</a>; <a href="#ref-Palla2022-components" role="doc-biblioref">Palla et al. 2022</a>; <a href="#ref-Moffitt2022-emerging" role="doc-biblioref">Moffitt, Lundberg, and Heyn 2022</a>; <a href="#ref-Rao2021-exploring" role="doc-biblioref">Rao et al. 2021</a>; <a href="#ref-Cheng2023-comprehensive" role="doc-biblioref">Cheng et al. 2023</a>)</span>。</span></p>
+</section></section><section class="level2" data-number="2.2" id="sequencing-based-spatial-transcriptomics"><h2 class="anchored parallel" data-anchor-id="sequencing-based-spatial-transcriptomics" data-number="2.2"><span class="english" lang="en">
+<span class="header-section-number">2.2</span> Sequencing-based spatial transcriptomics</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.2</span> 测序型空间转录组</span></h2>
+<p class="parallel"><span class="english" lang="en">Sequencing-based platforms capture molecular information (which could represent gene expression, DNA binding, antibody-conjugated tags, etc.) at a set of spatial measurement locations for a tissue section placed on a slide. The spatial location is tagged via a unique barcode for each measurement location, and reads are summarized (e.g. as counts) according to features such as genes or bins.</span><span class="chinese" lang="zh-Hans">测序型平台会先把组织切片放到玻片上，再从切片上预设的一系列位置获取分子信息。根据实验测量的对象，这些信息可能反映基因表达、DNA 结合或偶联在抗体上的标签。每个测量位置有自己的条形码，可以把测得的读段追溯到组织上的位置。之后再按基因、空间分箱等单位汇总，例如得到各项计数。</span></p>
+<p class="parallel"><span class="english" lang="en">The advantage of sequencing is that typically the features represent an untargeted set of molecular entities, thus not requiring panel selection and optimization. In practice, many spatial assays still require panels (e.g. spatial variants of CITE-seq <span class="citation" data-cites="Liu2023-spatial-CITE-seq">(<a href="#ref-Liu2023-spatial-CITE-seq" role="doc-biblioref">Liu et al. 2023</a>)</span>), and assays such as Visium (v2 WT) and Visium HD (WT) use transcriptome-wide gene capture panels, and thus cannot always be applied to non-model organisms.</span><span class="chinese" lang="zh-Hans">测序的一项优势是往往可以直接测一大类分子，省去挑选和优化靶标面板的步骤。不过，有些空间实验仍然依赖预先选定的面板，例如 CITE-seq 的空间版本 <span class="citation" data-cites="Liu2023-spatial-CITE-seq">(<a href="#ref-Liu2023-spatial-CITE-seq" role="doc-biblioref">Liu et al. 2023</a>)</span>。Visium（v2 WT）和 Visium HD（WT）则使用覆盖整个转录组的基因捕获面板，所以换到非模式生物时，能否使用还取决于面板适用的物种。</span></p>
+<p class="parallel"><span class="english" lang="en">Spatial resolution varies between platforms, and depends on the size and spacing between the spatial measurement locations. Depending on the spatial resolution and tissue cell density in a given biological sample, each spatial measurement location may contain zero, one, or multiple cells. For these platforms, the spatial measurement locations are often referred to as “spots”, “beads”, or “bins”.</span><span class="chinese" lang="zh-Hans">空间分辨率取决于平台上测量位置的大小和间距。再加上组织本身的细胞密度不同，一个位置可能不覆盖任何细胞，也可能覆盖一个或多个细胞。不同平台常把这些测量位置称为捕获点（spot）、微珠（bead）或空间分箱（bin）。</span></p>
+</section><section class="level2" data-number="2.3" id="imaging-based-spatial-transcriptomics"><h2 class="anchored parallel" data-anchor-id="imaging-based-spatial-transcriptomics" data-number="2.3"><span class="english" lang="en">
+<span class="header-section-number">2.3</span> Imaging-based spatial transcriptomics</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.3</span> 成像型空间转录组</span></h2>
+<p class="parallel"><span class="english" lang="en">Imaging-based platforms (or molecule-based platforms) identify the spatial locations of individual RNA molecules by sequential in situ hybridization (ISH) or in situ sequencing (ISS), for targeted panels of up to hundreds or thousands of genes. Since transcripts are individually identified, the raw data is collected at subcellular spatial resolution.</span><span class="chinese" lang="zh-Hans">成像型平台，也叫分子级平台，通过多轮原位杂交（ISH）或原位测序（ISS）定位单个 RNA 分子。实验通常用一个事先确定的基因面板，可覆盖数百乃至数千个基因。由于能逐个辨认转录本，原始数据已经具有亚细胞空间分辨率。</span></p>
+<p class="parallel"><span class="english" lang="en">Image segmentation is used to identify the boundaries of individual cells or nuclei, and assign RNA molecules to cells or nuclei during preprocessing. Segmentation into cells is challenging, especially due to overlapping cells (i.e. cells have 3-dimensional organization and the plane that a tissue section represents may have material from multiple cells at a given x/y location). After segmentation, gene counts may be aggregated to the cell level, or analyses may be performed directly at the molecule level. Cell-level analyses may re-use methods developed for spot-level spatial transcriptomics data or single-cell data.</span><span class="chinese" lang="zh-Hans">预处理时，要先从图像中分割出细胞或细胞核的边界，再把 RNA 分子分配给相应的细胞或细胞核。分割难做的一大原因是细胞会重叠。细胞是三维的，在一张切片中，同一个 x、y 位置可能含有来自多个细胞的材料。分割后，可以按细胞汇总基因计数，也可以继续在分子层面分析。在细胞层面分析时，有些捕获点级空间转录组方法或单细胞分析方法可以拿来用。</span></p>
+<p class="parallel"><span class="english" lang="en">The selection of targeted sets of biologically informative genes for an experiment, referred to as panel design, is a key consideration during experimental design <span class="citation" data-cites="Baran2023-marker Kuemmerle2024-probe-set Zhang2024-panel">(<a href="#ref-Baran2023-marker" role="doc-biblioref">Baran and Doğan 2023</a>; <a href="#ref-Kuemmerle2024-probe-set" role="doc-biblioref">Kuemmerle et al. 2024</a>; <a href="#ref-Zhang2024-panel" role="doc-biblioref">Y. Zhang et al. 2024</a>)</span>. Several commercially available options for targeted gene sets suitable for certain biological contexts are available.</span><span class="chinese" lang="zh-Hans">实验设计时还有一项重要选择，就是哪些基因值得测。这一步称为面板设计，需要根据生物学问题挑选有信息量的基因 <span class="citation" data-cites="Baran2023-marker Kuemmerle2024-probe-set Zhang2024-panel">(<a href="#ref-Baran2023-marker" role="doc-biblioref">Baran and Doğan 2023</a>; <a href="#ref-Kuemmerle2024-probe-set" role="doc-biblioref">Kuemmerle et al. 2024</a>; <a href="#ref-Zhang2024-panel" role="doc-biblioref">Y. Zhang et al. 2024</a>)</span>。针对一些常见的生物学场景，市面上也已有现成的基因面板。</span></p>
+</section><section class="level2" data-number="2.4" id="other-types-of-spatial-omics-data"><h2 class="anchored parallel" data-anchor-id="other-types-of-spatial-omics-data" data-number="2.4"><span class="english" lang="en">
+<span class="header-section-number">2.4</span> Other types of spatial omics data</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.4</span> 其他空间组学数据</span></h2>
+<section class="level3" data-number="2.4.1" id="spatial-proteomics"><h3 class="anchored parallel" data-anchor-id="spatial-proteomics" data-number="2.4.1"><span class="english" lang="en">
+<span class="header-section-number">2.4.1</span> Spatial proteomics</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.4.1</span> 空间蛋白质组</span></h3>
+<p class="parallel"><span class="english" lang="en">Imaging-based proteomics, also called multiplexed imaging, represents a broad array of spatial detection technologies, the vast majority of which are antibody-based. <span class="citation" data-cites="Semba2024-multiplexed">Semba and Ishimoto (<a href="#ref-Semba2024-multiplexed" role="doc-biblioref">2024</a>)</span> categorize these antibody-based technologies into either “single-shot” (e.g. imaging mass cytometry; IMC) or “multicycle” (e.g. Lunaphore) imaging approaches. Single-shot refers to the set of, for example, heavy metal ions (representing protein presence), resulting from a laser ablation of a pre-stained sample. Multicycle approaches refer to sets of antibodies that are sequentially stained and stripped, with an imaging step at each cycle. The two most common single-shot spatial proteomics platforms are IMC and MIBIscope, with maximum pixel resolution of 0.4 µm and 1 µm, respectively, and each platform measuring upwards of 40 channels (proteins) <span class="citation" data-cites="Semba2024-multiplexed">(<a href="#ref-Semba2024-multiplexed" role="doc-biblioref">Semba and Ishimoto 2024</a>)</span>.</span><span class="chinese" lang="zh-Hans">成像型蛋白质组也被称为多重成像，包含多种在组织上检测蛋白的方法，其中大多数靠抗体识别目标。<span class="citation" data-cites="Semba2024-multiplexed">Semba and Ishimoto (<a href="#ref-Semba2024-multiplexed" role="doc-biblioref">2024</a>)</span> 将这些方法分成「单次采集」和「多轮采集」两类，前者如成像质谱流式（IMC），后者如 Lunaphore。单次采集可以先给样本染色，再用激光烧蚀组织，通过释放的重金属离子判断有哪些蛋白。多轮采集则用不同组抗体轮流染色和洗脱，每轮拍一张图。常见的单次采集平台有 IMC 和 MIBIscope，两者的最高像素分辨率分别是 0.4 µm 和 1 µm，各能同时测 40 多个通道（蛋白质）<span class="citation" data-cites="Semba2024-multiplexed">(<a href="#ref-Semba2024-multiplexed" role="doc-biblioref">Semba and Ishimoto 2024</a>)</span>。</span></p>
+</section><section class="level3" data-number="2.4.2" id="other-modalities"><h3 class="anchored parallel" data-anchor-id="other-modalities" data-number="2.4.2"><span class="english" lang="en">
+<span class="header-section-number">2.4.2</span> Other modalities</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.4.2</span> 其他数据模态</span></h3>
+<p class="parallel"><span class="english" lang="en">While the focus of the data analyses in this book is primarily on spatially-resolved gene and protein expression, here we also mention other modalities or data structures that are adjacent or emerging. These will not be directly covered in the data examples in the book, but some of the analysis steps discussed in the chapters may have applications to these other contexts.</span><span class="chinese" lang="zh-Hans">这本书的分析例子主要围绕具有空间位置的基因表达和蛋白质表达。这里也简单认识一些正在发展的相关模态和数据结构。有些例子里学到的分析步骤，日后也可能用到这些数据上。</span></p>
+<p class="parallel"><span class="english" lang="en">Tissues are three-dimensional (3D) entities that are represented as 2D slices for many of the analyses discussed here. However, there will be various emerging datasets that have measurements made along a third dimension <span class="citation" data-cites="Schott2024-Open-ST Vickovic2022-three-dimensional">(<a href="#ref-Schott2024-Open-ST" role="doc-biblioref">Schott et al. 2024</a>; <a href="#ref-Vickovic2022-three-dimensional" role="doc-biblioref">Vickovic et al. 2022</a>)</span>, whether this is directly measured (e.g. 3D imaging) or indirectly reconstructed from multiple per-slice measurements <span class="citation" data-cites="Schott2025-protocol">(<a href="#ref-Schott2025-protocol" role="doc-biblioref">Schott et al. 2025</a>)</span>. In some cases, the analyses discussed in this book will either still apply, or can be applied successively on multiple slices.</span><span class="chinese" lang="zh-Hans">组织原本是三维的，本书许多例子是从一张二维切片来看的。已有研究开始在第三个维度上取得测量结果 <span class="citation" data-cites="Schott2024-Open-ST Vickovic2022-three-dimensional">(<a href="#ref-Schott2024-Open-ST" role="doc-biblioref">Schott et al. 2024</a>; <a href="#ref-Vickovic2022-three-dimensional" role="doc-biblioref">Vickovic et al. 2022</a>)</span>，可以直接做三维成像，也可以把多张切片各自测完，再重建成三维数据 <span class="citation" data-cites="Schott2025-protocol">(<a href="#ref-Schott2025-protocol" role="doc-biblioref">Schott et al. 2025</a>)</span>。有些章节里的分析仍可直接使用，有些则可以在一张张切片上依次进行。</span></p>
+<p class="parallel"><span class="english" lang="en">Multi-omics datasets (e.g. RNA expression and protein abundance, or RNA expression and chomatin accessibility) that are collected in a spatial context are now emerging (e.g. <span class="citation" data-cites="Liu2023-spatial-CITE-seq Zhang2023-spatial-epigenome">(<a href="#ref-Liu2023-spatial-CITE-seq" role="doc-biblioref">Liu et al. 2023</a>; <a href="#ref-Zhang2023-spatial-epigenome" role="doc-biblioref">D. Zhang et al. 2023</a>)</span>). Epigenomic modalities, in particular, may require alternative preprocessing steps, but some of the analyses mentioned in the chapters here could be re-used (e.g. clustering given a low-dimensional embedding) or adapted.</span><span class="chinese" lang="zh-Hans">另外，还有一些数据在同一组织空间内测量多种组学信息，例如同时测 RNA 表达和蛋白丰度，或者同时测 RNA 表达和染色质可及性 <span class="citation" data-cites="Liu2023-spatial-CITE-seq Zhang2023-spatial-epigenome">(<a href="#ref-Liu2023-spatial-CITE-seq" role="doc-biblioref">Liu et al. 2023</a>; <a href="#ref-Zhang2023-spatial-epigenome" role="doc-biblioref">D. Zhang et al. 2023</a>)</span>。表观基因组数据往往要换一套预处理方法，后面的部分分析步骤仍然可以沿用或调整，例如从低维嵌入出发做聚类。</span></p>
+<p class="parallel"><span class="english" lang="en">Another emerging modality within a spatial context is the measurement of metabolites, lipids, or proteins via mass spectrometry imaging (MSI), such as MALDI-MSI <span class="citation" data-cites="Zhang2024-MSI">(<a href="#ref-Zhang2024-MSI" role="doc-biblioref">H. Zhang et al. 2024</a>)</span>; these assays are sometimes known as imaging mass spectrometry. MSI typically involves coating tissues with a matrix layer that promotes the ionization of analytes of interest (e.g. glycans; <span class="citation" data-cites="Palomino2024-mass">(<a href="#ref-Palomino2024-mass" role="doc-biblioref">Palomino and Muddiman 2025</a>)</span>). Integration of MSI with other spatial modalities (e.g. to reveal cell types) may also be promising.</span><span class="chinese" lang="zh-Hans">另一条正在发展的路线是用质谱成像（MSI）测代谢物、脂质或蛋白质，例如 MALDI-MSI <span class="citation" data-cites="Zhang2024-MSI">(<a href="#ref-Zhang2024-MSI" role="doc-biblioref">H. Zhang et al. 2024</a>)</span>。有时也直接称为空间质谱。测量时通常在组织表面覆盖一层基质，以促进目标物质电离，例如聚糖 <span class="citation" data-cites="Palomino2024-mass">(<a href="#ref-Palomino2024-mass" role="doc-biblioref">Palomino and Muddiman 2025</a>)</span>。若将 MSI 与其他空间数据结合，比如用另一种模态识别细胞类型，也可能带来新的分析机会。</span></p>
+</section></section><section class="level2" data-number="2.5" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="2.5"><span class="english" lang="en">
+<span class="header-section-number">2.5</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">2.5</span> 附录</span></h2>
+<section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Baran2023-marker" role="listitem">
+Baran, Yusuf, and Berat Doğan. 2023. <span>“scMAGS: Marker Gene Selection from scRNA-Seq Data for Spatial Transcriptomics Studies.”</span> <em>Computers in Biology and Medicine</em> 155 (106634). <a href="https://doi.org/10.1016/j.compbiomed.2023.106634">https://doi.org/10.1016/j.compbiomed.2023.106634</a>.
+</div>
+<div class="csl-entry" id="ref-Bressan2023-dawn" role="listitem">
+Bressan, Dario, Giorgia Battistoni, and Gregory J. Hannon. 2023. <span>“The Dawn of Spatial Omics.”</span> <em>Science</em> 381. <a href="https://doi.org/10.1126/science.abq4964">https://doi.org/10.1126/science.abq4964</a>.
+</div>
+<div class="csl-entry" id="ref-Cheng2023-comprehensive" role="listitem">
+Cheng, Mengnan, Yujia Jiang, Jiangshan Xu, Alexios-Fotios A. Mentis, Shuai Wang, Huiwen Zheng, Sunil Kumar Sahu, Longqi Liu, and Xun Xu. 2023. <span>“Spatially Resolved Transcriptomics: A Comprehensive Review of Their Technological Advances, Applications, and Challenges.”</span> <em>Journal of Genetics and Genomics</em> 50: 625–40. <a href="https://doi.org/10.1016/j.jgg.2023.03.011">https://doi.org/10.1016/j.jgg.2023.03.011</a>.
+</div>
+<div class="csl-entry" id="ref-Gulati2024-profiling" role="listitem">
+Gulati, Gunsagar S., Jeremy Philip D’Silva, Yunhe Liu, Linghua Wang, and Aaron M. Newman. 2025. <span>“Profiling Cell Identity and Tissue Architecture with Single-Cell and Spatial Transcriptomics.”</span> <em>Nature Reviews Molecular Cell Biology</em> 26: 11–31. <a href="https://doi.org/10.1038/s41580-024-00768-2">https://doi.org/10.1038/s41580-024-00768-2</a>.
+</div>
+<div class="csl-entry" id="ref-Kuemmerle2024-probe-set" role="listitem">
+Kuemmerle, Louis B., Malte D. Luecken, Alexandra B. Firsova, Lisa Barros de Andrade e Sousa, Lena Straßer, Ilhem Isra Mekki, Francesco Campi, et al. 2024. <span>“Probe Set Selection for Targeted Spatial Transcriptomics.”</span> <em>Nature Methods</em> 21: 2260–70. <a href="https://doi.org/10.1038/s41592-024-02496-z">https://doi.org/10.1038/s41592-024-02496-z</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2023-spatial-CITE-seq" role="listitem">
+Liu, Yang, Marcello DiStasio, Graham Su, Hiromitsu Asashima, Archibald Enninful, Xiaoyu Qin, Yanxiang Deng, et al. 2023. <span>“High-Plex Protein and Whole Transcriptome Co-Mapping at Cellular Resolution with Spatial CITE-Seq.”</span> <em>Nature Biotechnology</em> 41: 1405–9. <a href="https://doi.org/10.1038/s41587-023-01676-0">https://doi.org/10.1038/s41587-023-01676-0</a>.
+</div>
+<div class="csl-entry" id="ref-Lundberg2019-proteomics" role="listitem">
+Lundberg, Emma, and Georg H. H. Borner. 2019. <span>“Spatial Proteomics: A Powerful Discovery Tool for Cell Biology.”</span> <em>Nature Reviews Molecular Cell Biology</em> 20: 285–302. <a href="https://doi.org/10.1038/s41580-018-0094-y">https://doi.org/10.1038/s41580-018-0094-y</a>.
+</div>
+<div class="csl-entry" id="ref-MethodOfYear2020" role="listitem">
+<span>“Method of the Year 2020: Spatially Resolved Transcriptomics.”</span> 2021. <em>Nature Methods</em> 18: 1. <a href="https://doi.org/10.1038/s41592-020-01042-x">https://doi.org/10.1038/s41592-020-01042-x</a>.
+</div>
+<div class="csl-entry" id="ref-MethodOfYear2024" role="listitem">
+<span>“Method of the Year 2024: Spatial Proteomics.”</span> 2024. <em>Nature Methods</em> 21: 2195–96. <a href="https://doi.org/10.1038/s41592-024-02565-3">https://doi.org/10.1038/s41592-024-02565-3</a>.
+</div>
+<div class="csl-entry" id="ref-Moffitt2022-emerging" role="listitem">
+Moffitt, Jeffrey R., Emma Lundberg, and Holger Heyn. 2022. <span>“The Emerging Landscape of Spatial Profiling Technologies.”</span> <em>Nature Reviews Genetics</em> 23: 741–59. <a href="https://doi.org/10.1038/s41576-022-00515-3">https://doi.org/10.1038/s41576-022-00515-3</a>.
+</div>
+<div class="csl-entry" id="ref-Moses2022-museum" role="listitem">
+Moses, Lambda, and Lior Pachter. 2022. <span>“Museum of Spatial Transcriptomics.”</span> <em>Nature Methods</em> 19: 534–46. <a href="https://doi.org/10.1038/s41592-022-01409-2">https://doi.org/10.1038/s41592-022-01409-2</a>.
+</div>
+<div class="csl-entry" id="ref-Mund2022-unbiased" role="listitem">
+Mund, Andreas, Andreas-David Brunner, and Matthias Mann. 2022. <span>“Unbiased Spatial Proteomics with Single-Cell Resolution in Tissues.”</span> <em>Molecular Cell</em> 82: 2335–49. <a href="https://doi.org/10.1016/j.molcel.2022.05.022">https://doi.org/10.1016/j.molcel.2022.05.022</a>.
+</div>
+<div class="csl-entry" id="ref-Palla2022-components" role="listitem">
+Palla, Giovanni, David S. Fischer, Aviv Regev, and Fabian J. Theis. 2022. <span>“Spatial Components of Molecular Tissue Biology.”</span> <em>Nature Biotechnology</em> 40: 308–18. <a href="https://doi.org/10.1038/s41587-021-01182-1">https://doi.org/10.1038/s41587-021-01182-1</a>.
+</div>
+<div class="csl-entry" id="ref-Palomino2024-mass" role="listitem">
+Palomino, Tana V., and David C. Muddiman. 2025. <span>“Mass Spectrometry Imaging of n-Linked Glycans: Fundamentals and Recent Advances.”</span> <em>Mass Spectrometry Reviews</em>, 1–25. <a href="https://doi.org/10.1002/mas.21895">https://doi.org/10.1002/mas.21895</a>.
+</div>
+<div class="csl-entry" id="ref-Paul2021-imaging" role="listitem">
+Paul, Indranil, Carl White, Isabella Turcinovic, and Andrew Emili. 2021. <span>“Imaging the Future: The Emerging Era of Single-Cell Spatial Proteomics.”</span> <em>The FEBS Journal</em> 288: 6990–7001. <a href="https://doi.org/10.1111/febs.15685">https://doi.org/10.1111/febs.15685</a>.
+</div>
+<div class="csl-entry" id="ref-Rao2021-exploring" role="listitem">
+Rao, Anjali, Dalia Barkley, Gustavo S. França, and Itai Yanai. 2021. <span>“Exploring Tissue Architecture Using Spatial Transcriptomics.”</span> <em>Nature</em> 596: 211–20. https://doi.org/<a href="https://doi.org/10.1038/s41586-021-03634-9">https://doi.org/10.1038/s41586-021-03634-9</a>.
+</div>
+<div class="csl-entry" id="ref-Schott2025-protocol" role="listitem">
+Schott, Marie, Daniel León-Periñán, Elena Splendiani, Elisabetta Ferretti, Giuseppe Macino, Nikos Karaiskos, and Nikolaus Rajewsky. 2025. <span>“Protocol for High-Resolution 3D Spatial Transcriptomics Using Open-ST.”</span> <em>STAR Protocols</em> 6 (103521, 1). <a href="https://doi.org/10.1016/j.xpro.2024.103521">https://doi.org/10.1016/j.xpro.2024.103521</a>.
+</div>
+<div class="csl-entry" id="ref-Schott2024-Open-ST" role="listitem">
+Schott, Marie, Daniel León-Periñán, Elena Splendiani, Leon Strenger, Jan Robin Licha, Tancredi Massimo Pentimalli, Simon Schallenberg, et al. 2024. <span>“Open-ST: High-Resolution Spatial Transcriptomics in 3D.”</span> <em>Cell</em> 187: 3953–72. <a href="https://doi.org/10.1016/j.cell.2024.05.055">https://doi.org/10.1016/j.cell.2024.05.055</a>.
+</div>
+<div class="csl-entry" id="ref-Semba2024-multiplexed" role="listitem">
+Semba, Takashi, and Takatsugu Ishimoto. 2024. <span>“Spatial Analysis by Current Multiplexed Imaging Technologies for the Molecular Characterisation of Cancer Tissues.”</span> <em>British Journal of Cancer</em> 131: 1737–47. <a href="https://doi.org/10.1038/s41416-024-02882-6">https://doi.org/10.1038/s41416-024-02882-6</a>.
+</div>
+<div class="csl-entry" id="ref-Tian2023-vistas" role="listitem">
+Tian, Luyi, Fei Chen, and Evan Z. Macosko. 2023. <span>“The Expanding Vistas of Spatial Transcriptomics.”</span> <em>Nature Biotechnology</em> 41: 773–82. <a href="https://doi.org/10.1038/s41587-022-01448-2">https://doi.org/10.1038/s41587-022-01448-2</a>.
+</div>
+<div class="csl-entry" id="ref-Vickovic2022-three-dimensional" role="listitem">
+Vickovic, Sanja, Denis Schapiro, Konstantin Carlberg, Britta Lötstedt, Ludvig Larsson, Franziska Hildebrandt, Marina Korotkova, et al. 2022. <span>“Three-Dimensional Spatial Transcriptomics Uncovers Cell Type Localizations in the Human Rheumatoid Arthritis Synovium.”</span> <em>Communications Biology</em> 5 (129). <a href="https://doi.org/10.1038/s42003-022-03050-3">https://doi.org/10.1038/s42003-022-03050-3</a>.
+</div>
+<div class="csl-entry" id="ref-Zhang2023-spatial-epigenome" role="listitem">
+Zhang, Di, Yanxiang Deng, Petra Kukanja, Eneritz Agirre, Marek Bartosovic, Mingze Dong, Cong Ma, et al. 2023. <span>“Spatial Epigenome–Transcriptome Co-Profiling of Mammalian Tissues.”</span> <em>Nature</em> 616: 113–22. <a href="https://doi.org/10.1038/s41586-023-05795-1">https://doi.org/10.1038/s41586-023-05795-1</a>.
+</div>
+<div class="csl-entry" id="ref-Zhang2024-MSI" role="listitem">
+Zhang, Hua, Kelly H. Lu, Malik Ebbini, Penghsuan Huang, Haiyan Lu, and Lingjun Li. 2024. <span>“Mass Spectrometry Imaging for Spatially Resolved Multi-Omics Molecular Mapping.”</span> <em>Npj Imaging</em> 2 (20). <a href="https://doi.org/10.1038/s44303-024-00025-3">https://doi.org/10.1038/s44303-024-00025-3</a>.
+</div>
+<div class="csl-entry" id="ref-Zhang2024-panel" role="listitem">
+Zhang, Yida, Viktor Petukhov, Evan Biederstedt, Richard Que, Kun Zhang, and Peter V. Kharchenko. 2024. <span>“Gene Panel Selection for Targeted Spatial Transcriptomics.”</span> <em>Genome Biology</em> 25 (35). <a href="https://doi.org/10.1186/s13059-024-03174-1">https://doi.org/10.1186/s13059-024-03174-1</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="导论" class="pagination-link" href="bkg-introduction.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="基础架构" class="pagination-link" href="bkg-infrastructure.html">
+<span class="nav-page-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

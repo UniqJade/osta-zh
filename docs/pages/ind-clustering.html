@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 28 章 聚类 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="ind-feature-selection-testing.html" rel="next"/>
+<link href="ind-dimensionality-reduction.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/ind-clustering.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked slimcontent quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="ind-normalization.html">通用分析</a></li><li class="breadcrumb-item"><a href="ind-clustering.html"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li>
+<a class="nav-link active" data-scroll-target="#preamble" href="#preamble" id="toc-preamble"><span class="header-section-number">28.1</span> 准备工作</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#introduction" href="#introduction" id="toc-introduction"><span class="header-section-number">28.1.1</span> 用聚类识别空间域</a></li>
+<li><a class="nav-link" data-scroll-target="#dependencies" href="#dependencies" id="toc-dependencies"><span class="header-section-number">28.1.2</span> 依赖包</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#clustering" href="#clustering" id="toc-clustering"><span class="header-section-number">28.2</span> 聚类</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#non-spatial" href="#non-spatial" id="toc-non-spatial"><span class="header-section-number">28.2.1</span> 不使用空间信息</a></li>
+<li><a class="nav-link" data-scroll-target="#spatially-aware" href="#spatially-aware" id="toc-spatially-aware"><span class="header-section-number">28.2.2</span> 使用空间信息</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#downstream" href="#downstream" id="toc-downstream"><span class="header-section-number">28.3</span> 下游分析</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#visualization" href="#visualization" id="toc-visualization"><span class="header-section-number">28.3.1</span> 可视化</a></li>
+<li><a class="nav-link" data-scroll-target="#dge-analysis" href="#dge-analysis" id="toc-dge-analysis"><span class="header-section-number">28.3.3</span> 差异基因表达分析</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">28.4</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#reviews" href="#reviews" id="toc-reviews">综述</a></li>
+<li><a class="nav-link" data-scroll-target="#benchmarks" href="#benchmarks" id="toc-benchmarks">基准评测</a></li>
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="ind-normalization.html">通用分析</a></li><li class="breadcrumb-item"><a href="ind-clustering.html"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-ind-clustering"><span class="chapter-number">28</span>  <span class="chapter-title">Clustering</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">28</span> 章　<span class="chapter-title">聚类</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="28.1" id="preamble"><h2 class="anchored parallel" data-anchor-id="preamble" data-number="28.1"><span class="english" lang="en">
+<span class="header-section-number">28.1</span> Preamble</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.1</span> 准备工作</span></h2>
+<section class="level3" data-number="28.1.1" id="introduction"><h3 class="anchored parallel" data-anchor-id="introduction" data-number="28.1.1"><span class="english" lang="en">
+<span class="header-section-number">28.1.1</span> Introduction</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.1.1</span> 用聚类识别空间域</span></h3>
+<p class="parallel"><span class="english" lang="en">In spatial transcriptomics data, we can apply clustering algorithms to identify spatial domains, which represent spatially defined regions consisting of relatively consistent gene expression profiles. For example, spatial domains may consist of regions containing cells from a single cell type or a consistent mixture of cell types.</span><span class="chinese" lang="zh-Hans">在空间转录组数据中，可以通过聚类找出空间域，也就是基因表达谱相对一致的组织区域。例如，有的区域主要由同一种细胞构成，有的区域则包含比例相对稳定的多种细胞。</span></p>
+<p class="parallel"><span class="english" lang="en">Several alternative approaches exist for identifying spatial domains. One strategy involves applying standard clustering algorithms from single-cell workflows without incorporating spatial information. Alternatively, spatial information can be integrated at various stages of the workflow. For example, spatial data can inform preprocessing steps, such as selecting spatially variable genes (SVGs), followed by the application of either non-spatial or spatial clustering algorithms. Another widely used strategy involves generating a latent space that incorporates spatial coordinates, often leveraging Bayesian framework or neural networks.</span><span class="chinese" lang="zh-Hans">识别空间域有多条路线。一种是直接沿用单细胞流程中的标准聚类算法，只使用表达数据。也可以在流程的不同环节加入空间信息。例如，可以先筛选空间变异基因（SVG），再用非空间或空间聚类算法。另一种常见做法是把空间坐标纳入潜在空间，通常借助贝叶斯模型或神经网络实现。</span></p>
+<p class="parallel"><span class="english" lang="en">As advancements in spatial transcriptomics techniques enhance tissue resolution, computational tradeoffs between various approaches and parameters become increasingly relevant.</span><span class="chinese" lang="zh-Hans">空间转录组技术能看清越来越细的组织结构，不同方法和参数之间的计算权衡也就更值得关注。</span></p>
+<p class="parallel"><span class="english" lang="en">It is also important to keep in mind that when we use clustering to define cell types and/or states, these can be defined at various resolutions (or even on a continuum). The optimal number of clusters depends on the biological context – in particular, there is no “true” number of clusters, since this depends on the biological context (e.g. if we are comparing major cell populations vs. comparing rare subtypes), so the choice of the optimal number of clusters or resolutions requires some judgment and biological interpretation.</span><span class="chinese" lang="zh-Hans">用聚类定义细胞类型或状态时，要考虑想看得多细。细胞状态甚至可能连续变化。区分几大细胞群和寻找稀有亚型，需要的簇数可能不同。因此，选多少个簇、用怎样的分辨率，都需要结合具体的生物学问题来判断和解释。</span></p>
+<p class="parallel"><span class="english" lang="en">Once we have identified spatial domains, these can then be further investigated in additional downstream analyses.</span><span class="chinese" lang="zh-Hans">找出空间域后，就可以在后续分析中进一步研究这些区域。</span></p>
+</section><section class="level3" data-number="28.1.2" id="dependencies"><h3 class="anchored parallel" data-anchor-id="dependencies" data-number="28.1.2"><span class="english" lang="en">
+<span class="header-section-number">28.1.2</span> Dependencies</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.1.2</span> 依赖包</span></h3>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/MarioniLab/scran/">scran</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://bioconductor.org/packages/scater/">scater</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://r.igraph.org/">igraph</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/prabhakarlab/Banksy">Banksy</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lmweber/ggspavis">ggspavis</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">pheatmap</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">basilisk</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com">patchwork</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/estellad/OSTA.data">OSTA.data</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">BayesSpace</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/reticulate/">reticulate</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drighelli/SpatialExperiment">SpatialExperiment</a></span><span class="op">)</span></span>
+<span><span class="co"># set seed for random number generation</span></span>
+<span><span class="co"># in order to make results reproducible</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="co"># load processed Xenium datasets</span></span>
+<span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="st">"img-spe_cl.rds"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section></section><section class="level2 page-columns page-full" data-number="28.2" id="clustering"><h2 class="anchored parallel" data-anchor-id="clustering" data-number="28.2"><span class="english" lang="en">
+<span class="header-section-number">28.2</span> Clustering</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.2</span> 聚类</span></h2>
+<section class="level3" data-number="28.2.1" id="non-spatial"><h3 class="anchored parallel" data-anchor-id="non-spatial" data-number="28.2.1"><span class="english" lang="en">
+<span class="header-section-number">28.2.1</span> Non-spatial</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.2.1</span> 不使用空间信息</span></h3>
+<p class="parallel"><span class="english" lang="en">As a baseline, we will perform a standard graph-based clustering approach developed for scRNA-seq data, using molecular features (gene expression) only. Specifically, we construct a shared nearest neighbor (SNN) graph based on non-spatial PCs (<code>reducedDim</code> slot <code>"PCA_tx"</code>), and use the Leiden algorithm for community detection <span class="citation" data-cites="Traag2019-Louvain-to-Leiden">(<a href="#ref-Traag2019-Louvain-to-Leiden" role="doc-biblioref">Traag, Waltman, and Eck 2019</a>)</span>. [The <code>resolution</code> parameter used here was selected in order to obtain a similar number of clusters annotated by the authors.]</span><span class="chinese" lang="zh-Hans">作为基准，先用单细胞 RNA 测序数据中常见的图聚类方法，只使用基因表达。具体来说，用 <code>reducedDim</code> 中的非空间主成分 <code>"PCA_tx"</code> 构建共享近邻（SNN）图，再通过 Leiden 算法识别图中的社群 <span class="citation" data-cites="Traag2019-Louvain-to-Leiden">(<a href="#ref-Traag2019-Louvain-to-Leiden" role="doc-biblioref">Traag, Waltman, and Eck 2019</a>)</span>。这里选择 <code>resolution</code> 参数，是为了得到与原研究作者标注结果接近的簇数。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># build cellular shared nearest-neighbor (SNN) graph</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scran/man/buildSNNGraph.html">buildSNNGraph</a></span><span class="op">(</span><span class="va">spe</span>, use.dimred<span class="op">=</span><span class="st">"PCA_tx"</span>, type<span class="op">=</span><span class="st">"jaccard"</span>, k<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in .buildSNNGraph(reducedDim(x, use.dimred), d = NA, transposed = TRUE, : 'buildSNNGraph' is deprecated.
+##  Use 'bluster::makeSNNGraph' instead.
+##  See help("Deprecated")</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># cluster using Leiden community detection algorithm</span></span>
+<span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r.igraph.org/reference/cluster_leiden.html">cluster_leiden</a></span><span class="op">(</span><span class="va">g</span>, objective_function<span class="op">=</span><span class="st">"modularity"</span>, resolution<span class="op">=</span><span class="fl">1.2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">Leiden</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">membership</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  
+##      1     2     3     4     5     6     7     8     9    10    11    12 
+##  11568  3492 13007  5460 11417 25518 13042  5402 14789 14433 11607  4028 
+##     13    14 
+##   3891  2614</code></pre>
+</div>
+</div>
+</section><section class="level3 page-columns page-full" data-number="28.2.2" id="spatially-aware"><h3 class="anchored parallel" data-anchor-id="spatially-aware" data-number="28.2.2"><span class="english" lang="en">
+<span class="header-section-number">28.2.2</span> Spatially-aware</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.2.2</span> 使用空间信息</span></h3>
+<p class="parallel"><span class="english" lang="en">Several methods to identify spatial domains in ST data have recently been developed, which each have various methodological and computational tradeoffs. A few example include <em><a href="https://bioconductor.org/packages/3.24/BayesSpace">BayesSpace</a></em> <span class="citation" data-cites="Zhao2021-BayesSpace">(<a href="#ref-Zhao2021-BayesSpace" role="doc-biblioref">Zhao et al. 2021</a>)</span>, <em><a href="https://bioconductor.org/packages/3.24/Banksy">Banksy</a></em> <span class="citation" data-cites="Singhal2024-BANKSY">(<a href="#ref-Singhal2024-BANKSY" role="doc-biblioref">Singhal et al. 2024</a>)</span> and <em><a href="https://CRAN.R-project.org/package=PRECAST">PRECAST</a></em> <span class="citation" data-cites="Liu2023-PRECAST">(<a href="#ref-Liu2023-PRECAST" role="doc-biblioref">W. Liu et al. 2023</a>)</span> in R, as well as <em><a href="https://github.com/CellCharter">CellCharter</a></em> <span class="citation" data-cites="Varrone2024-CellCharter">(<a href="#ref-Varrone2024-CellCharter" role="doc-biblioref">Varrone et al. 2024</a>)</span> and <em><a href="https://github.com/SpaceFlow">SpaceFlow</a></em> <span class="citation" data-cites="Ren2022-SpaceFlow">(<a href="#ref-Ren2022-SpaceFlow" role="doc-biblioref">Ren et al. 2022</a>)</span> in Python.</span><span class="chinese" lang="zh-Hans">近年出现了多种在空间转录组数据中识别空间域的方法，各自在建模和计算上有不同的取舍。R 中的例子包括 <em><a href="https://bioconductor.org/packages/3.24/BayesSpace">BayesSpace</a></em> <span class="citation" data-cites="Zhao2021-BayesSpace">(<a href="#ref-Zhao2021-BayesSpace" role="doc-biblioref">Zhao et al. 2021</a>)</span>、<em><a href="https://bioconductor.org/packages/3.24/Banksy">Banksy</a></em> <span class="citation" data-cites="Singhal2024-BANKSY">(<a href="#ref-Singhal2024-BANKSY" role="doc-biblioref">Singhal et al. 2024</a>)</span> 和 <em><a href="https://CRAN.R-project.org/package=PRECAST">PRECAST</a></em> <span class="citation" data-cites="Liu2023-PRECAST">(<a href="#ref-Liu2023-PRECAST" role="doc-biblioref">W. Liu et al. 2023</a>)</span>。Python 中则有 <em><a href="https://github.com/CellCharter">CellCharter</a></em> <span class="citation" data-cites="Varrone2024-CellCharter">(<a href="#ref-Varrone2024-CellCharter" role="doc-biblioref">Varrone et al. 2024</a>)</span> 和 <em><a href="https://github.com/SpaceFlow">SpaceFlow</a></em> <span class="citation" data-cites="Ren2022-SpaceFlow">(<a href="#ref-Ren2022-SpaceFlow" role="doc-biblioref">Ren et al. 2022</a>)</span>。</span></p>
+<p class="parallel"><span class="english" lang="en">Here, we demonstrate tools representative of different methodologies, namely, (probabilistic) <code>BayesSpace</code> for seq-based Visium, as well as (neighborhood-based) <code>Banksy</code> and (encoder-based) <code>CellCharter</code> for img-based Xenium data.</span><span class="chinese" lang="zh-Hans">这里选三种有代表性的方法。对测序型 Visium 数据，用概率模型方法 <code>BayesSpace</code>。对成像型 Xenium 数据，分别用基于邻域的 <code>Banksy</code> 和基于编码器的 <code>CellCharter</code>。</span></p>
+<section class="level4 page-columns page-full" data-number="28.2.2.1" id="probabilistic"><h4 class="anchored parallel" data-anchor-id="probabilistic" data-number="28.2.2.1"><span class="english" lang="en">
+<span class="header-section-number">28.2.2.1</span> Probabilistic</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.2.2.1</span> 基于概率模型</span></h4>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en">Underlying <em><a href="https://bioconductor.org/packages/3.24/BayesSpace">BayesSpace</a></em> <span class="citation" data-cites="Zhao2021-BayesSpace">(<a href="#ref-Zhao2021-BayesSpace" role="doc-biblioref">Zhao et al. 2021</a>)</span> is a Bayesian model that encourages neighboring spots to belong to the same cluster, and utilizes Markov Chain Monte Carlo (MCMC) for estimating model parameters. </span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/BayesSpace">BayesSpace</a></em> <span class="citation" data-cites="Zhao2021-BayesSpace">(<a href="#ref-Zhao2021-BayesSpace" role="doc-biblioref">Zhao et al. 2021</a>)</span> 的核心是一个贝叶斯模型，它让相邻捕获点更倾向于归入同一个簇，并通过马尔可夫链蒙特卡洛（MCMC）估计模型参数。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">Default parameters are <code>nrep=50,000</code> MCMC iterations and a burn-in period of <code>burn.in=1,000</code>; the authors recommend running with at least 10,000 iterations. Here, we use fewer iterations for the sake of runtime, which will arguably compromise performance. Note that, since MCMC is stochastic, a seed for random number generation should be set in order to make results reproducible.</span><span class="chinese" lang="zh-Hans">MCMC 的默认迭代次数为 <code>nrep=50,000</code>，预热长度为 <code>burn.in=1,000</code>。原作者建议至少运行 10,000 次迭代。本例为缩短运行时间，减少了迭代次数，这可能影响结果。MCMC 带有随机性，设置随机数种子可以复现结果。</span></span></div></div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># load processed Visium dataset</span></span>
+<span><span class="va">vis</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="st">"seq-spe_cl.rds"</span><span class="op">)</span></span>
+<span><span class="co"># prepare data for 'BayesSpace'</span></span>
+<span><span class="co"># skipping PCA (already computed)</span></span>
+<span><span class="va">.vis</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BayesSpace/man/spatialPreprocess.html">spatialPreprocess</a></span><span class="op">(</span><span class="va">vis</span>, skip.PCA<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># perform spatial clustering with 'BayesSpace'</span></span>
+<span><span class="co"># using 'd=20' PCs and targeting 'q=10' clusters</span></span>
+<span><span class="va">.vis</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BayesSpace/man/spatialCluster.html">spatialCluster</a></span><span class="op">(</span><span class="va">.vis</span>, q<span class="op">=</span><span class="fl">10</span>, d<span class="op">=</span><span class="fl">20</span>, nrep<span class="op">=</span><span class="fl">1e3</span>, burn.in<span class="op">=</span><span class="fl">100</span><span class="op">)</span> </span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">vis</span><span class="op">$</span><span class="va">BayesSpace</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">.vis</span><span class="op">$</span><span class="va">spatial.cluster</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  
+##    1   2   3   4   5   6   7   8   9  10 
+##  560 279 400 545 367 478 313  74 252 371</code></pre>
+</div>
+</div>
+</section><section class="level4 page-columns page-full" data-number="28.2.2.2" id="neighborhood-based"><h4 class="anchored parallel" data-anchor-id="neighborhood-based" data-number="28.2.2.2"><span class="english" lang="en">
+<span class="header-section-number">28.2.2.2</span> Neighborhood-based</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.2.2.2</span> 基于空间邻域</span></h4>
+<div class="page-columns page-full"><p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/BANKSY">BANKSY</a></em> <span class="citation" data-cites="Singhal2024-BANKSY">(<a href="#ref-Singhal2024-BANKSY" role="doc-biblioref">Singhal et al. 2024</a>)</span> embeds cells in a product space of their own and their local neighborhood’s (average) transcriptome, representing cell state and microenvironment. We have already computed <code>Banksy</code> PCs in <a class="quarto-xref" href="ind-dimensionality-reduction.html"><span>Chapter 27</span></a> (<code>reducedDim</code> slot <code>PCA_sp</code>) so that here, we perform SNN graph-based Leiden clustering on said PCs in order to obtain spatially-aware cluster assignments: </span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/BANKSY">BANKSY</a></em> <span class="citation" data-cites="Singhal2024-BANKSY">(<a href="#ref-Singhal2024-BANKSY" role="doc-biblioref">Singhal et al. 2024</a>)</span> 把细胞嵌入由两部分组成的空间。细胞自己的转录组表示它的状态，局部邻域的平均转录组表示它的微环境。我们已经在 <a class="quarto-xref" href="ind-dimensionality-reduction.html"><span>第 27 章</span></a> 算出了 <code>Banksy</code> 的主成分，保存在 <code>reducedDim</code> 的 <code>PCA_sp</code> 中。这里直接基于这些主成分构建共享近邻图，再用 Leiden 算法得到考虑空间信息的聚类结果。</span></p><div class="no-row-height column-margin column-container"><span class="margin-aside parallel"><span class="english" lang="en">Note that we are using a lower <code>resolution</code> here, as <code>Banksy</code> PCs tend to yield more clusters on the data at hand.</span><span class="chinese" lang="zh-Hans">本例的 <code>Banksy</code> 主成分往往会得到更多的簇，所以这里把 <code>resolution</code> 设得更低。</span></span></div></div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># perform SNN graph-based clustering on 'Banksy' PCs using</span></span>
+<span><span class="co"># same parameters as for 'non-spatial' clustering above</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scran/man/buildSNNGraph.html">buildSNNGraph</a></span><span class="op">(</span><span class="va">spe</span>, use.dimred<span class="op">=</span><span class="st">"PCA_sp"</span>, type<span class="op">=</span><span class="st">"jaccard"</span>, k<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in .buildSNNGraph(reducedDim(x, use.dimred), d = NA, transposed = TRUE, : 'buildSNNGraph' is deprecated.
+##  Use 'bluster::makeSNNGraph' instead.
+##  See help("Deprecated")</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r.igraph.org/reference/cluster_leiden.html">cluster_leiden</a></span><span class="op">(</span><span class="va">g</span>, objective_function<span class="op">=</span><span class="st">"modularity"</span>, resolution<span class="op">=</span><span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">Banksy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">membership</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  
+##      1     2     3     4     5     6     7     8     9    10    11    12 
+##  11177  3804  5402 11168 14096 21268  9535  9164 12564 16500  4154   570 
+##     13    14    15    16    17 
+##   3474 12925   632  3166   669</code></pre>
+</div>
+</div>
+</section><section class="level4" data-number="28.2.2.3" id="encoder-based"><h4 class="anchored parallel" data-anchor-id="encoder-based" data-number="28.2.2.3"><span class="english" lang="en">
+<span class="header-section-number">28.2.2.3</span> Encoder-based</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.2.2.3</span> 基于编码器</span></h4>
+<p class="parallel"><span class="english" lang="en">Another category of spatially-aware clustering method uses encoder architectures to generate a latent embedding incorporating both spatial and transcriptomics information, which is then clustered using standard algorithms. One typical example is <em><a href="https://github.com/CSOgroup/cellcharter">cellcharter</a></em> <span class="citation" data-cites="Varrone2024-CellCharter">(<a href="#ref-Varrone2024-CellCharter" role="doc-biblioref">Varrone et al. 2024</a>)</span>, which uses a variational auto-encoder to generate a latental feature space and aggregate the features of each spot across its neighbors to preserve their spatial context.</span><span class="chinese" lang="zh-Hans">还有一类空间聚类方法先用编码器把空间和转录组信息压到一个潜在表示中，再用标准算法聚类。典型例子是 <em><a href="https://github.com/CSOgroup/cellcharter">cellcharter</a></em> <span class="citation" data-cites="Varrone2024-CellCharter">(<a href="#ref-Varrone2024-CellCharter" role="doc-biblioref">Varrone et al. 2024</a>)</span>。它用变分自编码器生成潜在特征空间，再汇总每个捕获点及其邻居的特征，保留空间背景。</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="其他方法">
+<div aria-controls="callout-1" aria-expanded="false" aria-label="展开或收起提示" class="callout-header d-flex align-content-center" data-bs-target=".callout-1-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+Other methods
+</span><span class="chinese" lang="zh-Hans">其他方法</span></div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-1-contents callout-collapse collapse" id="callout-1">
+<div class="callout-body-container callout-body">
+<p class="parallel"><span class="english" lang="en">Several other published methods have also adopted encoder architectures in different ways to perform spatially-aware clustering. <em><a href="https://github.com/zhanglabtools/STAGATE">STAGATE</a></em> <span class="citation" data-cites="Dong2022-STAGATE">(<a href="#ref-Dong2022-STAGATE" role="doc-biblioref">Dong and Zhang 2022</a>)</span> uses a graph attention autoencoder to integrate spatial and transcriptional data by modeling spatial neighborhoods as graphs, whereas <em><a href="https://github.com/Tang-Lab-super/PROST">PROST</a></em> <span class="citation" data-cites="Liang2024-PROST">(<a href="#ref-Liang2024-PROST" role="doc-biblioref">Liang et al. 2024</a>)</span> employs a self-attention transformer-based encoder to learn spatial patterns by jointly modeling gene expression and spatial coordinates. Graph-based encoder methods, such as <code>STAGATE</code>, may be particularly well-suited for imaging-based ST data, as their ability to model spatial neighborhoods as graphs aligns naturally with the continuous and fine-grained spatial organization of tissues captured through imaging.</span><span class="chinese" lang="zh-Hans">其他方法也以不同方式使用编码器做空间聚类。<em><a href="https://github.com/zhanglabtools/STAGATE">STAGATE</a></em> <span class="citation" data-cites="Dong2022-STAGATE">(<a href="#ref-Dong2022-STAGATE" role="doc-biblioref">Dong and Zhang 2022</a>)</span> 将空间邻域表示为图，再用图注意力自编码器整合空间与转录组数据。<em><a href="https://github.com/Tang-Lab-super/PROST">PROST</a></em> <span class="citation" data-cites="Liang2024-PROST">(<a href="#ref-Liang2024-PROST" role="doc-biblioref">Liang et al. 2024</a>)</span> 则用带自注意力的 Transformer 编码器，同时对基因表达和空间坐标建模，学习空间模式。像 <code>STAGATE</code> 这样基于图的编码器特别适合考虑成像型空间转录组数据，因为图能自然地描述成像数据里连续而细密的空间邻接关系。</span></p>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># initialize 'basilisk' environment</span></span>
+<span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/basilisk/man/BasiliskEnvironment-class.html">BasiliskEnvironment</a></span><span class="op">(</span></span>
+<span>  envname<span class="op">=</span><span class="st">"CellCharter"</span>, pkgname<span class="op">=</span><span class="st">"OSTA"</span>,</span>
+<span>  channels<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"conda-forge"</span>, <span class="st">"pytorch"</span><span class="op">)</span>,</span>
+<span>  packages<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"python=3.10.15"</span>,</span>
+<span>    <span class="st">"pytorch=1.12.1"</span>,</span>
+<span>    <span class="st">"torchvision=0.13.1"</span>,</span>
+<span>    <span class="st">"torchaudio=0.12.1"</span><span class="op">)</span>,</span>
+<span>  pip<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"scvi-tools==0.20.3"</span>,</span>
+<span>    <span class="st">"cellcharter==0.2.0"</span>,</span>
+<span>    <span class="st">"anndata==0.10.9"</span>,</span>
+<span>    <span class="st">"scanpy==1.10.4"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># activate underlying conda environment</span></span>
+<span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html">use_condaenv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/basilisk/man/obtainEnvironmentPath.html">obtainEnvironmentPath</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/reticulate/reference/r-py-conversion.html">r_to_py</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/reticulate/reference/r-py-conversion.html">r_to_py</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a aria-hidden="true" href="#cb13-1" tabindex="-1"></a><span class="im">import</span> cellcharter <span class="im">as</span> cc</span>
+<span id="cb13-2"><a aria-hidden="true" href="#cb13-2" tabindex="-1"></a><span class="im">import</span> anndata <span class="im">as</span> ad</span>
+<span id="cb13-3"><a aria-hidden="true" href="#cb13-3" tabindex="-1"></a><span class="im">import</span> squidpy <span class="im">as</span> sq</span>
+<span id="cb13-4"><a aria-hidden="true" href="#cb13-4" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb13-5"><a aria-hidden="true" href="#cb13-5" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb13-6"><a aria-hidden="true" href="#cb13-6" tabindex="-1"></a><span class="im">import</span> random</span>
+<span id="cb13-7"><a aria-hidden="true" href="#cb13-7" tabindex="-1"></a><span class="im">import</span> scvi</span>
+<span id="cb13-8"><a aria-hidden="true" href="#cb13-8" tabindex="-1"></a></span>
+<span id="cb13-9"><a aria-hidden="true" href="#cb13-9" tabindex="-1"></a>adata <span class="op">=</span> ad.AnnData(X <span class="op">=</span> r.counts,</span>
+<span id="cb13-10"><a aria-hidden="true" href="#cb13-10" tabindex="-1"></a>                   obsm <span class="op">=</span> {<span class="st">"spatial"</span>:r.coords},</span>
+<span id="cb13-11"><a aria-hidden="true" href="#cb13-11" tabindex="-1"></a>                   layers <span class="op">=</span> {<span class="st">"counts"</span>: r.counts})</span>
+<span id="cb13-12"><a aria-hidden="true" href="#cb13-12" tabindex="-1"></a></span>
+<span id="cb13-13"><a aria-hidden="true" href="#cb13-13" tabindex="-1"></a>seed <span class="op">=</span> <span class="dv">2025</span></span>
+<span id="cb13-14"><a aria-hidden="true" href="#cb13-14" tabindex="-1"></a>random.seed(seed)</span>
+<span id="cb13-15"><a aria-hidden="true" href="#cb13-15" tabindex="-1"></a>scvi.settings.seed <span class="op">=</span> seed</span>
+<span id="cb13-16"><a aria-hidden="true" href="#cb13-16" tabindex="-1"></a></span>
+<span id="cb13-17"><a aria-hidden="true" href="#cb13-17" tabindex="-1"></a><span class="co"># variational autoencoder for feature extraction</span></span>
+<span id="cb13-18"><a aria-hidden="true" href="#cb13-18" tabindex="-1"></a>scvi.model.SCVI.setup_anndata(adata, layer<span class="op">=</span><span class="st">"counts"</span>)</span>
+<span id="cb13-19"><a aria-hidden="true" href="#cb13-19" tabindex="-1"></a>model <span class="op">=</span> scvi.model.SCVI(adata, n_hidden<span class="op">=</span><span class="dv">64</span>)</span>
+<span id="cb13-20"><a aria-hidden="true" href="#cb13-20" tabindex="-1"></a>model.train(early_stopping<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb13-21"><a aria-hidden="true" href="#cb13-21" tabindex="-1"></a>    <span class="co"># the parameters below aim to reduce runtime; </span></span>
+<span id="cb13-22"><a aria-hidden="true" href="#cb13-22" tabindex="-1"></a>    <span class="co"># in reality, it'd be better to use defaults</span></span>
+<span id="cb13-23"><a aria-hidden="true" href="#cb13-23" tabindex="-1"></a>    max_epochs<span class="op">=</span><span class="dv">70</span>, batch_size<span class="op">=</span><span class="dv">512</span>, train_size<span class="op">=</span><span class="fl">0.5</span>, validation_size<span class="op">=</span><span class="fl">0.2</span>)</span>
+<span id="cb13-24"><a aria-hidden="true" href="#cb13-24" tabindex="-1"></a></span>
+<span id="cb13-25"><a aria-hidden="true" href="#cb13-25" tabindex="-1"></a>adata.obsm[<span class="st">"X_scVI"</span>] <span class="op">=</span> model.get_latent_representation(adata).astype(np.float32)</span>
+<span id="cb13-26"><a aria-hidden="true" href="#cb13-26" tabindex="-1"></a></span>
+<span id="cb13-27"><a aria-hidden="true" href="#cb13-27" tabindex="-1"></a><span class="co"># Getting neighborhood aggregation</span></span>
+<span id="cb13-28"><a aria-hidden="true" href="#cb13-28" tabindex="-1"></a>sq.gr.spatial_neighbors(adata, coord_type<span class="op">=</span><span class="st">"generic"</span>, delaunay<span class="op">=</span><span class="va">True</span>, spatial_key<span class="op">=</span><span class="st">"spatial"</span>, percentile<span class="op">=</span><span class="dv">99</span>)</span>
+<span id="cb13-29"><a aria-hidden="true" href="#cb13-29" tabindex="-1"></a>cc.gr.aggregate_neighbors(adata, n_layers<span class="op">=</span><span class="dv">3</span>, use_rep<span class="op">=</span><span class="st">"X_scVI"</span>, out_key<span class="op">=</span><span class="st">"X_cellcharter"</span>)</span>
+<span id="cb13-30"><a aria-hidden="true" href="#cb13-30" tabindex="-1"></a></span>
+<span id="cb13-31"><a aria-hidden="true" href="#cb13-31" tabindex="-1"></a><span class="co"># clustering by scanning a range of data number</span></span>
+<span id="cb13-32"><a aria-hidden="true" href="#cb13-32" tabindex="-1"></a>mod <span class="op">=</span> cc.tl.Cluster(n_clusters<span class="op">=</span><span class="dv">14</span>, random_state<span class="op">=</span>seed)</span>
+<span id="cb13-33"><a aria-hidden="true" href="#cb13-33" tabindex="-1"></a>mod.fit(adata, use_rep<span class="op">=</span><span class="st">"X_cellcharter"</span>)</span>
+<span id="cb13-34"><a aria-hidden="true" href="#cb13-34" tabindex="-1"></a></span>
+<span id="cb13-35"><a aria-hidden="true" href="#cb13-35" tabindex="-1"></a>label_df <span class="op">=</span> pd.DataFrame({<span class="st">"label"</span>: mod.predict(adata, use_rep<span class="op">=</span><span class="st">"X_cellcharter"</span>)}) </span>
+<span id="cb13-36"><a aria-hidden="true" href="#cb13-36" tabindex="-1"></a>label_df[[<span class="st">"label"</span>]].value_counts()</span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># pull 'CellCharter' assignments from Python into R</span></span>
+<span><span class="va">spe</span><span class="op">$</span><span class="va">CellCharter</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">py</span><span class="op">$</span><span class="va">label_df</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<!--
+#### Other methods: Probability statistics-based methods 
+
+* BASS
+* DR.SC
+-->
+</section></section></section><section class="level2" data-number="28.3" id="downstream"><h2 class="anchored parallel" data-anchor-id="downstream" data-number="28.3"><span class="english" lang="en">
+<span class="header-section-number">28.3</span> Downstream</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.3</span> 下游分析</span></h2>
+<section class="level3" data-number="28.3.1" id="visualization"><h3 class="anchored parallel" data-anchor-id="visualization" data-number="28.3.1"><span class="english" lang="en">
+<span class="header-section-number">28.3.1</span> Visualization</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.3.1</span> 可视化</span></h3>
+<!--Jieran:
+* Visualization (Align the cluster labels before running it)
+* Smoothness entropy checking
+-->
+<p class="parallel"><span class="english" lang="en">Let’s visualize the assignment obtains from non-spatial and spatially-aware clustering:</span><span class="chinese" lang="zh-Hans">先把非空间聚类和使用空间信息的聚类结果放回组织切片上看。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Label"</span>, <span class="st">"Leiden"</span>, <span class="st">"Banksy"</span><span class="op">)</span><span class="co">#, "CellCharter")</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">ks</span>, \<span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">plt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggspavis/man/plotCoords.html">plotCoords</a></span><span class="op">(</span><span class="va">spe</span>, annotate<span class="op">=</span><span class="va">.</span><span class="op">)</span></span>
+<span>    <span class="va">plt</span><span class="op">$</span><span class="va">layers</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">aes_params</span><span class="op">$</span><span class="va">stroke</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>    <span class="va">plt</span><span class="op">$</span><span class="va">layers</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">aes_params</span><span class="op">$</span><span class="va">size</span> <span class="op">&lt;-</span> <span class="fl">0.2</span></span>
+<span>    <span class="va">plt</span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">2</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">trubetskoy</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>legend.key.size<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html">unit</a></span><span class="op">(</span><span class="fl">0</span>, <span class="st">"lines"</span><span class="op">)</span>, legend.justification<span class="op">=</span><span class="st">"left"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="ind-clustering_files/figure-html/plot-xy-k-joint-1.png" width="1056"/></p>
+</figure>
+</div>
+</div>
+</div>
+<p class="parallel"><span class="english" lang="en">Especially in large tissues, and when there are many subpopulations, the above type of plot makes it difficult to spot rare subpopulations, and might cause cells to overlap in regions with high cellular density. This can be misleading, as we will tend to see only highly abundant subpopulations, or the cells plotted last and on top (i.e., later columns in the object).</span><span class="chinese" lang="zh-Hans">这种图在组织范围大或亚群较多时，往往不容易看出稀有亚群。细胞密集的区域还会彼此遮挡，图上容易只剩数量多的亚群，或后来画在上面的细胞，也就是对象中靠后的列。</span></p>
+<p class="parallel"><span class="english" lang="en">To better distinguish between different subpopulations, we can instead generate separate spatial plots with one subpopulation highlighted at a time:</span><span class="chinese" lang="zh-Hans">要分清不同亚群，可以分别作图，每次只突出显示一个亚群。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># plot selected clusters in order of frequency,</span></span>
+<span><span class="co"># highlighting cells assigned to cluster 'k'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">Banksy</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">12</span><span class="op">)</span>, \<span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">spe</span><span class="op">$</span><span class="va">foo</span> <span class="op">&lt;-</span> <span class="va">spe</span><span class="op">$</span><span class="va">Banksy</span> <span class="op">==</span> <span class="va">k</span></span>
+<span>    <span class="va">spe</span> <span class="op">&lt;-</span> <span class="va">spe</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">foo</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="va">plt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggspavis/man/plotCoords.html">plotCoords</a></span><span class="op">(</span><span class="va">spe</span>, annotate<span class="op">=</span><span class="st">"foo"</span><span class="op">)</span></span>
+<span>    <span class="va">plt</span><span class="op">$</span><span class="va">layers</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">aes_params</span><span class="op">$</span><span class="va">stroke</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>    <span class="va">plt</span><span class="op">$</span><span class="va">layers</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">aes_params</span><span class="op">$</span><span class="va">size</span> <span class="op">&lt;-</span> <span class="fl">0.2</span></span>
+<span>    <span class="va">plt</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">3</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"lavender"</span>, <span class="st">"purple"</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>plot.title<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_text</a></span><span class="op">(</span>hjust<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span>, legend.position<span class="op">=</span><span class="st">"none"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="ind-clustering_files/figure-html/plot-xy-k-split-1.png" width="864"/></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="主成分回归">
+<div aria-controls="callout-2" aria-expanded="false" aria-label="展开或收起提示" class="callout-header d-flex align-content-center" data-bs-target=".callout-2-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+PC regression
+</span><span class="chinese" lang="zh-Hans">主成分回归</span></div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-2-contents callout-collapse collapse" id="callout-2">
+<section class="level3 callout-body-container callout-body" data-number="28.3.2" id="pc-regression"><h3 class="anchored parallel" data-anchor-id="pc-regression" data-number="28.3.2"><span class="english" lang="en">
+<span class="header-section-number">28.3.2</span> PC regression</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.3.2</span> 主成分回归</span></h3>
+<p class="parallel"><span class="english" lang="en">For any single-cell analysis where downstream tasks rely on PCs, it is useful to perform linear regression of (continuous or categorical) covariates of interest onto PCs. This quantifies the variance explained by the covariate and can help assess the extend of unwanted variation (due to, e.g., cell area) as opposed to subpopulations driving transcriptional differences. Here, we regress total counts, cell area, and cluster assignments from different methods against PCs:</span><span class="chinese" lang="zh-Hans">只要下游分析依赖主成分，就值得用连续或分类协变量对各主成分做线性回归。这能量化每个协变量解释了多少变异，有助于判断这些变异多少来自细胞面积等不需要的因素，多少反映了亚群之间的转录差异。这里用总计数、细胞面积，以及不同方法得到的聚类标签来解释主成分。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">spe</span>, <span class="st">"PCA_tx"</span><span class="op">)</span></span>
+<span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"total_counts"</span>, <span class="st">"cell_area"</span>, <span class="va">ks</span><span class="op">)</span></span>
+<span><span class="va">pcr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">ids</span>, \<span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">pcs</span> <span class="op">~</span> <span class="va">spe</span><span class="op">[[</span><span class="va">id</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">r2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">fit</span>, \<span class="op">(</span><span class="va">.</span><span class="op">)</span> <span class="va">.</span><span class="op">$</span><span class="va">adj.r.squared</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">id</span>, pc<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">r2</span><span class="op">)</span>, <span class="va">r2</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html">do.call</a></span><span class="op">(</span>what<span class="op">=</span><span class="va">rbind</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p class="parallel"><span class="english" lang="en">Here, <code>Leiden</code> (transcription-only) and <code>Banksy</code> (spatially-aware) clusterings perform similar in terms of capturing (spatially unaware) PCs; as to be expected, <code>Leiden</code> clusters do slightly better. Had we set a higher value for <span class="math inline">\(\lambda\)</span> when running <code>Banksy</code>, results would diverge more; vice versa, using spatial PCs for regression would have <code>Leiden</code> clusters perform worse. Also, note that we would expect results to converge for <span class="math inline">\(\lambda=0\)</span>.</span><span class="chinese" lang="zh-Hans">对这里不含空间信息的主成分，只用表达的 <code>Leiden</code> 聚类与考虑空间的 <code>Banksy</code> 聚类解释的变异相近。如预期，<code>Leiden</code> 得到的簇略占优势。如果运行 <code>Banksy</code> 时把 <span class="math inline">\(\lambda\)</span> 设得更高，两者的差距会更大。反过来，如果用空间主成分做回归，<code>Leiden</code> 聚类的表现会变差。当 <span class="math inline">\(\lambda=0\)</span> 时，则预期两种结果趋于一致。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pcr</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">pcr</span><span class="op">$</span><span class="va">id</span>, <span class="va">ids</span><span class="op">)</span></span>
+<span><span class="va">pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"magenta"</span>, <span class="st">"gold"</span>, <span class="st">"cyan"</span>, <span class="st">"blue"</span>, <span class="st">"black"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">pcr</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">pc</span>, <span class="va">r2</span>, col<span class="op">=</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>show.legend<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span><span class="st">"predictor"</span>, values<span class="op">=</span><span class="va">pal</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_x_continuous</a></span><span class="op">(</span>breaks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">20</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span>limits<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, breaks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x<span class="op">=</span><span class="st">"principal component"</span>, y<span class="op">=</span><span class="st">"coeff. of determination"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html">guides</a></span><span class="op">(</span>col<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html">guide_legend</a></span><span class="op">(</span>override.aes<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html">coord_cartesian</a></span><span class="op">(</span>xlim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span></span>
+<span>        panel.grid.minor<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        legend.key.size<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html">unit</a></span><span class="op">(</span><span class="fl">0</span>, <span class="st">"lines"</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="ind-clustering_files/figure-html/plt-pcr-1.png" width="480"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</section><section class="level3" data-number="28.3.3" id="dge-analysis"><h3 class="anchored parallel" data-anchor-id="dge-analysis" data-number="28.3.3"><span class="english" lang="en">
+<span class="header-section-number">28.3.3</span> DGE analysis</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.3.3</span> 差异基因表达分析</span></h3>
+<p class="parallel"><span class="english" lang="en">To help characterize (unsupervised) clusters, we want to identify ‘markers’ for each subpopulation, i.e., features whose expression is positively or negatively restricted to (a) specific subpopulation(s). For details on identifying genes that are differentially expressed (DE) between groups of cells, we refer readers to <a href="https://bioconductor.org/books/3.19/OSCA.basic/marker-detection.html">OSCA</a>; a standard approach is given below, visualizing the average expression of exemplary markers across clusters:</span><span class="chinese" lang="zh-Hans">要描述无监督聚类得到的各个簇，可以为每个亚群寻找标记基因，也就是在一个或少数几个亚群中特异地高表达或低表达的特征。如何寻找细胞群之间的差异表达（DE）基因，详见 <a href="https://bioconductor.org/books/3.19/OSCA.basic/marker-detection.html">OSCA</a>。这里演示一种常用做法，并画出部分标记基因在各簇中的平均表达。</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># differential gene expression analysis</span></span>
+<span><span class="va">mgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scran/man/findMarkers.html">findMarkers</a></span><span class="op">(</span><span class="va">spe</span>, groups<span class="op">=</span><span class="va">spe</span><span class="op">$</span><span class="va">Leiden</span>, direction<span class="op">=</span><span class="st">"up"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in .findMarkers(assay(x, i = assay.type), ...): 'findMarkers' is deprecated.
+##  Use 'scrapper::scoreMarkers.se' instead.
+##  See help("Deprecated")</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in .local(x, ...): 'pairwiseTTests' is deprecated.
+##  See help("Deprecated")</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in combineMarkers(fit$statistics, fit$pairs, pval.type = pval.type, : 'combineMarkers' is deprecated.
+##  Use 'scrapper::summarizeEffects' instead.
+##  See help("Deprecated")</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># select for a few markers per cluster</span></span>
+<span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">mgs</span>, \<span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">[</span><span class="va">df</span><span class="op">$</span><span class="va">Top</span> <span class="op">&lt;=</span> <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">top</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stdout">
+<pre class="code_output"><code>##  [1] 69</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># average expression by clusters</span></span>
+<span><span class="va">pbs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scuttle/man/aggregateAcrossCells.html">aggregateAcrossCells</a></span><span class="op">(</span><span class="va">spe</span>, </span>
+<span>    ids<span class="op">=</span><span class="va">spe</span><span class="op">$</span><span class="va">Leiden</span>, subset.row<span class="op">=</span><span class="va">top</span>, </span>
+<span>    use.assay.type<span class="op">=</span><span class="st">"logcounts"</span>, statistics<span class="op">=</span><span class="st">"mean"</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output cell-output-stderr">
+<pre><code>##  Warning in .local(x, ...): 'aggregateAcrossCells' is deprecated.
+##  Use 'scrapper::aggregateAcrossCells.se' instead.
+##  See help("Deprecated")</code></pre>
+</div>
+<details class="code-fold" open=""><summary>代码</summary><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># visualize averages z-scaled across clusters</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html">pheatmap</a></span><span class="op">(</span>mat<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu">assay</span><span class="op">(</span><span class="va">pbs</span><span class="op">)</span><span class="op">)</span>, scale<span class="op">=</span><span class="st">"column"</span>, breaks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length<span class="op">=</span><span class="fl">101</span><span class="op">)</span><span class="op">)</span></span></code><button class="code-copy-button" title="复制代码"><i class="bi"></i></button></pre></div>
+</details><div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="ind-clustering_files/figure-html/plt-mgs-hm-1.png" width="960"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section></section><section class="level2" data-number="28.4" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="28.4"><span class="english" lang="en">
+<span class="header-section-number">28.4</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">28.4</span> 附录</span></h2>
+<section class="level3 unnumbered" id="reviews"><h3 class="unnumbered anchored parallel" data-anchor-id="reviews"><span class="english" lang="en">Reviews</span><span class="chinese" lang="zh-Hans">综述</span></h3>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<span class="citation" data-cites="Wang2024-review-spatial-domain">Wang et al. (<a href="#ref-Wang2024-review-spatial-domain" role="doc-biblioref">2024</a>)</span> categorize ST clustering approaches into probability statistics-, graph neural network- and contrastive learning-based approaches, and review their advantages and limitations for clustering of data from seq- and img-based assays.</span><span class="chinese" lang="zh-Hans"><span class="citation" data-cites="Wang2024-review-spatial-domain">Wang et al. (<a href="#ref-Wang2024-review-spatial-domain" role="doc-biblioref">2024</a>)</span> 将空间转录组聚类方法分为概率统计、图神经网络和对比学习三类，并评述它们在测序型与成像型数据聚类中的优点与局限。</span></li>
+</ul></section><section class="level3 unnumbered" id="benchmarks"><h3 class="unnumbered anchored parallel" data-anchor-id="benchmarks"><span class="english" lang="en">Benchmarks</span><span class="chinese" lang="zh-Hans">基准评测</span></h3>
+<ul>
+<li class="parallel"><span class="english" lang="en">
+<span class="citation" data-cites="Hu2024-benchmark-clustering">Hu et al. (<a href="#ref-Hu2024-benchmark-clustering" role="doc-biblioref">2024</a>)</span> compare 16 graph- and statistic-based approaches, including <code>BayesSpace</code> and <code>BANKSY</code>, across 10 (mostly seq-based) datasets.</span><span class="chinese" lang="zh-Hans"><span class="citation" data-cites="Hu2024-benchmark-clustering">Hu et al. (<a href="#ref-Hu2024-benchmark-clustering" role="doc-biblioref">2024</a>)</span> 在 10 个数据集上比较了 16 种基于图或统计模型的方法，包括 <code>BayesSpace</code> 和 <code>BANKSY</code>。这些数据集大多来自测序型平台。</span></li>
+<li class="parallel"><span class="english" lang="en">
+<span class="citation" data-cites="Liu2024-network-clustering">T. Liu et al. (<a href="#ref-Liu2024-network-clustering" role="doc-biblioref">2024</a>)</span> compare eight GNN-based approaches, including <code>SpaceFlow</code>, across four seq- and one img-based dataset.</span><span class="chinese" lang="zh-Hans"><span class="citation" data-cites="Liu2024-network-clustering">T. Liu et al. (<a href="#ref-Liu2024-network-clustering" role="doc-biblioref">2024</a>)</span> 在 4 个测序型数据集和 1 个成像型数据集上，比较了包括 <code>SpaceFlow</code> 在内的 8 种图神经网络方法。</span></li>
+</ul></section><section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Dong2022-STAGATE" role="listitem">
+Dong, Kangning, and Shihua Zhang. 2022. <span>“Deciphering Spatial Domains from Spatially Resolved Transcriptomics with an Adaptive Graph Attention Auto-Encoder.”</span> <em>Nature Communications</em> 13 (1739). <a href="https://doi.org/10.1038/s41467-022-29439-6">https://doi.org/10.1038/s41467-022-29439-6</a>.
+</div>
+<div class="csl-entry" id="ref-Hu2024-benchmark-clustering" role="listitem">
+Hu, Yunfei, Manfei Xie, Yikang Li, Mingxing Rao, Wenjun Shen, Can Luo, Haoran Qin, Jihoon Baek, and Xin Maizie Zhou. 2024. <span>“Benchmarking Clustering, Alignment, and Integration Methods for Spatial Transcriptomics.”</span> <em>Genome Biology</em> 25 (212). <a href="https://doi.org/10.1186/s13059-024-03361-0">https://doi.org/10.1186/s13059-024-03361-0</a>.
+</div>
+<div class="csl-entry" id="ref-Liang2024-PROST" role="listitem">
+Liang, Yuchen, Guowei Shi, Runlin Cai, Yuchen Yuan, Ziying Xie, Long Yu, Yingjian Huang, et al. 2024. <span>“PROST: Quantitative Identification of Spatially Variable Genes and Domain Detection in Spatial Transcriptomics.”</span> <em>Nature Communications</em> 15 (600). <a href="https://doi.org/10.1038/s41467-024-44835-w">https://doi.org/10.1038/s41467-024-44835-w</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2024-network-clustering" role="listitem">
+Liu, Teng, Zhao-Yu Fang, Zongbo Zhang, Yongxiang Yu, Min Li, and Ming-Zhu Yin. 2024. <span>“A Comprehensive Overview of Graph Neural Network-Based Approaches to Clustering for Spatial Transcriptomics.”</span> <em>Computational and Structural Biotechnology Journal</em> 23: 106–28. <a href="https://doi.org/10.1016/j.csbj.2023.11.055">https://doi.org/10.1016/j.csbj.2023.11.055</a>.
+</div>
+<div class="csl-entry" id="ref-Liu2023-PRECAST" role="listitem">
+Liu, Wei, Xu Liao, Ziye Luo, Yi Yang, Mai Chan Lau, Yuling Jiao, Xingjie Shi, et al. 2023. <span>“Probabilistic Embedding, Clustering, and Alignment for Integrating Spatial Transcriptomics Data with PRECAST.”</span> <em>Nature Communications</em> 14 (296). <a href="https://doi.org/10.1038/s41467-023-35947-w">https://doi.org/10.1038/s41467-023-35947-w</a>.
+</div>
+<div class="csl-entry" id="ref-Ren2022-SpaceFlow" role="listitem">
+Ren, Honglei, Benjamin L. Walker, Zixuan Cang, and Qing Nie. 2022. <span>“Identifying Multicellular Spatiotemporal Organization of Cells with SpaceFlow.”</span> <em>Nature Communications</em> 13 (4076). <a href="https://doi.org/10.1038/s41467-022-31739-w">https://doi.org/10.1038/s41467-022-31739-w</a>.
+</div>
+<div class="csl-entry" id="ref-Singhal2024-BANKSY" role="listitem">
+Singhal, Vipul, Nigel Chou, Joseph Lee, Yifei Yue, Jinyue Liu, Wan Kee Chock, Li Lin, et al. 2024. <span>“BANKSY Unifies Cell Typing and Tissue Domain Segmentation for Scalable Spatial Omics Data Analysis.”</span> <em>Nature Genetics</em> 56: 431–41. <a href="https://doi.org/10.1038/s41588-024-01664-3">https://doi.org/10.1038/s41588-024-01664-3</a>.
+</div>
+<div class="csl-entry" id="ref-Traag2019-Louvain-to-Leiden" role="listitem">
+Traag, V. A., L. Waltman, and N. J. van Eck. 2019. <span>“From Louvain to Leiden: Guaranteeing Well-Connected Communities.”</span> <em>Scientific Reports</em> 9 (5233). <a href="https://doi.org/10.1038/s41598-019-41695-z">https://doi.org/10.1038/s41598-019-41695-z</a>.
+</div>
+<div class="csl-entry" id="ref-Varrone2024-CellCharter" role="listitem">
+Varrone, Marco, Daniele Tavernari, Albert Santamaria-Martínez, Logan A. Walsh, and Giovanni Ciriello. 2024. <span>“CellCharter Reveals Spatial Cell Niches Associated with Tissue Remodeling and Cell Plasticity.”</span> <em>Nature Genetics</em> 56: 74–84. <a href="https://doi.org/10.1038/s41588-023-01588-4">https://doi.org/10.1038/s41588-023-01588-4</a>.
+</div>
+<div class="csl-entry" id="ref-Wang2024-review-spatial-domain" role="listitem">
+Wang, Ziyi, Aoyun Geng, Hao Duan, Feifei Cui, Quan Zou, and Zilong Zhang. 2024. <span>“A Comprehensive Review of Approaches for Spatial Domain Recognition of Spatial Transcriptomes.”</span> <em>Briefings in Functional Genomics</em> 23: 702–12. <a href="https://doi.org/10.1093/bfgp/elae040">https://doi.org/10.1093/bfgp/elae040</a>.
+</div>
+<div class="csl-entry" id="ref-Zhao2021-BayesSpace" role="listitem">
+Zhao, Edward, Matthew R. Stone, Xing Ren, Jamie Guenthoer, Kimberly S. Smythe, Thomas Pulliam, Stephen R. Williams, et al. 2021. <span>“Spatial Transcriptomics at Subspot Resolution with BayesSpace.”</span> <em>Nature Biotechnology</em> 39: 1375–84. <a href="https://doi.org/10.1038/s41587-021-00935-2">https://doi.org/10.1038/s41587-021-00935-2</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="降维" class="pagination-link" href="ind-dimensionality-reduction.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="特征选择与检验" class="pagination-link" href="ind-feature-selection-testing.html">
+<span class="nav-page-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>

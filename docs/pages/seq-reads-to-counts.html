@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta charset="utf-8"/>
+<meta content="quarto-1.7.32" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>第 9 章 从读段到计数矩阵 – 用 Bioconductor 分析空间转录组</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+<link href="seq-quality-control.html" rel="next"/>
+<link href="seq-introduction.html" rel="prev"/>
+<link href="../assets/favicon.png" rel="icon" type="image/png"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c1f63da3e08f13bc72dc17e92cfd001d.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b7f30fa3cde98f088c435f0c76ff51b1.min.css" id="quarto-bootstrap" rel="stylesheet"/><script id="quarto-search-options" type="application/json">{"location": "sidebar", "copy-button": false, "collapse-after": 3, "panel-placement": "start", "type": "textbox", "limit": 50, "keyboard-shortcut": ["f", "/", "s"], "show-item-context": false, "language": {"search-no-results-text": "无匹配结果", "search-matching-documents-text": "篇匹配文档", "search-copy-link-title": "复制搜索链接", "search-hide-matches-text": "收起其他匹配项", "search-more-match-text": "条其他匹配项", "search-more-matches-text": "条其他匹配项", "search-clear-button-title": "清除", "search-text-placeholder": "", "search-detached-cancel-button-title": "取消", "search-submit-button-title": "搜索", "search-label": "站内搜索"}}</script>
+<link href="https://bioconductor.org/books/3.24/OSTA/pages/seq-reads-to-counts.html" hreflang="en" rel="alternate"/><link href="../parallel.css" rel="stylesheet"/><link href="https://creativecommons.org/licenses/by/4.0/" rel="license"/><link href="../about.html" rel="help"/></head>
+<body class="nav-sidebar docked quarto-light">
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="当前位置" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="seq-introduction.html">测序型平台</a></li><li class="breadcrumb-item"><a href="seq-reads-to-counts.html"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></a></li></ol></nav>
+<a aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或收起侧栏" class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="navigation">
+</a>
+<button aria-label="站内搜索" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav></header><!-- content --><div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="../index.html">OSTA</a>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="站内搜索"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">欢迎阅读</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">背景</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-introduction.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-spatial-omics.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">空间组学</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-infrastructure.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">基础架构</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-ecosystem.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">软件包生态</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-importing-data.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">导入数据</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-example-datasets.html">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">示例数据集</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="bkg-python-interoperability.html">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">与 Python 互通</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">测序型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-introduction.html">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="seq-reads-to-counts.html">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-quality-control.html">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-deconvolution.html">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">解卷积</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-dlpfc.html">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">工作流程：Visium DLPFC</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-crc.html">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">工作流程：Visium 结直肠癌样本</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-bin.html">
+<span class="menu-text"><span class="chapter-number">15</span>  <span class="chapter-title">工作流程：Visium HD 空间分箱</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="seq-workflow-visium-hd-seg.html">
+<span class="menu-text"><span class="chapter-number">16</span>  <span class="chapter-title">工作流程：Visium HD 细胞分割</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">成像型平台</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-introduction.html">
+<span class="menu-text"><span class="chapter-number">17</span>  <span class="chapter-title">成像型空间转录组导论</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-segmentation.html">
+<span class="menu-text"><span class="chapter-number">18</span>  <span class="chapter-title">细胞分割</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-quality-control.html">
+<span class="menu-text"><span class="chapter-number">19</span>  <span class="chapter-title">成像型空间转录组质量控制</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-intermediate-processing.html">
+<span class="menu-text"><span class="chapter-number">20</span>  <span class="chapter-title">成像型数据的中间处理</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-neighborhood-analysis.html">
+<span class="menu-text"><span class="chapter-number">21</span>  <span class="chapter-title">邻域分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-cell-cell-communication.html">
+<span class="menu-text"><span class="chapter-number">22</span>  <span class="chapter-title">细胞间通信</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-sub-cellular-analysis.html">
+<span class="menu-text"><span class="chapter-number">23</span>  <span class="chapter-title">亚细胞分析</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-xenium.html">
+<span class="menu-text"><span class="chapter-number">24</span>  <span class="chapter-title">分析流程：Xenium</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="img-workflow-cosmx.html">
+<span class="menu-text"><span class="chapter-number">25</span>  <span class="chapter-title">分析流程：CosMx</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">通用分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-normalization.html">
+<span class="menu-text"><span class="chapter-number">26</span>  <span class="chapter-title">归一化</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-dimensionality-reduction.html">
+<span class="menu-text"><span class="chapter-number">27</span>  <span class="chapter-title">降维</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-clustering.html">
+<span class="menu-text"><span class="chapter-number">28</span>  <span class="chapter-title">聚类</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-selection-testing.html">
+<span class="menu-text"><span class="chapter-number">29</span>  <span class="chapter-title">特征选择与检验</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-feature-set-signatures.html">
+<span class="menu-text"><span class="chapter-number">30</span>  <span class="chapter-title">特征集签名</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-spatial-statistics.html">
+<span class="menu-text"><span class="chapter-number">31</span>  <span class="chapter-title">空间统计</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="ind-image-analysis.html">
+<span class="menu-text"><span class="chapter-number">32</span>  <span class="chapter-title">图像分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">多样本分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-spatial-patterns.html">
+<span class="menu-text"><span class="chapter-number">33</span>  <span class="chapter-title">差异空间模式</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-diff-colocalization.html">
+<span class="menu-text"><span class="chapter-number">34</span>  <span class="chapter-title">差异共定位</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="mult-structure-based.html">
+<span class="menu-text"><span class="chapter-number">35</span>  <span class="chapter-title">基于结构的分析</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">跨平台分析</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-spatial-registration.html">
+<span class="menu-text"><span class="chapter-number">36</span>  <span class="chapter-title">空间配准</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-imputation.html">
+<span class="menu-text"><span class="chapter-number">37</span>  <span class="chapter-title">插补未测基因</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="crs-workflow-xenvis.html">
+<span class="menu-text"><span class="chapter-number">38</span>  <span class="chapter-title">Xenium 与 Visium 联合分析流程</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<a aria-expanded="true" class="sidebar-item-text sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<span class="menu-text">附录</span></a>
+<a aria-expanded="true" aria-label="展开或收起分部" class="sidebar-item-toggle text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" role="navigation">
+<i class="bi bi-chevron-right ms-2"></i>
+</a>
+</div>
+<ul class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-acknowledgments.html">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">致谢</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-related-resources.html">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">相关资源</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-session-info.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">会话信息</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="apx-citation.html">
+<span class="menu-text"><span class="chapter-number">D</span>  <span class="chapter-title">引用指南</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav><div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav class="toc-active" id="TOC" role="doc-toc"><h2 id="toc-title">本页目录</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#background" href="#background" id="toc-background"><span class="header-section-number">9.1</span> 背景</a></li>
+<li>
+<a class="nav-link" data-scroll-target="#introduction-to-reads-and-sequencing" href="#introduction-to-reads-and-sequencing" id="toc-introduction-to-reads-and-sequencing"><span class="header-section-number">9.2</span> 读段从哪里来</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#read-structure" href="#read-structure" id="toc-read-structure"><span class="header-section-number">9.2.1</span> 一个读段里有什么</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#from-reads-to-counts" href="#from-reads-to-counts" id="toc-from-reads-to-counts"><span class="header-section-number">9.3</span> 怎样把读段变成计数</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#barcode-deconvolution" href="#barcode-deconvolution" id="toc-barcode-deconvolution"><span class="header-section-number">9.3.1</span> 用条形码找回位置</a></li>
+<li><a class="nav-link" data-scroll-target="#read-alignment" href="#read-alignment" id="toc-read-alignment"><span class="header-section-number">9.3.2</span> 把读段比对到参考序列</a></li>
+<li><a class="nav-link" data-scroll-target="#filtering-and-qc" href="#filtering-and-qc" id="toc-filtering-and-qc"><span class="header-section-number">9.3.3</span> 过滤和检查读段</a></li>
+<li><a class="nav-link" data-scroll-target="#counting-and-binning" href="#counting-and-binning" id="toc-counting-and-binning"><span class="header-section-number">9.3.4</span> 计数与空间分箱</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#preprocessing-tools" href="#preprocessing-tools" id="toc-preprocessing-tools"><span class="header-section-number">9.4</span> 用什么工具做预处理</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#vendor-tools" href="#vendor-tools" id="toc-vendor-tools"><span class="header-section-number">9.4.1</span> 平台厂商提供的工具</a></li>
+<li><a class="nav-link" data-scroll-target="#stpipe-a-platform-agnostic-r-based-solution" href="#stpipe-a-platform-agnostic-r-based-solution" id="toc-stpipe-a-platform-agnostic-r-based-solution"><span class="header-section-number">9.4.2</span> stPipe：可在 R 中处理多个平台的数据</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" data-scroll-target="#appendix" href="#appendix" id="toc-appendix"><span class="header-section-number">9.5</span> 附录</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#references" href="#references" id="toc-references">参考文献</a></li>
+</ul>
+</li>
+</ul></nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header class="quarto-title-block default" id="title-block-header"><nav aria-label="当前位置" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="seq-introduction.html">测序型平台</a></li><li class="breadcrumb-item"><a href="seq-reads-to-counts.html"><span class="chapter-number">9</span>  <span class="chapter-title">从读段到计数矩阵</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title parallel"><span class="english" lang="en"><span class="quarto-section-identifier" id="sec-seq-reads-to-counts"><span class="chapter-number">9</span>  <span class="chapter-title">Reads to counts</span></span></span><span class="chinese" lang="zh-Hans"><span class="quarto-section-identifier">第 <span class="chapter-number">9</span> 章　<span class="chapter-title">从读段到计数矩阵</span></span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header><section class="level2" data-number="9.1" id="background"><h2 class="anchored parallel" data-anchor-id="background" data-number="9.1"><span class="english" lang="en">
+<span class="header-section-number">9.1</span> Background</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.1</span> 背景</span></h2>
+<p class="parallel"><span class="english" lang="en">Sequencing-based Spatial Transcriptomics (sST) platforms employ next-generation sequencing (NGS) to quantify gene expression across spatial locations on a tissue based on spatial barcodes. The spatial location information is encoded during platform manufacture and sample preparation, and associated with transcripts measured during sequencing. This association is present within the structure of the reads sequenced by an NGS platform.</span><span class="chinese" lang="zh-Hans">测序型空间转录组（sST）用高通量测序定量组织各处的基因表达，靠空间条形码把这些值放回切片。平台在制造和制样时就给位置编码，测到的转录本会与这些编码关联起来。因此，拿到读段后，可以从读段的结构里找回位置。</span></p>
+<p class="parallel"><span class="english" lang="en">To perform spatial data analysis, several preprocessing steps are needed to convert raw sequencing data into a useful format, often a count matrix, from which we can analyse gene expression across a tissue of interest. These steps differ from platform to platform but all start from a series of ‘reads’ and end with one of the several spatial data formats used with downstream analysis tools like <code>Squidpy</code>, <code>Seurat</code>, or Bioconductor workflows using <code>SpatialExperiment</code> objects.</span><span class="chinese" lang="zh-Hans">要开始分析，先要把原始测序数据整理成适合使用的形式，通常是计数矩阵。有了矩阵，就能比较组织不同位置的基因表达。平台之间的预处理方法有差别，但起点都是一批读段，终点则是能交给 <code>Squidpy</code>、<code>Seurat</code> 或用 <code>SpatialExperiment</code> 对象的 Bioconductor 流程继续分析的空间数据。</span></p>
+</section><section class="level2" data-number="9.2" id="introduction-to-reads-and-sequencing"><h2 class="anchored parallel" data-anchor-id="introduction-to-reads-and-sequencing" data-number="9.2"><span class="english" lang="en">
+<span class="header-section-number">9.2</span> Introduction to Reads and Sequencing</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.2</span> 读段从哪里来</span></h2>
+<p class="parallel"><span class="english" lang="en">When we talk about ‘reads’ in transcriptomics, we’re referring to a sequence of nucleotides (bases) that represent a cDNA fragment, which is reverse transcribed from an RNA molecule. The abundance of these transcripts is a corollary to gene expression, which is what we’re trying to measure in transcriptomics analysis. The benefit to spatial transcriptomics data is the ability to associate reads with locations on the tissue where the RNA molecule, and thus the expression of the corresponding gene, originated. The process of generating reads generally involves the following steps:</span><span class="chinese" lang="zh-Hans">转录组里说的「读段」，是一串核苷酸，也就是测序仪读出的碱基，代表一个由 RNA 逆转录而来的 cDNA 片段。各类转录本的丰度能反映基因表达，这正是转录组分析想测的东西。空间转录组的数据还可以告诉我们，这些 RNA 和相应基因的表达来自组织上的哪里。得到读段一般要经过以下几步。</span></p>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">RNA Extraction</span><span class="chinese" lang="zh-Hans">提取 RNA</span></li>
+<li class="parallel"><span class="english" lang="en">Reverse Transcription</span><span class="chinese" lang="zh-Hans">逆转录</span></li>
+<li class="parallel"><span class="english" lang="en">cDNA Fragmentation</span><span class="chinese" lang="zh-Hans">cDNA 片段化</span></li>
+<li class="parallel"><span class="english" lang="en">Adapter Ligation</span><span class="chinese" lang="zh-Hans">连接接头</span></li>
+<li class="parallel"><span class="english" lang="en">PCR Amplification</span><span class="chinese" lang="zh-Hans">PCR 扩增</span></li>
+</ol>
+<p class="parallel"><span class="english" lang="en">Because of the PCR Amplification step, and the imperfect nature of RNA Extraction, we can only consider read abundance as a relative measure of gene expression, and it should never be treated as an absolute measure. Additionally, this means that steps need to be taken to normalize the data before analyses such as Differential Expression (DE) analysis can be performed. However, well before the point in analysis where we might perform normalization, reads first need to be pre-processed through a number of methods to construct a count matrix or equivalent data structure, which we would normally use in downstream analysis. The rest of this chapter aims to address these pre-processing steps and provide some examples to help when pre-processing in your own analysis.</span><span class="chinese" lang="zh-Hans">RNA 提取不可能把所有分子都收回来，PCR 也会把部分片段扩增成多个拷贝。因此，读段的多少只能用来相对衡量基因表达。做差异表达（DE）之类的分析前，还要先归一化。在那之前，手上只有一批读段，需要先经过预处理，整理成下游分析用的计数矩阵或等效的数据结构。下面逐步讲怎样做，并给出可参考的例子。</span></p>
+<section class="level3" data-number="9.2.1" id="read-structure"><h3 class="anchored parallel" data-anchor-id="read-structure" data-number="9.2.1"><span class="english" lang="en">
+<span class="header-section-number">9.2.1</span> Read Structure</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.2.1</span> 一个读段里有什么</span></h3>
+<p class="parallel"><span class="english" lang="en">For the majority of sequencing based spatial technologies, reads are recorded as ‘paired end’ where both ends of the DNA fragment are sequenced into different files, often <code>.fastq</code> files. One of these files (often read 1) contains barcode sequences, and depending on whether reads have been trimmed first, may also include linking or other structural sequences. The other file will contain the sequence containing the transcript (or probe) that we intend to align to a reference genome or transcriptome (or probe-set) to determine the gene expressed.</span><span class="chinese" lang="zh-Hans">大多数测序型空间平台采用双端测序，从 DNA 片段两头各读一次，结果分别写进两个文件，通常是 <code>.fastq</code>。其中一个文件（一般是 Read 1）记录条形码。根据有没有做过剪切，它也可能含有连接序列等结构序列。另一个文件保留转录本或探针的序列，用来比对到参考基因组、参考转录组或探针集，从而确定测到的是哪个基因。</span></p>
+<p class="parallel"><span class="english" lang="en">An example read structure from the <a href="https://enfile.stomics.tech/STOmics%20Stereo-seq%20Transcriptomics%20Set%20User%20Manual_C%20August%202023.pdf.pdf">BGI STOmics Stereo-seq user manual</a> is given below:</span><span class="chinese" lang="zh-Hans">下面用 <a href="https://enfile.stomics.tech/STOmics%20Stereo-seq%20Transcriptomics%20Set%20User%20Manual_C%20August%202023.pdf.pdf">BGI STOmics Stereo-seq 用户手册</a>里的例子说明。</span></p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="fig-read_structure">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-read_structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="https://bioconductor.org/books/3.24/OSTA/pages/seq-reads-to-counts.html#fig-read_structure">在英文原书查看原图 · View the original figure</a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-read_structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 9.1: Read structure of Stereo-seq Spatial Transcriptomics library construction. Demonstrating paired-end next gen sequencing (NGS) reads.
+</span><span class="chinese" lang="zh-Hans">图 9.1　Stereo-seq 空间转录组文库的读段结构，展示高通量双端测序的两条读段。</span></figcaption></figure>
+</div>
+<p class="parallel"><span class="english" lang="en">Here, we see that Read 1 constitutes the first 50bp from the left end of the sequence and Read 2 the last 100bp starting from the right end of the sequence.</span><span class="chinese" lang="zh-Hans">从图上看，Read 1 从序列左端读起，覆盖开头的 50 bp。Read 2 从右端读起，覆盖末尾的 100 bp。</span></p>
+<p class="parallel"><span class="english" lang="en">Read 1 contains 25bp of the Coordinate ID (CID), a fixed linking sequence 15bp long, and a 10bp Molecule ID (MID).</span><span class="chinese" lang="zh-Hans">Read 1 由三个部分组成。先是 25 bp 的坐标标识符（CID），接着是 15 bp 的固定连接序列，最后是 10 bp 的分子标识符（MID）。</span></p>
+<p class="parallel"><span class="english" lang="en">Read 2 only contains a fragment of the transcript captured (100bp long).</span><span class="chinese" lang="zh-Hans">Read 2 记录捕获到的转录本片段，长度为 100 bp。</span></p>
+<p class="parallel"><span class="english" lang="en">Another example, this time from the 10X Visium CytAssist kit is provided to demonstrate the structure of a probe based library:</span><span class="chinese" lang="zh-Hans">再看一个 10x Visium CytAssist 试剂盒的例子，比较基于探针的文库有什么不同。</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="https://bioconductor.org/books/3.24/OSTA/pages/seq-reads-to-counts.html#read-structure">在英文原书查看原图 · View the original figure</a></p>
+<figcaption class="parallel"><span class="english" lang="en">Example read structure from 10X Genomics User Guide | Visium CytAssist Spatial Gene Expression Reagent Kits. In this example, the 16bp spatial barcode and the 12bp UMI are located at the start of Read 1, and Read 2 contains the 50bp Ligated Probe Insert.</span><span class="chinese" lang="zh-Hans">图来自 10x Genomics 的 Visium CytAssist 空间基因表达试剂盒用户指南。这个例子中，Read 1 开头是 16 bp 的空间条形码和 12 bp 的 UMI。Read 2 则包含 50 bp 的连接后探针插入片段。</span></figcaption></figure>
+</div>
+<p class="parallel"><span class="english" lang="en">Each read in a <code>.fastq</code> file also has an associated read header and quality score. An example (also from the BGI STOmics Stereo-seq user manuals) is provided for demonstration:</span><span class="chinese" lang="zh-Hans"><code>.fastq</code> 文件里的每条读段还有一条标头和一组质量分数。依然用 BGI STOmics Stereo-seq 用户手册的例子来看。</span></p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="fig-fastq_format">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-fastq_format-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="https://bioconductor.org/books/3.24/OSTA/pages/seq-reads-to-counts.html#fig-fastq_format">在英文原书查看原图 · View the original figure</a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-fastq_format-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 9.2: FASTQ file format details from the BGI STOmics Stereo-seq user manuals. Here, both Read 1 and Read 2 are shown while for real data these would be in two separate files as described above.
+</span><span class="chinese" lang="zh-Hans">图 9.2　BGI STOmics Stereo-seq 用户手册中的 FASTQ 格式示例。图里把 Read 1 和 Read 2 放在一起展示，实际数据会像上文说的那样，分别写在两个文件里。</span></figcaption></figure>
+</div>
+<p class="parallel"><span class="english" lang="en">The first line of both reads is the read ‘header’ or ‘name’ and is used to uniquely identify each read and potentially details such as the sequencer lane the read is from. The header is also where tools can insert their own additional metadata for the read as ‘comments’. The second line contains the bases of the sequenced transcript as described earlier. Line three is a spacer line and often just contains a single ‘+’ character although occasionally the read identifier and comments from the header are duplicated here. Line four contains the read quality scores for each base of the sequence. The quality scale differs depending on the sequencer version and whether Q4 or Q40 files are used. Q-scores are a logarithmic measure of confidence in base calling given by a p-value. The exact calculation of this p-value and the threshold at which reads are rejected differs platform to platform, so it’s always worth checking the tools you’re using if these statistics are important to your analysis.</span><span class="chinese" lang="zh-Hans">每条读段的第一行是标头，也叫读段名称。它用来唯一标识这条读段，有时也记下它来自测序仪的哪条泳道。工具还可以在这一行附加注释，保存其他元数据。第二行是测序得到的碱基。第三行用来分隔，通常只有一个「+」，有时也会再写一遍标头的标识符和注释。第四行给出每个碱基的质量分数。质量刻度随测序仪版本而异，也取决于所用的 Q4 或 Q40 文件。Q 分数用对数刻度表达碱基判读的置信程度。不同平台的概率换算和过滤阈值会有差异，如果后续分析依赖这些值，记得查所用工具的文档。</span></p>
+</section></section><section class="level2" data-number="9.3" id="from-reads-to-counts"><h2 class="anchored parallel" data-anchor-id="from-reads-to-counts" data-number="9.3"><span class="english" lang="en">
+<span class="header-section-number">9.3</span> From Reads to Counts</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.3</span> 怎样把读段变成计数</span></h2>
+<p class="parallel"><span class="english" lang="en">The process of converting a series of reads into a count matrix generally follows a consistent overall structure. This can be broken down into a series of steps which all workflows in some form perform:</span><span class="chinese" lang="zh-Hans">从一批读段到一张计数矩阵，各个平台有一套大致相同的骨架。可以按下面几步来看。</span></p>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">Barcode Deconvolution</span><span class="chinese" lang="zh-Hans">解析条形码与空间位置的对应关系</span></li>
+<li class="parallel"><span class="english" lang="en">Read Alignment</span><span class="chinese" lang="zh-Hans">比对读段</span></li>
+<li class="parallel"><span class="english" lang="en">Filtering and QC</span><span class="chinese" lang="zh-Hans">过滤与质控</span></li>
+<li class="parallel"><span class="english" lang="en">Counting and Binning</span><span class="chinese" lang="zh-Hans">计数与空间分箱</span></li>
+</ol>
+<p class="parallel"><span class="english" lang="en">After these steps, further QC and processing is performed at the count matrix level including:</span><span class="chinese" lang="zh-Hans">得到计数矩阵后，还要在矩阵层面做质控和进一步处理。</span></p>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">Spot level Filtering and Quality Control (QC)</span><span class="chinese" lang="zh-Hans">按捕获点过滤并做质量控制（QC）</span></li>
+<li class="parallel"><span class="english" lang="en">Normalization</span><span class="chinese" lang="zh-Hans">归一化</span></li>
+<li class="parallel"><span class="english" lang="en">Feature Selection</span><span class="chinese" lang="zh-Hans">挑选后续分析要用的特征</span></li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill parallel"><span class="english" lang="en">
+Note
+</span><span class="chinese" lang="zh-Hans">参阅后续章节</span></div>
+</div>
+<div class="callout-body-container callout-body">
+<p class="parallel"><span class="english" lang="en">See the chapters on Quality Control (#seq-quality-control), and Processing (#seq-processing).</span><span class="chinese" lang="zh-Hans">这些步骤见第 10 章「测序型空间转录组质量控制」和第 11 章的中间处理。</span></p>
+</div>
+</div>
+<section class="level3" data-number="9.3.1" id="barcode-deconvolution"><h3 class="anchored parallel" data-anchor-id="barcode-deconvolution" data-number="9.3.1"><span class="english" lang="en">
+<span class="header-section-number">9.3.1</span> Barcode Deconvolution</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.3.1</span> 用条形码找回位置</span></h3>
+<p class="parallel"><span class="english" lang="en">Although reads contain most of the information, we need to construct a count matrix, a ‘mapping’ file to interpret the Coordinate IDs (CIDs) in Read 1 is often needed to resolve the spatial localisation of the recorded gene expression. For some sST platforms,the mapping from barcodes to locations is fixed, such as for 10X Visium, and the mapping file will be fixed for the protocol version while for others the mapping is random and the vendor will have provided a file for this mapping specific to your chips. When the mapping file is fixed, most tools (e.g. Space Ranger) will be able to fetch the mapping file automatically given the chip ID, however when the mapping file is chip specific, this will need to be handled by the user.</span><span class="chinese" lang="zh-Hans">构建计数矩阵所需的大部分信息都在读段里，但要把表达放回组织，通常还得用一份映射文件，把 Read 1 里的坐标标识符（CID）转成实际位置。有些平台（例如 10x Visium）的条形码与位置按设计固定，同一套实验版本可以用同一份对应表。另一些平台的排列是随机的，厂商会为每个芯片提供专用文件。如果对应表固定，Space Ranger 等工具通常能根据芯片 ID 自动取得它。如果每块芯片的表不同，就需要自己把对应文件交给工具。</span></p>
+<p class="parallel"><span class="english" lang="en">The process of mapping reads based on their CIDs to spatial locations is known as barcode deconvolution and is often the first step in sST data preprocessing. As this is also the step that differs most platform to platform and across protocol/data versions, it is also the most important step to understand at a lower level than the rest of the steps.</span><span class="chinese" lang="zh-Hans">根据 CID 把读段分配到测量位置，称为条形码解码，通常是测序型空间转录组预处理的第一步。不同平台、实验版本或数据版本之间，这一步往往差别最大。如果要弄清一套流程是怎样找回空间位置的，可以从这里着手。</span></p>
+</section><section class="level3" data-number="9.3.2" id="read-alignment"><h3 class="anchored parallel" data-anchor-id="read-alignment" data-number="9.3.2"><span class="english" lang="en">
+<span class="header-section-number">9.3.2</span> Read Alignment</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.3.2</span> 把读段比对到参考序列</span></h3>
+<p class="parallel"><span class="english" lang="en">The sequences that correspond to transcripts are not particularly useful as is; for useful data analysis to be performed, the transcripts need to be mapped back to the genes that “expressed” them This is done by aligning the sequences to a reference genome annotated with the locations of genes.</span><span class="chinese" lang="zh-Hans">单看一段转录本序列，还不知道它来自哪个基因。把它与带有基因位置注释的参考基因组对齐，就能据此判断是哪一个基因表达产生的。</span></p>
+<p class="parallel"><span class="english" lang="en">Alignment is performed by a software aligner such as <code>STAR</code> <span class="citation" data-cites="Dobin2013-STAR">(<a href="#ref-Dobin2013-STAR" role="doc-biblioref">Dobin et al. 2013</a>)</span>, or <em><a href="https://bioconductor.org/packages/3.24/Rsubread">Rsubread</a></em> <span class="citation" data-cites="Liao2019-Rsubread">(<a href="#ref-Liao2019-Rsubread" role="doc-biblioref">Liao, Smyth, and Shi 2019</a>)</span>. <a href="https://www.10xgenomics.com/support/software/space-ranger/latest">SpaceRanger</a> and <a href="https://en.stomics.tech/products/stomics-software/stomics-offline-software/list.html">SAW</a> are vendor pipelines for Visium and Stereo-seq, respectively, and both make use of <code>STAR</code> for alignment.</span><span class="chinese" lang="zh-Hans">可以用 <code>STAR</code> <span class="citation" data-cites="Dobin2013-STAR">(<a href="#ref-Dobin2013-STAR" role="doc-biblioref">Dobin et al. 2013</a>)</span> 或 <em><a href="https://bioconductor.org/packages/3.24/Rsubread">Rsubread</a></em> <span class="citation" data-cites="Liao2019-Rsubread">(<a href="#ref-Liao2019-Rsubread" role="doc-biblioref">Liao, Smyth, and Shi 2019</a>)</span> 等软件比对。Visium 的厂商流程 <a href="https://www.10xgenomics.com/support/software/space-ranger/latest">Space Ranger</a> 和 Stereo-seq 的厂商流程 <a href="https://en.stomics.tech/products/stomics-software/stomics-offline-software/list.html">SAW</a> 都用 <code>STAR</code> 完成比对。</span></p>
+</section><section class="level3" data-number="9.3.3" id="filtering-and-qc"><h3 class="anchored parallel" data-anchor-id="filtering-and-qc" data-number="9.3.3"><span class="english" lang="en">
+<span class="header-section-number">9.3.3</span> Filtering and QC</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.3.3</span> 过滤和检查读段</span></h3>
+<p class="parallel"><span class="english" lang="en">At the read level, filtering and QC is performed based on information from all of the previous preprocessing steps: reads with low Quality Scores are filtered out, reads with barcodes that didn’t map to known CIDs or MID/UMIs are filtered out, and finally reads that didn’t align to the reference genome, aligned to multiple regions ambiguously, or aligned to intronic regions are all likely to be filtered out depending slightly on the tool/pipeline and parameters thereof.</span><span class="chinese" lang="zh-Hans">读段过滤会用到前面各步的信息。质量分数太低的读段会被去掉，条形码对不上已知 CID 或 MID／UMI 的读段也会被去掉。比对不到参考基因组、能同时匹配多个位置，或比对到内含子区域的读段，通常也会被过滤。具体哪些保留，要看工具、流程和参数。</span></p>
+<p class="parallel"><span class="english" lang="en">Once filtering has been performed, Quality Control metrics can be used to fine-tune additional filtering performed on the data either at the read level, or later at the spot level. Some commonly used metrics and plots are as follow:</span><span class="chinese" lang="zh-Hans">做过一轮过滤后，可以再看质控指标，决定读段层面还有哪些需要去掉，或留到下一步按捕获点筛查。常看的有下面几类图和指标。</span></p>
+<ul>
+<li class="parallel"><span class="english" lang="en">Quality Score distribution/density plots: Can help identify any clear patterning in Q-scores that might indicate contaminants or rna degradation.</span><span class="chinese" lang="zh-Hans">质量分数的分布图或密度图。如果某些 Q 分数异常集中，可能提示污染或 RNA 降解。</span></li>
+<li class="parallel"><span class="english" lang="en">Read mapping statistics: Useful to check that the aligner is configured correctly as well as the quality of the mapping</span><span class="chinese" lang="zh-Hans">读段比对统计。用来看比对工具是否配对了正确的参数，以及比对结果的质量。</span></li>
+<li class="parallel"><span class="english" lang="en">UMI Duplication distribution: Can help to check that PCR amplification was successful and to empirically evaluate sequencing depth.</span><span class="chinese" lang="zh-Hans">UMI 重复分布。可用来检查 PCR 扩增是否成功，并根据数据判断测序深度。</span></li>
+</ul>
+<p class="parallel"><span class="english" lang="en">(An example of the last two plots from stPipe’s HTML report is given in Fig 3)</span><span class="chinese" lang="zh-Hans">图 9.3 给出了 stPipe 的 HTML 报告中后两种图的例子。</span></p>
+<div class="quarto-layout-panel" id="fig-stpipe_qc">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-stpipe_qc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-stpipe_qc" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="fig-read_mapping">
+<figure class="quarto-float quarto-subfloat-fig figure"><div aria-describedby="fig-read_mapping-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid figure-img" data-ref-parent="fig-stpipe_qc" src="../images/seq-reads-to-counts_stPipe_read_mapping_plot.png"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig parallel" id="fig-read_mapping-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+(a) Read Mapping Plot
+</span><span class="chinese" lang="zh-Hans">（a）读段比对统计</span></figcaption></figure>
+</div>
+</div>
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-stpipe_qc" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="fig-umi_duplication">
+<figure class="quarto-float quarto-subfloat-fig figure"><div aria-describedby="fig-umi_duplication-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid figure-img" data-ref-parent="fig-stpipe_qc" src="../images/seq-reads-to-counts_stPipe_umi_duplication_plot.png"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig parallel" id="fig-umi_duplication-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+(b) UMI Duplication Distribution
+</span><span class="chinese" lang="zh-Hans">（b）UMI 重复分布</span></figcaption></figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-stpipe_qc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 9.3: Two QC plots from stPipe’s automatically generated HTML report. The first shows Read Mapping Statistics; The second shows the UMI Duplication distribution
+</span><span class="chinese" lang="zh-Hans">图 9.3　stPipe 自动生成的 HTML 报告中的两张质控图，分别显示读段比对统计和 UMI 重复分布。</span></figcaption></figure>
+</div>
+</section><section class="level3" data-number="9.3.4" id="counting-and-binning"><h3 class="anchored parallel" data-anchor-id="counting-and-binning" data-number="9.3.4"><span class="english" lang="en">
+<span class="header-section-number">9.3.4</span> Counting and Binning</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.3.4</span> 计数与空间分箱</span></h3>
+<p class="parallel"><span class="english" lang="en">Once all read level steps have been performed and reads have been associated with spatial locations using the deconvolved CIDs, a matrix of genes by spots (location) can be constructed and each read counted based on CID and the gene annotated at the aligned region.</span><span class="chinese" lang="zh-Hans">读段层面的处理做完后，每条读段已经有了解码后的 CID，可以找到对应的空间位置。把基因排在行上，把捕获点排在列上，就能根据读段的 CID 和比对位置上的基因注释，把计数填入矩阵。</span></p>
+<p class="parallel"><span class="english" lang="en">Most platforms at this stage will ‘bin’ the spots to a lower resolution by combining the counts of an n by n square of spots (often 20, 50, 100, or 200 depending on the base spot size) to reduce sparsity and make the data easier to analyse.</span><span class="chinese" lang="zh-Hans">许多平台接下来会把小捕获点按空间位置合并成较大的分箱。比如，把一个 n × n 方格里的计数加起来。根据原始捕获点的尺寸，n 可能是 20、50、100 或 200。这样会牺牲一些空间分辨率，但能减少矩阵里的零值，数据也更容易分析。</span></p>
+<p class="parallel"><span class="english" lang="en">Binning can also be done to cellular resolution if the platform in question has spots smaller than the cell types composing the tissue. For cell binning, the high resolution microscopy images and the DAPI stain (if available) can be used to find cell boundaries and spots within those boundaries are combined into a single object like with square binning.</span><span class="chinese" lang="zh-Hans">如果原始捕获点比组织里的细胞还小，也可以按细胞汇总。用高分辨率显微图像和 DAPI 染色（如果有）找出细胞边界，再把落到同一个细胞里的捕获点合起来，思路和方形分箱类似。</span></p>
+</section></section><section class="level2" data-number="9.4" id="preprocessing-tools"><h2 class="anchored parallel" data-anchor-id="preprocessing-tools" data-number="9.4"><span class="english" lang="en">
+<span class="header-section-number">9.4</span> Preprocessing Tools</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.4</span> 用什么工具做预处理</span></h2>
+<section class="level3" data-number="9.4.1" id="vendor-tools"><h3 class="anchored parallel" data-anchor-id="vendor-tools" data-number="9.4.1"><span class="english" lang="en">
+<span class="header-section-number">9.4.1</span> Vendor Tools</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.4.1</span> 平台厂商提供的工具</span></h3>
+<ul>
+<li><dl>
+<dt class="parallel"><span class="english" lang="en"><a href="https://www.10xgenomics.com/support/software/space-ranger/latest">Space Ranger</a></span><span class="chinese" lang="zh-Hans"><a href="https://www.10xgenomics.com/support/software/space-ranger/latest">Space Ranger</a></span></dt>
+<dd class="parallel"><span class="english" lang="en">
+Space Ranger is a popular bioinformatics pipelines developed by 10X Genomics for their Visium platform. Newer versions of Space Ranger also support Visium HD data processing. The Space Ranger can be divided into two main parts: (1) read processing and (2) image processing. The former involves the following steps:
+</span><span class="chinese" lang="zh-Hans">Space Ranger 是 10x Genomics 给 Visium 提供的常用分析流程，新版本也支持 Visium HD。它主要做两件事，处理读段和处理图像。读段处理包括下面几步。</span></dd>
+</dl></li>
+</ul>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">Read trimming</span><span class="chinese" lang="zh-Hans">剪切读段</span></li>
+<li class="parallel"><span class="english" lang="en">Assay alignment</span><span class="chinese" lang="zh-Hans">按实验方案进行比对</span></li>
+<li class="parallel"><span class="english" lang="en">Barcode correction</span><span class="chinese" lang="zh-Hans">纠正条形码</span></li>
+<li class="parallel"><span class="english" lang="en">Profile filtering</span><span class="chinese" lang="zh-Hans">过滤表达谱</span></li>
+<li class="parallel"><span class="english" lang="en">UMI counting</span><span class="chinese" lang="zh-Hans">统计 UMI</span></li>
+<li class="parallel"><span class="english" lang="en">Spot binning</span><span class="chinese" lang="zh-Hans">对捕获点做空间分箱</span></li>
+</ol>
+<ul>
+<li><dl>
+<dt class="parallel"><span class="english" lang="en">
+<a href="https://en.stomics.tech/products/stomics-software/stomics-offline-software/list.html">SAW</a> <span class="citation" data-cites="Gong2024-SAW">(<a href="#ref-Gong2024-SAW" role="doc-biblioref">Gong et al. 2024</a>)</span>
+</span><span class="chinese" lang="zh-Hans"><a href="https://en.stomics.tech/products/stomics-software/stomics-offline-software/list.html">SAW</a> <span class="citation" data-cites="Gong2024-SAW">(<a href="#ref-Gong2024-SAW" role="doc-biblioref">Gong et al. 2024</a>)</span></span></dt>
+<dd class="parallel"><span class="english" lang="en">
+The Stereo-seq Analysis Workflow (SAW) is a preprocessing pipeline designed by BGI to handle the complexities of spatial transcriptomics data from the Stereo-seq technology. SAW requires a reference genome, CID mapping file(s) (often hdf5 format), FASTQ files, and optionally tissue images for cell segmentation. The specific workflow of SAW includes the following steps:
+</span><span class="chinese" lang="zh-Hans">SAW（Stereo-seq Analysis Workflow）是 BGI 为 Stereo-seq 数据设计的预处理流程。输入包括参考基因组、CID 映射文件（通常是 HDF5 格式）和 FASTQ 文件。如果要做细胞分割，也可以提供组织图像。流程包括下列步骤。</span></dd>
+</dl></li>
+</ul>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">Data reformatting</span><span class="chinese" lang="zh-Hans">整理数据格式</span></li>
+<li class="parallel"><span class="english" lang="en">CID Mapping error counting</span><span class="chinese" lang="zh-Hans">统计 CID 映射错误</span></li>
+<li class="parallel"><span class="english" lang="en">Genome Alignment</span><span class="chinese" lang="zh-Hans">比对到基因组</span></li>
+<li class="parallel"><span class="english" lang="en">Clustering and Feature Selection</span><span class="chinese" lang="zh-Hans">聚类和特征选择</span></li>
+<li class="parallel"><span class="english" lang="en">MID Correction</span><span class="chinese" lang="zh-Hans">纠正 MID</span></li>
+<li class="parallel"><span class="english" lang="en">Spatial Visualization and Tissue Region Extraction</span><span class="chinese" lang="zh-Hans">空间可视化和组织区域提取</span></li>
+</ol>
+<ul>
+<li><dl>
+<dt class="parallel"><span class="english" lang="en"><a href="https://curiobioscience.com/seeker/">Curio Seeker Bioinformatic Pipeline</a></span><span class="chinese" lang="zh-Hans"><a href="https://curiobioscience.com/seeker/">Curio Seeker 生物信息学流程</a></span></dt>
+<dd class="parallel"><span class="english" lang="en">
+The Curio Seeker bioinformatics pipeline developed by Curio Bioscience processes sST data from the Curio Seeker spatial mapping kit, it is written in Nextflow, and both Singularity and Docker can execute it. The pipeline requires paired end FASTQ files, bead barcode locations, and a reference genome. The Curio Seeker pipeline involves barcode extraction and mapping, read alignment with <code>STAR</code>, and UMI deduplication with <code>UMItools</code>. Curio Seeker follows a similar workflow pattern to the other tools mentioned, but with some notable differences due to the bead distribution used for spatial barcoding:
+</span><span class="chinese" lang="zh-Hans">这套流程由 Curio Bioscience 开发，用于处理 Curio Seeker 空间测量试剂盒生成的数据。它用 Nextflow 编写，可以在 Singularity 或 Docker 中运行。输入包括成对的 FASTQ 文件、微珠条形码的位置表和参考基因组。流程会提取和匹配微珠条形码，用 <code>STAR</code> 比对读段，再用 <code>UMItools</code> 对 UMI 去重。大体顺序与前面的工具相近，空间条形码对应的是随机分布的微珠，所以具体有些不同。</span></dd>
+</dl></li>
+</ul>
+<ol type="1">
+<li class="parallel"><span class="english" lang="en">Bead Barcode extraction and read trimming</span><span class="chinese" lang="zh-Hans">提取微珠条形码并剪切读段</span></li>
+<li class="parallel"><span class="english" lang="en">Read Filtering</span><span class="chinese" lang="zh-Hans">过滤读段</span></li>
+<li class="parallel"><span class="english" lang="en">Barcode matching</span><span class="chinese" lang="zh-Hans">匹配条形码</span></li>
+<li class="parallel"><span class="english" lang="en">Read alignment</span><span class="chinese" lang="zh-Hans">比对读段</span></li>
+<li class="parallel"><span class="english" lang="en">Feature extraction</span><span class="chinese" lang="zh-Hans">提取特征</span></li>
+<li class="parallel"><span class="english" lang="en">UMI deduplication</span><span class="chinese" lang="zh-Hans">按 UMI 去重</span></li>
+</ol></section><section class="level3" data-number="9.4.2" id="stpipe-a-platform-agnostic-r-based-solution"><h3 class="anchored parallel" data-anchor-id="stpipe-a-platform-agnostic-r-based-solution" data-number="9.4.2"><span class="english" lang="en">
+<span class="header-section-number">9.4.2</span> stPipe: A Platform Agnostic R-based Solution</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.4.2</span> stPipe：可在 R 中处理多个平台的数据</span></h3>
+<p class="parallel"><span class="english" lang="en"><em><a href="https://bioconductor.org/packages/3.24/stPipe">stPipe</a></em> <span class="citation" data-cites="Xu2025-stPipe">(<a href="#ref-Xu2025-stPipe" role="doc-biblioref">Xu et al. 2025</a>)</span> is a sST data preprocessing tool designed to be platform agnostic, and to unify the preprocessing of sST data from a wide variety of spatial technology solutions such as 10x Visium, BGI Stereo-seq, and Curio Slide-seq.</span><span class="chinese" lang="zh-Hans"><em><a href="https://bioconductor.org/packages/3.24/stPipe">stPipe</a></em> <span class="citation" data-cites="Xu2025-stPipe">(<a href="#ref-Xu2025-stPipe" role="doc-biblioref">Xu et al. 2025</a>)</span> 是一个可跨平台使用的测序型空间转录组预处理工具。10x Visium、BGI Stereo-seq、Curio Slide-seq 等平台的数据，都可以用它走相近的预处理流程。</span></p>
+<p class="parallel"><span class="english" lang="en">The stPipe workflow (Fig 4) begins with the function <code>Run_ST</code>, which streamlines multiple steps into one cohesive process, including FASTQ or BAM file reformatting, read alignment, barcode demultiplexing, and gene counting.</span><span class="chinese" lang="zh-Hans">stPipe 的流程见图 9.4，从函数 <code>Run_ST</code> 开始。它把 FASTQ 或 BAM 文件的格式整理、读段比对、按条形码拆分和基因计数串在一起。</span></p>
+<p class="parallel"><span class="english" lang="en">After these preprocessing steps, stPipe allows the user to export the data as one of several types of downstream object, which are compatible with all major spatial data analysis tools. Additionally, the user can choose to perform interactive data analysis and sampling using the stPipe package through the <code>RunInteractive</code> function.</span><span class="chinese" lang="zh-Hans">预处理完成后，可以按下游分析工具的需要，把数据导出为几种不同类型的对象。也可以留在 stPipe 中，用 <code>RunInteractive</code> 做交互分析和采样。</span></p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="fig-stpipe_workflow">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-stpipe_workflow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid figure-img" src="../images/seq-reads-to-counts_stPipe_workflow_preprint.jpg"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig parallel" id="fig-stpipe_workflow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca"><span class="english" lang="en">
+Figure 9.4: Workflow diagram for stPipe including function calls and data objects with downstream analysis options highlighted.
+</span><span class="chinese" lang="zh-Hans">图 9.4　stPipe 流程中的函数及数据对象，图中标出了可衔接的下游分析。</span></figcaption></figure>
+</div>
+<p class="parallel"><span class="english" lang="en">A vignette demonstrating the workflow of stPipe for some example Visium data is provided below: <a class="uri" href="https://github.com/mritchielab/stPipe/blob/main/vignettes/stPipe-vignette.Rmd">https://github.com/mritchielab/stPipe/blob/main/vignettes/stPipe-vignette.Rmd</a></span><span class="chinese" lang="zh-Hans">想用 Visium 数据跟着走一遍，可以看 <a class="uri" href="https://github.com/mritchielab/stPipe/blob/main/vignettes/stPipe-vignette.Rmd">stPipe 的示例教程</a>。</span></p>
+</section></section><section class="level2" data-number="9.5" id="appendix"><h2 class="anchored parallel" data-anchor-id="appendix" data-number="9.5"><span class="english" lang="en">
+<span class="header-section-number">9.5</span> Appendix</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">9.5</span> 附录</span></h2>
+<section class="level3 unnumbered" id="references"><h3 class="unnumbered anchored parallel" data-anchor-id="references"><span class="english" lang="en">References</span><span class="chinese" lang="zh-Hans">参考文献</span></h3>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" id="refs" role="list">
+<div class="csl-entry" id="ref-Dobin2013-STAR" role="listitem">
+Dobin, Alexander, Carrie A. Davis, Felix Schlesinger, Jorg Drenkow, Chris Zaleski, Sonali Jha, Philippe Batut, Mark Chaisson, and Thomas R. Gingeras. 2013. <span>“STAR: Ultrafast Universal RNA-Seq Aligner.”</span> <em>Bioinformatics</em> 29: 15–21. <a href="https://doi.org/10.1093/bioinformatics/bts635">https://doi.org/10.1093/bioinformatics/bts635</a>.
+</div>
+<div class="csl-entry" id="ref-Gong2024-SAW" role="listitem">
+Gong, Chun, Shengkang Li, Leying Wang, Fuxiang Zhao, Shuangsang Fang, Dong Yuan, Zijian Zhao, et al. 2024. <span>“SAW: An Efficient and Accurate Data Analysis Workflow for Stereo-Seq Spatial Transcriptomics.”</span> <em>Gigabyte</em>, 1–12. <a href="https://doi.org/10.46471/gigabyte.111">https://doi.org/10.46471/gigabyte.111</a>.
+</div>
+<div class="csl-entry" id="ref-Liao2019-Rsubread" role="listitem">
+Liao, Yang, Gordon K Smyth, and Wei Shi. 2019. <span>“The r Package Rsubread Is Easier, Faster, Cheaper and Better for Alignment and Quantification of RNA Sequencing Reads.”</span> <em>Nucleic Acids Research</em> 47: e47. <a href="https://doi.org/10.1093/nar/gkz114">https://doi.org/10.1093/nar/gkz114</a>.
+</div>
+<div class="csl-entry" id="ref-Xu2025-stPipe" role="listitem">
+Xu, Yang, Callum J. Sargeant, Yue You, Yupei You, Shian Su, Changqing Wang, Luyi Tian, Yunshun Chen, and Matthew E. Ritchie. 2025. <span>“stPipe: A Flexible and Streamlined r/Bioconductor Pipeline for Preprocessing Sequencing-Based Spatial Transcriptomics Data.”</span> <em>bioRxiv</em>. <a href="https://doi.org/10.1101/2025.04.16.649254">https://doi.org/10.1101/2025.04.16.649254</a>.
+</div>
+</div>
+</section></section><a id="quarto-back-to-top" onclick="window.scrollTo(0, 0); return false;" role="button"><i class="bi bi-arrow-up"></i> 返回顶部</a></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+<a aria-label="测序型空间转录组导论" class="pagination-link" href="seq-introduction.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>  <span class="chapter-title">测序型空间转录组导论</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="测序型空间转录组质量控制" class="pagination-link" href="seq-quality-control.html">
+<span class="nav-page-text"><span class="chapter-number">10</span>  <span class="chapter-title">测序型空间转录组质量控制</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+</body></html>
