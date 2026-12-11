@@ -610,7 +610,7 @@ div.csl-indent {
 </div>
 </div>
 </div>
-<p class="parallel"><span class="english" lang="en">To get an idea of the project’s “growth” in this space, we can regress the number of packages against time using a linear model (LM). We here skip dates at which very few packages were availabile/being developed:</span><span class="chinese" lang="zh-Hans">想粗略估计软件包数量增长多快，可以用线性模型（LM），把包的数量对时间做回归。包还很少的早期时段暂不纳入拟合。</span></p>
+<p class="parallel"><span class="english" lang="en">To get an idea of the project’s “growth” in this space, we can regress the number of packages against time using a linear model (LM). We here skip dates at which very few packages were availabile/being developed:</span><span class="chinese" lang="zh-Hans">为了估计软件包数量的增长速度，把每天可用的包数对日期做线性回归。每一类只纳入可用包数达到 5 个的日期。</span></p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold"><summary>代码</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># fit linear model where x = 'date', y = # packages</span></span>
 <span><span class="co"># (starting at 'date' where at least 5 packages exist)</span></span>
@@ -627,7 +627,7 @@ div.csl-indent {
 ##  0.09349832 0.04174453</code></pre>
 </div>
 </div>
-<p class="parallel"><span class="english" lang="en">The resulting coefficients tell us that about 1.12 single cell and 0.5 spatial packages are being added each year (on average), and there is a delay of about 4.49 years between them.</span><span class="chinese" lang="zh-Hans">从回归系数来看，单细胞包平均每年约增加 1.12 个，空间组学包约增加 0.5 个。两类软件包的增长大约相差 4.49 年。</span></p>
+<p class="parallel"><span class="english" lang="en">The resulting coefficients tell us that about 1.12 single cell and 0.5 spatial packages are being added each year (on average), and there is a delay of about 4.49 years between them.</span><span class="chinese" lang="zh-Hans">按示例保存的回归斜率，可用的单细胞类和空间组学类软件包数量平均每年分别增长约 34.1 个和 15.2 个。空间组学类可用包数首次达到 5 个的日期，比单细胞类晚约 4.49 年。</span></p>
 </section><section class="level4 page-columns page-full" data-number="4.1.2.2" id="package-lifetimes"><h4 class="anchored parallel" data-anchor-id="package-lifetimes" data-number="4.1.2.2"><span class="english" lang="en">
 <span class="header-section-number">4.1.2.2</span> Package lifetimes</span><span class="chinese" lang="zh-Hans"><span class="header-section-number">4.1.2.2</span> 软件包能用多久</span></h4>
 <p class="parallel"><span class="english" lang="en">We can further inspect the “lifetime” of packages, i.e., how long they remain (installable) on Bioconductor:</span><span class="chinese" lang="zh-Hans">还可以问另一个问题。一个包从进入 Bioconductor 到最后仍可安装，通常能维持多长时间？</span></p>
